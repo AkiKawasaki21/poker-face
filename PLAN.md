@@ -37,11 +37,13 @@ with hand strength. In 98 to 99% of our comparisons the weak hand also has the l
 - **Quick test (3 ranks):** pattern reproduced. The simple detector flags 89% of bluffs, but also 90% of honest moves made
   with the same cards. The better one, on the last layer, flags 81% and 6% (script 03).
 - **First pilot (3 ranks): withdrawn.** Its 65% was matched by a reader that sees only which move was made (LOG.md).
-- **Rehearsal of the test below (6 ranks, 6 type A networks):** last layer 60% [54, 66] on familiar cards and 52% [47, 56]
-  on new cards. Untrained networks scored 51 to 52%. Every dull reader's interval includes 50% (script 09).
-- **Would it find a signal that is there?** We planted a shared one in the same networks. At 5% of the size of the usual
-  betting step, the rule below says yes in 96% of tries, at 10% always (script 11).
-- **Would it invent one?** Not once in 800 made-up studies of the final design with nothing to find (script 12).
+- **Rehearsal of the test below (6 ranks, 6 type A networks): NO.** Last layer 52% [47, 56] on new cards. On familiar cards
+  it scores 60% [54, 66], but a dull reader that sees only how steeply the output changes scores 59% [54, 64] too
+  (script 09).
+- **Would it find a signal that is there?** We planted the easiest kind: the same small push whenever a weak hand is bet. At
+  5% of the size of the usual betting step the rule below says yes in 62% of tries, at 10% in 86%, at 15% always (script 11).
+- **Would it invent one?** One false yes in 600 made-up studies with nothing to find. In 9,000 coin-flip studies the interval
+  lay above 50% in 0.7 to 1.6% of them (script 12).
 
 3-rank and 6-rank Leduc are used up. They never count towards a yes or no below.
 
@@ -131,15 +133,15 @@ below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and 
 
 | Verdict | Rule |
 |---|---|
-| **YES** | The interval lies above 50% and the score is at least 55%. Under 65% we call it "yes, but faint". |
+| **YES** | The interval lies above 50% and above the score of every control, and the score is at least 55%. Under 65% we call it "yes, but faint". |
 | **CARD BY CARD** | Not a yes, but the same holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared bluff signal. |
 | **NO** | Neither of the above, and the interval includes 50% and stays below 65%. |
 | **UNCLEAR** | Anything else, or fewer than 10 sealed spots to judge (self-taught networks may mix less). |
 
-**Controls** should sit at 50%: an untrained network, and dull readers that see only which move was made, the betting odds
-(smooth and in bins), the private number, the raw inputs, or shuffled labels. They are tried on the open half first. If a
-95% interval leaves out 50%, on either side, we find out why and log it before the sealed run. If one still lies above 50% in
-the sealed run (99% interval), a yes must also beat it: 97.5% interval of the difference above 0.
+**Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in bins),
+the private number, how steeply the output changes with the private number, the raw inputs, or shuffled labels. They should
+sit near 50%. They are tried on the open half first. If a 95% interval leaves out 50%, on either side, we find out why and
+log it before the sealed run.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
 usual betting step in the same networks and repeats the test. A "no" is always quoted with the smallest size found in at
@@ -203,13 +205,15 @@ public card is nearly always in the open half.
 
 - Every interval resamples whole spots, with everything in them, and networks too. Never single moves. 4,000 resamples.
 - Sealed and usable for the main test: 18 spots in 5-rank and 33 in 8-rank Leduc (script 07). Judging by the rehearsal, the
-  pooled score will be good to about ±8 points at 97.5% (script 11), so a score under about 58% can't become a yes.
+  pooled score will be good to about ±8 points at 97.5% (script 11), so a score under about 60% will rarely become a yes.
 - Only the two main tests decide the answer. Everything else is labelled secondary.
 - Every number in the README and the paper is written by a script.
 
 ## 12. Known weak points
 
 - A yes can't tell a bluff switch from a strength dial (section 1).
+- Both hands are compared when the network is equally sure. A bluff signal that works by making the network more or less sure
+  of its bet is removed on purpose, so the test can't see it.
 - The test only finds signals a straight-line reader can see. Detector 4 partly covers the rest.
 - It covers hands that are bet sometimes and checked sometimes. A hand that always bluffs gives no same-card comparison,
   and hands facing a bet are left out: there a weak hand folds and a strong one calls, which spoils the comparison.

@@ -152,7 +152,21 @@ A mistake on the way: the first simulation of the final design scored 76% with n
 low private numbers, the same leak as in the very first pilot. Real networks get a random order for every situation, and now
 the invented ones do too. Their sureness is also set to what we measured in the rehearsal networks.
 
-### Final rehearsal (6 ranks, exploratory)
+### The reviewer checks the rebuilt test: no leak, three more fixes
+
+- **A control was missing: steepness.** Equal sureness doesn't make it equal how *fast* the output changes with the private
+  number. In a made-up world where weak hands are 25% less steep, a code for steepness got a false yes in 150 of 150 studies.
+  **Fix:** a steepness control. With it, 0 of 150.
+- **The rule had a gap.** A control was ignored unless it was itself clearly above 50%, so a yes was possible even when a
+  control explained the whole score. **Fix:** the interval must lie above the score of every control.
+- **Weak evidence.** Our first 800 "nothing to find" studies reused one set of invented networks. **Fix:** new networks for
+  every ten studies, and 9,000 coin-flip studies to check the interval itself.
+- **What it cost.** The stricter rule needs a bigger signal: a planted 5% signal gets a yes in 62% of tries instead of 96%, a
+  10% signal in 86% instead of 100%.
+- **What it changed.** The new control scored 59% [54, 64] on familiar cards, as much as the network's own last layer. I had
+  read that 60% as "a separate betting code for each card". That reading is withdrawn: something dull does equally well.
+
+### Final rehearsal (6 ranks, exploratory). Verdict by the rule in PLAN.md: NO
 
 | Reader | Familiar cards | New cards |
 |---|---|---|
@@ -163,6 +177,7 @@ the invented ones do too. Their sureness is also set to what we measured in the 
 | Which move | 50% [50, 50] | 50% [50, 50] |
 | Betting odds | 47% [42, 53] | 46% [39, 53] |
 | Private number | 51% [46, 55] | 46% [42, 51] |
+| Steepness | 59% [54, 64] | 53% [48, 57] |
 | Raw inputs | 51% [46, 56] | 51% [46, 57] |
 | Shuffled labels | 50% [46, 54] | 50% [46, 55] |
 | Known answer: a betting code per card | 98% [97, 100] | 46% [41, 51] |
@@ -171,13 +186,17 @@ the invented ones do too. Their sureness is also set to what we measured in the 
 | Two strong hands | 54% [41, 67] | 59% [46, 70] |
 
 - The two hands of a pair never differ in sureness by more than 0.1% of the usual level.
-- **Would it find a signal that is there?** (script 11, full rule, 50 tries each) Planted signals of 5, 10, 15 and 20% of the
-  usual betting step scored 62, 65, 68 and 72% and got a yes in 96, 100, 100 and 100% of tries. Nothing planted: 52%, never.
-  A game as thin as the 5-rank one would find a 10% signal in only 14% of tries on its own.
-- **Would it invent one?** (script 12) 800 made-up studies of the final design with nothing to find: no yes at all. The average
-  scores were 48 to 49%, so the test leans very slightly towards "no".
+- **Steepness.** The last layer beats this dull reader by 1 point [-6, 8] on familiar cards and loses by 1 point [-8, 6] on new
+  ones. A one-off check says it is mostly about *checking*: there the output changes at a slightly different rate for weak
+  and strong hands.
+- **Would it find a signal that is there?** (script 11, full rule, 50 tries each) The same small push for every weak hand, the
+  easiest kind to find. At 5, 10, 15 and 20% of the usual betting step it scored 62, 65, 68 and 72% and got a yes in 62, 86,
+  100 and 100% of tries. Nothing planted: 52%, never. On its own, a game as thin as the 5-rank one would almost never say yes
+  below 15%.
+- **Would it invent one?** (script 12) 600 studies with nothing to find: one false yes. Average scores were 48 to 49%, so the
+  test leans very slightly towards "no". In 9,000 coin-flip studies the interval lay above 50% in 0.7 to 1.6% of them.
 - **The quick test's two detectors** (script 10). Simple: its alarm rises for only 36% of weak hands when the network bets them,
   so it reads the hand, not the choice. Better: its alarm rises when betting a weak hand (86%) but also a strong one (78%).
   On the main test they score 53% [46, 59] and 52% [45, 58] with new cards. Both labels: "reads the hand only" and "reads
   hand + move".
-- If the real study looks like this, the answer will be "separate betting codes per card", not a shared bluff signal.
+- If the real study looks like this, the answer will be "no".

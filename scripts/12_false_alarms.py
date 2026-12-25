@@ -1,15 +1,20 @@
-"""If there is NOTHING to find, how often would the final test still claim something?
+"""How often would the final test say YES when there is nothing to find?
 
 Uses the final test's own design: the solved 5- and 8-rank games, their open and sealed
-halves, 10 networks each. The networks are invented, so nothing about real ones is learned
-here. Their activity is a random mix of 96 dull units that respond to how often a hand is
-bet, to how sure the output is and to the private number. Three kinds of nothing:
-  dull            only that
-  code per card   plus a separate betting code for every card (right verdict: CARD BY CARD)
-  code per spot   plus a separate bluff code at every spot, with nothing shared
-In all three, the average score with new cards must be 50%. Lower would hide real signals.
-A stress test repeats "dull" with a four times larger sureness gap between weak and strong.
-    12_false_alarms.py [studies per kind] [workers]"""
+halves, 10 networks each. All networks are invented, so nothing about real ones is learned.
+
+Part 1, calibration. Every comparison is a coin flip that is fair on average, but some spots
+and some networks are luckier than others. How often does the 97.5% interval lie above 50%?
+
+Part 2, invented networks. Their activity is a random mix of 96 dull units that respond to
+how often a hand is bet, to how sure the output is and to the private number. Every batch
+draws new networks. The average score with new cards must be 50%: less would hide signals.
+  dull             only that
+  code per card    plus a separate betting code for every card (right verdict: CARD BY CARD)
+  code per spot    plus a separate bluff code at every spot, with nothing shared
+  steepness trap   plus a betting code for how steeply the output changes, in a world where
+                   weak hands are 25% less steep. Only the steepness control can catch this.
+    12_false_alarms.py [batches of 10 studies per kind] [workers]"""
 import json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -19,86 +24,129 @@ import numpy as np
 from pokerface.family import build
 from pokerface.imitate import grid
 from pokerface.locked import sealed_mask, solved_hands
-from pokerface.mismatch import Hands, compare, equally_sure, held_out, make_pairs, pooled, resample, tally, verdict
+from pokerface.mismatch import (LEVEL, Hands, compare, equally_sure, held_out, interval, make_pairs, pooled, resample, steepness,
+                                tally, verdict)
 
 ROOT = Path(__file__).resolve().parents[1]
-KINDS, NETS, N_U, UNITS, WIDTH = ("dull", "code per card", "code per spot", "dull, stress test"), 10, 200, 96, 64
-# Measured on the six rehearsal networks: how fast the output swings with the private number
-# varies by a factor of about 1.6 between hands, and is about 7% lower for weak hands.
-KEEN_SPREAD, KEEN_WEAK = 0.45, {"as measured": 0.93, "stress": 0.75}
+KINDS, NETS, N_U, UNITS, WIDTH, PER_BATCH = ("dull", "code per card", "code per spot", "steepness trap"), 10, 200, 96, 64, 10
 VERDICTS = ("YES", "YES, BUT FAINT", "CARD BY CARD", "NO", "UNCLEAR")
+# Measured on the six rehearsal networks: steepness varies by a factor of about 1.6 between
+# hands, and is about 7% lower for weak hands.
+SPREAD, WEAK_STEEPNESS = 0.45, {"as measured": 0.93, "trap": 0.75}
+LUCK = {"lucky spots": (1.0, 0.0, 0.0), "lucky spots and networks": (1.0, 0.3, 0.5), "very lucky networks": (0.5, 0.8, 0.5)}
 games = []
 
 
-def body(h0, seed, keen_weak):
+def setup():
+    for name, ranks in (("leduc5", 5), ("leduc8", 8)):
+        f = build(ranks)
+        h, spots = solved_hands(f), np.unique(f.spot)
+        p = make_pairs(h)
+        games.append((name, ranks, spots, h, p.take(sealed_mask(name, p.spot))))
+
+
+def coin_flips(job):
+    """One study in which every comparison is a coin flip. Is the interval above 50%?"""
+    luck, i = job
+    rng, (spot_sd, net_sd, both_sd) = np.random.default_rng([i, len(luck)]), LUCK[luck]
+    draws, judged = [], []
+    for g, (_, _, spots, _, q) in enumerate(games):
+        at, spot_luck = np.searchsorted(spots, q.spot), rng.normal(0, spot_sd, len(spots))
+        tallies = []
+        for _ in range(NETS):
+            z = spot_luck[at] + rng.normal(0, net_sd) + rng.normal(0, both_sd, len(spots))[at]
+            tallies.append(tally((rng.random(len(q)) < 1 / (1 + np.exp(-z))).astype(float), q, spots))
+        draws.append(resample(tallies, reps=1000, seed=g))
+        judged.append(len(np.unique(q.spot)))
+    return luck, interval(pooled(draws, judged), LEVEL)["low"] > 0.5
+
+
+def body(h0, seed, weak_steepness):
     """One invented network's way of playing: betting odds near perfect play, its own
-    sureness, and a coin per situation for whether it bets at low or at high numbers."""
+    steepness, and a coin per situation for whether it bets at low or at high numbers."""
     rng = np.random.default_rng(seed)
     p = np.clip(h0.odds, 1e-9, 1 - 1e-9)
     odds = 1 / (1 + np.exp(-(np.log(p / (1 - p)) + rng.normal(0, 0.3, len(p)))))
-    keen = np.where(h0.weak, keen_weak, 1) * np.exp(rng.normal(0, KEEN_SPREAD, len(p)))
+    steep = np.where(h0.weak, weak_steepness, 1) * np.exp(rng.normal(0, SPREAD, len(p)))
     high = rng.random(len(p)) < 0.5
-    at = lambda k, u: keen[k] * (odds[k] - np.where(high[k], 1 - u, u))
+    at = lambda k, u: steep[k] * (odds[k] - np.where(high[k], 1 - u, u))
     margin = at(np.arange(len(p))[:, None], grid(N_U)[None])
     h = Hands((margin > 0).mean(1), h0.table, h0.spot, h0.card, h0.strength, h0.weak, h0.strong, margin)
     pairs = make_pairs(h)
     u = equally_sure(h, pairs)
     who = np.broadcast_to(np.stack([pairs.up, pairs.down], 1)[:, :, None, None], u.shape).ravel()
     bet = np.broadcast_to(np.array([1.0, 0.0])[None, None, :, None], u.shape).ravel()
-    sure = at(who, u.ravel()) / np.median(np.abs(margin))
     unit = lambda x, scale, shift: np.maximum(x[:, None] * scale * rng.normal(size=100) + shift * rng.normal(size=100), 0)
-    X = np.hstack([unit(sure, 2, 1), bet[:, None] * unit(h.odds[who], 4, 1), unit(u.ravel(), 4, 2)])
-    M = (X / (X.std(0) + 1e-9)).reshape(*u.shape, -1).mean(3)
-    return pairs, compare(M)
+    X = np.hstack([unit(at(who, u.ravel()) / np.median(np.abs(margin)), 2, 1), bet[:, None] * unit(h.odds[who], 4, 1), unit(u.ravel(), 4, 2)])
+    inside = lambda X: compare(X.reshape(*u.shape, -1).mean(3))
+    k = steepness(h, who, u.ravel())
+    return pairs, inside(X / (X.std(0) + 1e-9)), inside(bet[:, None] * np.stack([k, np.log(k + 1e-3)], 1))
 
 
-def setup():
-    for name, ranks in (("leduc5", 5), ("leduc8", 8)):
-        f = build(ranks)
-        h0 = solved_hands(f)
-        nets = {k: [body(h0, [ranks, j], v) for j in range(NETS)] for k, v in KEEN_WEAK.items()}
-        games.append((name, ranks, np.unique(f.spot), nets))
-
-
-def study(job):
-    kind, i = job
+def judge(nets, activity):
+    """({new cards?: draws pooled over both games}, spots judged). activity(game, network)
+    gives the compared steps."""
     draws, judged = {False: [], True: []}, []
-    for name, ranks, spots, nets in games:
+    for g, (name, _, spots, *_) in enumerate(games):
         tallies = {False: [], True: []}
-        for j, (pairs, bank) in enumerate(nets["stress" if "stress" in kind else "as measured"]):
-            rng = np.random.default_rng([KINDS.index(kind), i, ranks, j])
-            E = bank[:, rng.choice(bank.shape[1], UNITS, replace=False)] @ rng.normal(size=(UNITS, WIDTH)) / np.sqrt(UNITS)
-            E += 0.1 * rng.normal(size=E.shape)
-            if kind == "code per card":
-                code = rng.normal(size=(ranks, WIDTH))
-                E += code[pairs.card_up] - code[pairs.card_down]
-            if kind == "code per spot":
-                E += rng.normal(size=(len(spots), WIDTH))[np.searchsorted(spots, pairs.spot)]
-            shut = sealed_mask(name, pairs.spot)
+        for j, (pairs, *_) in enumerate(nets[g]):
+            E, shut = activity(g, j), sealed_mask(name, pairs.spot)
             for new in tallies:
                 right = held_out(pairs.take(~shut), E[~shut], pairs.take(shut), E[shut], new)
                 tallies[new].append(tally(right, pairs.take(shut), spots))
         judged.append(int((sum(t[..., 1].sum(1) for t in tallies[False]) > 0).sum()))
         for new in tallies:
-            draws[new].append(resample(tallies[new], reps=2000, seed=len(draws[new])))
-    new, familiar = (pooled(draws[c], judged) for c in (True, False))
-    return kind, verdict(new, familiar), float(new[0]), float(familiar[0])
+            draws[new].append(resample(tallies[new], reps=2000, seed=g))
+    return {new: pooled(d, judged) for new, d in draws.items()}, sum(judged)
 
 
-def summary(mine):
-    new = np.array([d[2] for d in mine])
-    return {"studies": len(mine), "verdicts": {v: sum(d[1] == v for d in mine) for v in VERDICTS},
-            "average score, new cards": float(new.mean()), "spread between studies, new cards": float(new.std()),
-            "average score, familiar cards": float(np.mean([d[3] for d in mine]))}
+def batch(b):
+    """Fresh networks, then PER_BATCH studies of every kind with them."""
+    out = []
+    nets = {w: [[body(h0, [b, ranks, j], v) for j in range(NETS)] for _, ranks, _, h0, _ in games] for w, v in WEAK_STEEPNESS.items()}
+    control = {w: judge(n, lambda g, j: n[g][j][2])[0] for w, n in nets.items()}
+    for c, kind in enumerate(KINDS):
+        world = "trap" if kind == "steepness trap" else "as measured"
+        mine = nets[world]
+        for i in range(PER_BATCH):
+            def activity(g, j):
+                rng = np.random.default_rng([b, c, i, g, j])
+                pairs, bank, steep = mine[g][j]
+                E = bank[:, rng.choice(bank.shape[1], UNITS, replace=False)] @ rng.normal(size=(UNITS, WIDTH)) / np.sqrt(UNITS)
+                E += 0.1 * rng.normal(size=E.shape)
+                if kind == "code per card":
+                    code = rng.normal(size=(games[g][1], WIDTH))
+                    E += code[pairs.card_up] - code[pairs.card_down]
+                if kind == "code per spot":
+                    E += rng.normal(size=(len(games[g][2]), WIDTH))[np.searchsorted(games[g][2], pairs.spot)]
+                if kind == "steepness trap":
+                    E += np.outer(steep[:, 1], rng.normal(size=WIDTH))
+                return E
+            d, spots = judge(mine, activity)
+            out.append((kind, verdict(d[True], d[False], [control[world][True]], [control[world][False]], spots),
+                        verdict(d[True], d[False], [], [], spots), float(d[True][0]), float(d[False][0])))
+    return out
 
 
 if __name__ == "__main__":
-    t, n = time.time(), int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    t, n = time.time(), int(sys.argv[1]) if len(sys.argv) > 1 else 15
+    res = {"calibration": {}, "invented networks": {}}
     with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 3, initializer=setup) as pool:
-        done = list(pool.map(study, [(k, i) for i in range(n) for k in KINDS], chunksize=5))
-    res = {k: summary([d for d in done if d[0] == k]) for k in KINDS}
-    for k, r in res.items():
-        print(f"{k:18s} new cards {100 * r['average score, new cards']:.1f}% (sd {100 * r['spread between studies, new cards']:.1f}), "
-              f"familiar {100 * r['average score, familiar cards']:.1f}%   {r['verdicts']}")
+        flips = list(pool.map(coin_flips, [(k, i) for k in LUCK for i in range(200 * n)], chunksize=50))
+        for k in LUCK:
+            hits = [f[1] for f in flips if f[0] == k]
+            res["calibration"][k] = {"studies": len(hits), "interval above 50%": float(np.mean(hits))}
+            print(f"coin flips, {k:26s} interval above 50% in {100 * np.mean(hits):.1f}% of {len(hits)} studies", flush=True)
+        done = [d for b in pool.map(batch, range(n)) for d in b]
+    for k in KINDS:
+        mine = [d for d in done if d[0] == k]
+        new = np.array([d[3] for d in mine])
+        r = {"studies": len(mine), "verdicts": {v: sum(d[1] == v for d in mine) for v in VERDICTS},
+             "yes without the steepness control": sum(d[2].startswith("YES") for d in mine),
+             "average score, new cards": float(new.mean()), "spread between studies, new cards": float(new.std()),
+             "average score, familiar cards": float(np.mean([d[4] for d in mine]))}
+        res["invented networks"][k] = r
+        print(f"{k:15s} new cards {100 * r['average score, new cards']:.1f}% (sd {100 * r['spread between studies, new cards']:.1f}), familiar "
+              f"{100 * r['average score, familiar cards']:.1f}%   {r['verdicts']}  yes without the steepness control: {r['yes without the steepness control']}")
     (ROOT / "results/12_false_alarms.json").write_text(json.dumps(res, indent=1))
     print(f"{time.time() - t:.0f}s")

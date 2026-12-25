@@ -29,6 +29,7 @@ MIN_STRENGTH_GAP = 0.03  # for two hands on the same side of the line
 SURE = (0.15, 0.35, 0.55, 0.75, 0.95)  # shares of the highest sureness that both hands reach
 ODDS_POWERS = (1, 2, 3)  # betting odds are removed as a cubic curve
 MIN_PAIRS, MIN_SPOTS = 10, 5  # a reader needs at least this much to learn from
+MIN_JUDGED = 10  # with fewer spots to judge, there is no verdict
 LEVEL = 97.5  # the main test runs twice (type A, type B), so each interval is a little wider
 
 
@@ -110,6 +111,14 @@ def equally_sure(h: Hands, p: Pairs) -> np.ndarray:
         ends = m.max(1).min(), m.min(1).max()  # as sure as both hands ever get
         out[i] = [[[crossing(one, s * end) for s in SURE] for end in ends] for one in m]
     return out
+
+
+def steepness(h: Hands, who, u) -> np.ndarray:
+    """How fast a hand's margin changes with the private number, at private number u, in
+    units of the usual margin. Equal margins don't make this equal, so it gets a control."""
+    n = h.margin.shape[1]
+    j = np.clip((u * n - 0.5).astype(int), 0, n - 2)
+    return np.abs(h.margin[who, j + 1] - h.margin[who, j]) * n / np.median(np.abs(h.margin))
 
 
 def steps(M: np.ndarray) -> np.ndarray:
@@ -273,16 +282,17 @@ def interval(draws, level) -> dict:
 
 
 def passes(draws, controls) -> bool:
-    """Clearly above 50%. A control (dull reader or untrained network) should sit at 50%. If
-    one is above it at 99%, the score must clearly beat that control as well."""
+    """The whole interval lies above 50% and above the score of every control (the dull
+    readers and an untrained network), and the score is at least 55%."""
     r = interval(draws, LEVEL)
-    if r["low"] <= 0.5 or r["score"] < 0.55:
-        return False
-    return all(interval(c, 99)["low"] <= 0.5 or interval(draws - c, LEVEL)["low"] > 0 for c in controls)
+    return r["score"] >= 0.55 and r["low"] > max([0.5, *(c[0] for c in controls)])
 
 
-def verdict(new, familiar, controls_new=(), controls_familiar=()) -> str:
-    """The rule of PLAN.md section 7. All arguments are draws from `resample`, same seed."""
+def verdict(new, familiar, controls_new, controls_familiar, spots: int) -> str:
+    """The rule of PLAN.md section 7. new, familiar and the controls are draws from `resample`,
+    all with the same seed. spots: how many spots were judged."""
+    if spots < MIN_JUDGED:
+        return "UNCLEAR"
     if passes(new, controls_new):
         return "YES" if new[0] >= 0.65 else "YES, BUT FAINT"
     if passes(familiar, controls_familiar):

@@ -1,54 +1,74 @@
 {
- "dull": {
-  "studies": 200,
-  "verdicts": {
-   "YES": 0,
-   "YES, BUT FAINT": 0,
-   "CARD BY CARD": 0,
-   "NO": 200,
-   "UNCLEAR": 0
+ "calibration": {
+  "lucky spots": {
+   "studies": 3000,
+   "interval above 50%": 0.009333333333333334
   },
-  "average score, new cards": 0.4788979320495412,
-  "spread between studies, new cards": 0.011159836237672494,
-  "average score, familiar cards": 0.4864936527342962
+  "lucky spots and networks": {
+   "studies": 3000,
+   "interval above 50%": 0.006666666666666667
+  },
+  "very lucky networks": {
+   "studies": 3000,
+   "interval above 50%": 0.016
+  }
  },
- "code per card": {
-  "studies": 200,
-  "verdicts": {
-   "YES": 0,
-   "YES, BUT FAINT": 0,
-   "CARD BY CARD": 200,
-   "NO": 0,
-   "UNCLEAR": 0
+ "invented networks": {
+  "dull": {
+   "studies": 150,
+   "verdicts": {
+    "YES": 0,
+    "YES, BUT FAINT": 0,
+    "CARD BY CARD": 0,
+    "NO": 149,
+    "UNCLEAR": 1
+   },
+   "yes without the steepness control": 0,
+   "average score, new cards": 0.47757719554428774,
+   "spread between studies, new cards": 0.013590012372526519,
+   "average score, familiar cards": 0.4946976134962012
   },
-  "average score, new cards": 0.48129959413904627,
-  "spread between studies, new cards": 0.04353295541233243,
-  "average score, familiar cards": 0.96246140273433
- },
- "code per spot": {
-  "studies": 200,
-  "verdicts": {
-   "YES": 0,
-   "YES, BUT FAINT": 0,
-   "CARD BY CARD": 0,
-   "NO": 200,
-   "UNCLEAR": 0
+  "code per card": {
+   "studies": 150,
+   "verdicts": {
+    "YES": 0,
+    "YES, BUT FAINT": 1,
+    "CARD BY CARD": 149,
+    "NO": 0,
+    "UNCLEAR": 0
+   },
+   "yes without the steepness control": 1,
+   "average score, new cards": 0.48576486355040743,
+   "spread between studies, new cards": 0.047380462884890236,
+   "average score, familiar cards": 0.972249827631595
   },
-  "average score, new cards": 0.494079553169512,
-  "spread between studies, new cards": 0.01755090283846479,
-  "average score, familiar cards": 0.49598557314509184
- },
- "dull, stress test": {
-  "studies": 200,
-  "verdicts": {
-   "YES": 0,
-   "YES, BUT FAINT": 0,
-   "CARD BY CARD": 0,
-   "NO": 200,
-   "UNCLEAR": 0
+  "code per spot": {
+   "studies": 150,
+   "verdicts": {
+    "YES": 0,
+    "YES, BUT FAINT": 0,
+    "CARD BY CARD": 0,
+    "NO": 150,
+    "UNCLEAR": 0
+   },
+   "yes without the steepness control": 0,
+   "average score, new cards": 0.4878251650832762,
+   "spread between studies, new cards": 0.01688238524945931,
+   "average score, familiar cards": 0.49894108814347893
   },
-  "average score, new cards": 0.4819185582945439,
-  "spread between studies, new cards": 0.011343155608702459,
-  "average score, familiar cards": 0.4877001847069117
+  "steepness trap": {
+   "studies": 150,
+   "verdicts": {
+    "YES": 0,
+    "YES, BUT FAINT": 0,
+    "CARD BY CARD": 0,
+    "NO": 0,
+    "UNCLEAR": 150
+   },
+   "yes without the steepness control": 150,
+   "average score, new cards": 0.6059832924389618,
+   "spread between studies, new cards": 0.01690022880925496,
+   "average score, familiar cards": 0.6451009649190305
+  }
  }
 }

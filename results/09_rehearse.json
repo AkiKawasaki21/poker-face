@@ -60,6 +60,11 @@
   "low": 0.4640491317766873,
   "high": 0.5549564534735881
  },
+ "dull: steepness | familiar cards": {
+  "score": 0.5886391934489432,
+  "low": 0.5350709034660264,
+  "high": 0.6414848168799189
+ },
  "dull: raw inputs | familiar cards": {
   "score": 0.5062096310601882,
   "low": 0.46026241848547494,
@@ -125,6 +130,11 @@
   "low": 0.42028305751887257,
   "high": 0.5066928393533296
  },
+ "dull: steepness | new cards": {
+  "score": 0.5254113512673607,
+  "low": 0.4791263651718838,
+  "high": 0.5722847668636446
+ },
  "dull: raw inputs | new cards": {
   "score": 0.5107760806627664,
   "low": 0.4609438215575478,
@@ -164,5 +174,16 @@
   "score": 0.5863197704747001,
   "low": 0.46236039686250063,
   "high": 0.7017752587145969
+ },
+ "verdict by the final rule": "NO",
+ "last layer minus steepness | familiar cards": {
+  "score": 0.012857128392010697,
+  "low": -0.05992202252639963,
+  "high": 0.08436285207501032
+ },
+ "last layer minus steepness | new cards": {
+  "score": -0.009072238026253343,
+  "low": -0.07651320465783121,
+  "high": 0.05793172472650176
  }
 }

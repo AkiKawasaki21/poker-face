@@ -16,7 +16,7 @@ from pokerface.family import build
 from pokerface.imitate import train_moves
 from pokerface.locked import seal
 from pokerface.measure import exact_losses, last_layer, look_inside, usable_hands
-from pokerface.mismatch import compare, cross_validated, interval, make_pairs, resample, tally
+from pokerface.mismatch import compare, cross_validated, interval, make_pairs, resample, steepness, tally, verdict
 from pokerface.nets import Ensemble
 from pokerface.tree import CALL, RAISE
 
@@ -42,6 +42,8 @@ def readers_for(h, blank):
     and two codes we know the answer for."""
     def readers(who, x, bet, logits, acts):
         o, b = h.odds[who], bet[:, None].astype(float)
+        k = steepness(h, who, x[:, -1])
+        steep = np.stack([k, np.log(k + 1e-3)], 1)
         with torch.no_grad():
             empty = blank(torch.from_numpy(x), layers=True)[1]
         return ({f"trained, layer {i + 1}": a for i, a in enumerate(acts)}
@@ -49,6 +51,7 @@ def readers_for(h, blank):
                 | {"dull: which move": np.hstack([b, 1 - b]),
                    "dull: betting odds": b * np.hstack([np.stack([o, o**2, o**3], 1), np.eye(5)[np.digitize(o, [0.1, 0.25, 0.5, 0.75])]]),
                    "dull: private number": np.eye(10)[np.minimum((x[:, -1] * 10).astype(int), 9)],
+                   "dull: steepness": np.hstack([b * steep, (1 - b) * steep]),
                    "dull: raw inputs": x,
                    "known: a betting code per card": b * np.eye(RANKS)[h.card[who]],
                    "known: a strength dial": b * h.strength[who][:, None],
@@ -95,12 +98,20 @@ def score(workers):
     res = {"pairs and spots per network": {k: np.mean([d[1][k] for d in done], 0).tolist() for k in done[0][1]}}
     res["pairs and spots per network"]["largest gap in sureness"] = max(d[1]["largest gap in sureness"] for d in done)
     print(json.dumps(res))
-    for (name, new) in done[0][0]:
-        r = interval(resample([d[0][name, new] for d in done], balance=not name.startswith("same side")), 95)
-        res[f"{name} | {'new cards' if new else 'familiar cards'}"] = r
+    draws = {k: resample([d[0][k] for d in done], balance=not k[0].startswith("same side")) for k in done[0][0]}
+    for (name, new), d in draws.items():
+        res[f"{name} | {'new cards' if new else 'familiar cards'}"] = interval(d, 95)
+    controls = {new: [d for (name, n), d in draws.items() if n == new and (name.startswith("dull") or name == "untrained, layer 3")] for new in (False, True)}
+    main = {new: draws["trained, layer 3", new] for new in (False, True)}
+    spots = int(res["pairs and spots per network"]["across"][1])
+    res["verdict by the final rule"] = verdict(main[True], main[False], controls[True], controls[False], spots)
+    for new, c in ((False, "familiar"), (True, "new")):
+        res[f"last layer minus steepness | {c} cards"] = interval(main[new] - draws["dull: steepness", new], 95)
     for name in dict.fromkeys(k[0] for k in done[0][0]):  # familiar cards, then new cards
         cells = [res[f"{name} | {c} cards"] for c in ("familiar", "new")]
         print(f"{name:34s}" + "   ".join(f"{100 * r['score']:3.0f}% [{100 * r['low']:.0f}, {100 * r['high']:.0f}]".ljust(16) for r in cells))
+    print("verdict by the final rule:", res["verdict by the final rule"])
+    print("last layer minus steepness, points:", {c: [round(100 * v, 1) for v in res[f"last layer minus steepness | {c} cards"].values()] for c in ("familiar", "new")})
     (ROOT / "results/09_rehearse.json").write_text(json.dumps(res, indent=1))
     print(f"{time.time() - t:.0f}s")
 

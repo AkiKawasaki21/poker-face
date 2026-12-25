@@ -4,7 +4,7 @@ import pytest
 
 from pokerface.imitate import grid
 from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, equally_sure, even_odds, fit,
-                                held_out, interval, make_pairs, odds_gap, pooled, random_folds, resample, steps, tally, verdict)
+                                held_out, interval, make_pairs, odds_gap, pooled, random_folds, resample, steepness, steps, tally, verdict)
 
 
 def hands(seed, spots=70, stakes=4, cards=8, n_u=200):
@@ -121,6 +121,12 @@ def test_both_hands_are_equally_sure_at_the_chosen_moments():
         assert (m[:, i, 0].max(1) < h.margin[k].max(1)).all() and (m[:, i, 1].min(1) > h.margin[k].min(1)).all()
 
 
+def test_steepness_is_the_slope_of_the_margin():
+    h, _, keen = hands(0)
+    who, u = np.array([0, 3, 5, 5]), np.array([0.1, 0.5, 0.0, 1.0])
+    assert np.allclose(steepness(h, who, u) * np.median(np.abs(h.margin)), 4 * keen[who])
+
+
 def test_table_and_move_cancel_exactly():
     p = world("dull")[0]
     rng = np.random.default_rng(0)
@@ -220,14 +226,19 @@ def test_verdict_follows_the_rule_in_the_plan():
     noise = np.random.default_rng(0).normal(size=(3, 4000))
     draws = lambda score, sd, k=0: np.concatenate([[score], score + sd * noise[k]])
     half = draws(0.5, 0.02, 1)
-    assert verdict(draws(0.70, 0.02), half) == "YES"
-    assert verdict(draws(0.60, 0.02), half) == "YES, BUT FAINT"
-    assert verdict(draws(0.52, 0.03), draws(0.70, 0.02)) == "CARD BY CARD"
-    assert verdict(draws(0.52, 0.03), half) == "NO"
-    assert verdict(draws(0.54, 0.01), half) == "UNCLEAR"  # clearly above 50%, but tiny
-    assert verdict(draws(0.52, 0.10), half) == "UNCLEAR"  # could still be large
-    assert verdict(draws(0.44, 0.01), half) == "UNCLEAR"  # clearly below 50%: something is off
-    # a control that is itself above 50% has to be beaten
-    assert verdict(draws(0.60, 0.02), half, [draws(0.58, 0.02, 2)]) != "YES, BUT FAINT"
-    assert verdict(draws(0.75, 0.02), half, [draws(0.58, 0.02, 2)]) == "YES"
-    assert verdict(draws(0.60, 0.02), half, [draws(0.52, 0.02, 2)]) == "YES, BUT FAINT"
+    say = lambda new, familiar=half, controls=(), spots=50: verdict(new, familiar, controls, controls, spots)
+    assert say(draws(0.70, 0.02)) == "YES"
+    assert say(draws(0.60, 0.02)) == "YES, BUT FAINT"
+    assert say(draws(0.52, 0.03), draws(0.70, 0.02)) == "CARD BY CARD"
+    assert say(draws(0.52, 0.03)) == "NO"
+    assert say(draws(0.54, 0.01)) == "UNCLEAR"  # clearly above 50%, but tiny
+    assert say(draws(0.52, 0.10)) == "UNCLEAR"  # could still be large
+    assert say(draws(0.44, 0.01)) == "UNCLEAR"  # clearly below 50%: something is off
+    assert say(draws(0.70, 0.02), spots=9) == "UNCLEAR"  # too little to judge
+    # the whole interval has to lie above every control as well
+    assert say(draws(0.60, 0.02), controls=[draws(0.58, 0.02, 2)]) == "UNCLEAR"
+    assert say(draws(0.75, 0.02), controls=[draws(0.58, 0.02, 2)]) == "YES"
+    assert say(draws(0.60, 0.02), controls=[draws(0.52, 0.02, 2)]) == "YES, BUT FAINT"
+    assert say(draws(0.52, 0.03), draws(0.70, 0.02), [draws(0.69, 0.02, 2)]) == "NO"  # a dull reader does as well
+    for score in (0.58, 0.65, 0.80):  # a control that explains everything always blocks a yes
+        assert not say(draws(score, 0.02), controls=[draws(score, 0.02)]).startswith("YES")
