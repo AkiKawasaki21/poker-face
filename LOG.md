@@ -90,8 +90,43 @@ probably check the 5- and 8-rank games. To be confirmed in stage 2.
 - **New rule: new cards.** A network with a separate betting code for each card would pass on cards the reader has seen
   (99%) and fail on cards it hasn't (50%). Only the second counts as "a bluff signal".
 - **Rehearsal** (script 09): six type A networks on 6-rank Leduc at 12 stakes, exact loss 0.05 to 0.06 chips per hand.
-  Last layer: 62% [54, 69] on familiar cards, 53% [47, 59] on new cards. Untrained 50 to 53%. Dull readers at or below
-  50%. If the real study looks like this, the answer will be close to "no".
+  Last layer: 62% [54, 69] on familiar cards, 53% [47, 59] on new cards. Betting odds: 41% and 40%. (These are the numbers
+  of the version before the second review. The final ones are below.)
 - **Slow runs.** The test suite once hung for over a minute using 10 seconds of CPU: other jobs had pushed the machine's
   load to about 300. Since then our jobs run at low priority with 3 processes. A library solver was also replaced by our
   own (checked against the library), because the test needs thousands of tiny fits.
+
+### Second code review: two more flaws, both real
+
+- **A dull reader was off 50%.** Reading only the betting odds scored 40% on new cards, clearly below chance. So a real
+  signal could have been hidden, or a false one made, by nothing but "how often is this hand bet". Matching the odds to
+  within 25 points is not enough. **Fix:** fit smooth curves of the betting odds to the steps and subtract them before the
+  reader sees anything. The fit learns only from the spots and cards the reader may see.
+- **A yes would claim too much.** In 98 to 99% of the comparisons the weak hand has the lower card. So a network whose betting
+  activity just slides with hand strength would pass as well: a planted dial scores 100%. This can't be fixed in these
+  games. Tables with two weak or two strong hands are too few (9 + 5 spots in the 5-rank game, 15 + 14 in the 8-rank game).
+  **Fix:** the claim is narrower now (PLAN.md section 1, DECISIONS.md number 2).
+- **Quiet failure.** If all comparisons lean the same way on betting odds, the balancing did nothing and said nothing. Now
+  the run stops with an error.
+
+### Final rehearsal (6 ranks, exploratory)
+
+Now with the final test's own split: learn on one half of the spots, judge the other half.
+
+| Reader | Familiar cards | New cards |
+|---|---|---|
+| Trained network, last layer | 62% [55, 68] | 53% [49, 57] |
+| Trained network, layers 1 and 2 | 53% and 56% | 51% and 52% |
+| Untrained network, layers 1 to 3 | 51 to 53% | 50 to 51% |
+| Which move / betting odds / private number / raw inputs | 50 / 47 / 51 / 53% | 50 / 47 / 49 / 51% |
+| How sure the output is | 54% [48, 60] | 51% [47, 56] |
+| Known answer: a betting code per card | 98% | 52% |
+| Known answer: a strength dial | 100% | 100% |
+| Two weak hands / two strong hands | 57% [46, 67] / 52% [40, 66] | 53% [42, 63] / 55% [41, 69] |
+
+- **Would it find a signal that is there?** (script 11) Planted signals of 5, 10, 15 and 20% of the usual betting step scored
+  59, 63, 68 and 72% on new cards, and were found in 6, 8, 8 and 8 of 8 tries. With nothing planted: 54%, found in 0 of 8.
+- **The quick test's two detectors** (script 10). Simple: its alarm rises for only 38% of weak hands when the network bets
+  them, so it reads the hand, not the choice. Better: its alarm rises when betting a weak hand (87%) but also a strong one
+  (77%), and it scores 54% [47, 61] on the main test. It reads hand + move.
+- If the real study looks like this, the answer will be "separate betting codes per card" or "no", not a shared bluff signal.

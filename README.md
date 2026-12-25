@@ -33,6 +33,6 @@ export PYTHONPATH=.
 ## How AI was used
 
 Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments, searched the literature and
-drafted these documents, working from a brief written by the author. A second Claude agent reviewed the code and found a
-serious flaw in the first version of the main test (see LOG.md). The author chose the question and the rules, makes the
+drafted these documents, working from a brief written by the author. Separate Claude agents reviewed the main test and found
+serious flaws in its early versions (see LOG.md). The author chose the question and the rules, makes the
 decisions in DECISIONS.md, and writes the paper's introduction.

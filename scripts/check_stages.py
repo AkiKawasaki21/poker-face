@@ -100,8 +100,11 @@ def stage4():
         check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
               f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}]")
         dull = f["dull"][kind]
-        check(f"dull readers, type {kind}", set(dull) >= {"which move", "betting odds", "private number", "how sure", "untrained"}
-              and all(has_interval(x) for x in dull.values()))
+        check(f"dull readers, type {kind}", set(dull) >= {"which move", "betting odds", "private number", "raw inputs", "how sure",
+                                                          "shuffled labels", "untrained"} and all(has_interval(x) for x in dull.values()))
+        planted = f["planted"][kind]
+        check(f"planted signals, type {kind}", len(planted) >= 4 and all(has_interval(x) and "found" in x for x in planted.values()),
+              ", ".join(f"{size}: found {100 * x['found']:.0f}%" for size, x in planted.items()))
     plan = subprocess.run(["git", "log", "--format=%ct", "--", "PLAN.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     check("PLAN.md was committed before the final test", int(plan[-1]) < f["started"])
 

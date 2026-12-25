@@ -31,7 +31,26 @@ labels are saved, so switching later is cheap.
 
 ---
 
-## 2. Play the 5- and 8-rank games at 12 different stakes?
+## 2. Does a "strength dial" count as a yes?
+
+The main test asks whether betting looks different inside when it is a bluff. Two kinds of network would pass:
+
+- a **switch**: something that turns on when a weak hand is bet;
+- a **dial**: betting activity that slides with hand strength, with bluffs at the low end.
+
+Both are more than "my hand is weak" plus "I'm about to bet". The test can't tell them apart: in 98 to 99% of the comparisons
+the weak hand also has the lower card, and there are too few tables with two weak or two strong hands.
+
+- **a.** Count both as a yes and say plainly that it could be a dial.
+- **b.** Count only a switch. These games can't settle that, so the answer would almost surely be "can't tell".
+
+**My pick: a.** It is the question you asked, and it can be answered.
+
+**Your answer:**
+
+---
+
+## 3. Play the 5- and 8-rank games at 12 different stakes?
 
 The main test needs situations where a weak and a strong hand are *both* sometimes bet and sometimes checked. At your
 stakes (2, then 4) there are only 13 (5 ranks) and 14 (8 ranks). That is too few for a confident answer.
@@ -47,7 +66,7 @@ stakes (2, then 4) there are only 13 (5 ranks) and 14 (8 ranks). That is too few
 
 ---
 
-## 3. How does the private number choose the move?
+## 4. How does the private number choose the move?
 
 - **a.** As in the quick test: low numbers fold, high numbers raise, everywhere.
 - **b.** Every situation puts the moves in its own random order along the number.
@@ -60,7 +79,7 @@ With (a) the number itself gives part of the answer away. In the pilot, even an 
 
 ---
 
-## 4. What is Liar's Dice for?
+## 5. What is Liar's Dice for?
 
 It has only 4 clean comparisons in the whole game, so it can't help decide the main question.
 
@@ -74,7 +93,7 @@ It has only 4 clean comparisons in the whole game, so it can't help decide the m
 
 ---
 
-## 5. How does type B learn?
+## 6. How does type B learn?
 
 It must learn only by playing itself.
 
@@ -89,7 +108,7 @@ It must learn only by playing itself.
 
 ---
 
-## 6. How much stays sealed until the end?
+## 7. How much stays sealed until the end?
 
 - **a.** A third of the tables. More to learn from, blunter final test.
 - **b.** Half, split so both halves are equally useful.
@@ -100,7 +119,7 @@ It must learn only by playing itself.
 
 ---
 
-## 7. Your email address in the commit history
+## 8. Your email address in the commit history
 
 Commits use your normal git name and Gmail address. That is fine while the repo is private. If you publish it later, the
 address becomes public, and changing it then means rewriting history.
@@ -114,7 +133,7 @@ address becomes public, and changing it then means rewriting history.
 
 ---
 
-## 8. Three quick-test numbers I couldn't match
+## 9. Three quick-test numbers I couldn't match
 
 The pattern is reproduced, but three of the nine numbers fall just outside my 95% intervals (details in LOG.md). I don't
 have the quick test's code, so I can't tell why.
