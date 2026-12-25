@@ -2,15 +2,15 @@
  "calibration": {
   "lucky spots": {
    "studies": 3000,
-   "interval above 50%": 0.009333333333333334
+   "interval above 50%": 0.008666666666666666
   },
   "lucky spots and networks": {
    "studies": 3000,
-   "interval above 50%": 0.006666666666666667
+   "interval above 50%": 0.006333333333333333
   },
   "very lucky networks": {
    "studies": 3000,
-   "interval above 50%": 0.016
+   "interval above 50%": 0.017333333333333333
   }
  },
  "invented networks": {
@@ -25,9 +25,9 @@
      "UNCLEAR": 1
     },
     "yes without the steepness control": 0,
-    "average score, new cards": 0.4769728170427929,
-    "spread between studies, new cards": 0.01339269693973989,
-    "average score, familiar cards": 0.4931770865397015
+    "average score, new cards": 0.4815904204714788,
+    "spread between studies, new cards": 0.014388124033621729,
+    "average score, familiar cards": 0.4979237433430897
    },
    "plain scoring": {
     "studies": 150,
@@ -55,9 +55,9 @@
      "UNCLEAR": 0
     },
     "yes without the steepness control": 1,
-    "average score, new cards": 0.4855109012621648,
-    "spread between studies, new cards": 0.04763060279004525,
-    "average score, familiar cards": 0.9726523085733263
+    "average score, new cards": 0.49043869367686493,
+    "spread between studies, new cards": 0.04752803003729274,
+    "average score, familiar cards": 0.9711299890165461
    },
    "plain scoring": {
     "studies": 150,
@@ -85,9 +85,9 @@
      "UNCLEAR": 0
     },
     "yes without the steepness control": 0,
-    "average score, new cards": 0.4867253489638006,
-    "spread between studies, new cards": 0.01753384829741523,
-    "average score, familiar cards": 0.4989289443091992
+    "average score, new cards": 0.491747149328725,
+    "spread between studies, new cards": 0.01764907505403166,
+    "average score, familiar cards": 0.49947242979252243
    },
    "plain scoring": {
     "studies": 150,
@@ -115,9 +115,9 @@
      "UNCLEAR": 0
     },
     "yes without the steepness control": 0,
-    "average score, new cards": 0.5215000975794817,
-    "spread between studies, new cards": 0.01622699315170869,
-    "average score, familiar cards": 0.5186126976307435
+    "average score, new cards": 0.4899336097080269,
+    "spread between studies, new cards": 0.013011323240125968,
+    "average score, familiar cards": 0.502738802959764
    },
    "plain scoring": {
     "studies": 150,
