@@ -1,0 +1,155 @@
+{
+ "trained, layer 1 | hand (weak or strong)": {
+  "accuracy": 0.49040750915750914,
+  "low": 0.4258970180641976,
+  "high": 0.5545815518934182,
+  "side 0, raise unusual": 0.43333333333333335,
+  "side 0, raise usual": 0.4904761904761905,
+  "side 1, raise unusual": 0.4794871794871795,
+  "side 1, raise usual": 0.5583333333333333
+ },
+ "trained, layer 1 | who acts (player 1 or 2)": {
+  "accuracy": 0.5265612648221344,
+  "low": 0.4885705717893219,
+  "high": 0.5660744981443995,
+  "side 0, raise unusual": 0.5155555555555555,
+  "side 0, raise usual": 0.5740740740740741,
+  "side 1, raise unusual": 0.5129117259552043,
+  "side 1, raise usual": 0.5037037037037037
+ },
+ "trained, layer 1 | facing a bet or not": {
+  "accuracy": 0.43101065601065597,
+  "low": 0.38475846293378463,
+  "high": 0.47684285130718956,
+  "side 0, raise unusual": 0.4987179487179487,
+  "side 0, raise usual": 0.42727272727272725,
+  "side 1, raise unusual": 0.40757575757575754,
+  "side 1, raise usual": 0.3904761904761904
+ },
+ "trained, layer 1 | shuffled hand labels": {
+  "accuracy": 0.5363535077108994,
+  "low": 0.49138040499158764,
+  "high": 0.5809281201324006,
+  "side 0, raise unusual": 0.5313167927989909,
+  "side 0, raise usual": 0.5270574795574795,
+  "side 1, raise unusual": 0.5771972861446546,
+  "side 1, raise usual": 0.5098424723424724
+ },
+ "trained, layer 2 | hand (weak or strong)": {
+  "accuracy": 0.5658534798534798,
+  "low": 0.5029641972610722,
+  "high": 0.6319161931818181,
+  "side 0, raise unusual": 0.4916666666666667,
+  "side 0, raise usual": 0.6976190476190477,
+  "side 1, raise unusual": 0.5657948717948718,
+  "side 1, raise usual": 0.5083333333333334
+ },
+ "trained, layer 2 | who acts (player 1 or 2)": {
+  "accuracy": 0.5779479578392621,
+  "low": 0.5332292314847462,
+  "high": 0.6230657166907166,
+  "side 0, raise unusual": 0.5222222222222223,
+  "side 0, raise usual": 0.6222222222222222,
+  "side 1, raise unusual": 0.6784584980237155,
+  "side 1, raise usual": 0.4888888888888889
+ },
+ "trained, layer 2 | facing a bet or not": {
+  "accuracy": 0.444768426018426,
+  "low": 0.40303563161375666,
+  "high": 0.4854166326829371,
+  "side 0, raise unusual": 0.6141025641025641,
+  "side 0, raise usual": 0.5515151515151515,
+  "side 1, raise unusual": 0.422979797979798,
+  "side 1, raise usual": 0.19047619047619047
+ },
+ "trained, layer 2 | shuffled hand labels": {
+  "accuracy": 0.5276339318289783,
+  "low": 0.47678926294553087,
+  "high": 0.5766212461966138,
+  "side 0, raise unusual": 0.4874337805297557,
+  "side 0, raise usual": 0.5569143819143819,
+  "side 1, raise unusual": 0.5302544239386345,
+  "side 1, raise usual": 0.535933140933141
+ },
+ "trained, layer 3 | hand (weak or strong)": {
+  "accuracy": 0.6406547619047619,
+  "low": 0.5762640086206896,
+  "high": 0.7210551896020646,
+  "side 0, raise unusual": 0.6499999999999999,
+  "side 0, raise usual": 0.7976190476190478,
+  "side 1, raise unusual": 0.6733333333333333,
+  "side 1, raise usual": 0.4416666666666667
+ },
+ "trained, layer 3 | who acts (player 1 or 2)": {
+  "accuracy": 0.5558560240081979,
+  "low": 0.4984950396825397,
+  "high": 0.6132624073203843,
+  "side 0, raise unusual": 0.4822222222222223,
+  "side 0, raise usual": 0.6333333333333334,
+  "side 1, raise unusual": 0.7337944664031623,
+  "side 1, raise usual": 0.37407407407407406
+ },
+ "trained, layer 3 | facing a bet or not": {
+  "accuracy": 0.5150453712953712,
+  "low": 0.4590662277537277,
+  "high": 0.5675295893719807,
+  "side 0, raise unusual": 0.7243589743589743,
+  "side 0, raise usual": 0.5939393939393939,
+  "side 1, raise unusual": 0.6037878787878789,
+  "side 1, raise usual": 0.13809523809523813
+ },
+ "trained, layer 3 | shuffled hand labels": {
+  "accuracy": 0.5108749294507807,
+  "low": 0.4674197703433399,
+  "high": 0.5536665145801694,
+  "side 0, raise unusual": 0.46214854947827094,
+  "side 0, raise usual": 0.5002489177489178,
+  "side 1, raise unusual": 0.5529228373965215,
+  "side 1, raise usual": 0.5281794131794132
+ },
+ "untrained, layer 1 | hand (weak or strong)": {
+  "accuracy": 0.4713821733821734,
+  "low": 0.4135373023715415,
+  "high": 0.5383971340729274,
+  "side 0, raise unusual": 0.43611111111111106,
+  "side 0, raise usual": 0.511904761904762,
+  "side 1, raise unusual": 0.46251282051282055,
+  "side 1, raise usual": 0.4749999999999999
+ },
+ "untrained, layer 2 | hand (weak or strong)": {
+  "accuracy": 0.46194078144078143,
+  "low": 0.4171614167610618,
+  "high": 0.5015438035306987,
+  "side 0, raise unusual": 0.4444444444444444,
+  "side 0, raise usual": 0.4595238095238095,
+  "side 1, raise unusual": 0.4271282051282051,
+  "side 1, raise usual": 0.5166666666666667
+ },
+ "untrained, layer 3 | hand (weak or strong)": {
+  "accuracy": 0.4546962759462759,
+  "low": 0.40916466346153846,
+  "high": 0.49754184469826274,
+  "side 0, raise unusual": 0.4694444444444445,
+  "side 0, raise usual": 0.4619047619047619,
+  "side 1, raise unusual": 0.48743589743589744,
+  "side 1, raise usual": 0.39999999999999997
+ },
+ "private number | hand (weak or strong)": {
+  "accuracy": 0.5066871184371183,
+  "low": 0.4045337082749767,
+  "high": 0.5922901620370371,
+  "side 0, raise unusual": 0.3527777777777778,
+  "side 0, raise usual": 0.6357142857142858,
+  "side 1, raise unusual": 0.5715897435897436,
+  "side 1, raise usual": 0.46666666666666673
+ },
+ "rare move | hand (weak or strong)": {
+  "accuracy": 0.5069444444444444,
+  "low": 0.5,
+  "high": 0.5277777777777778,
+  "side 0, raise unusual": 0.027777777777777776,
+  "side 0, raise usual": 1.0,
+  "side 1, raise unusual": 1.0,
+  "side 1, raise usual": 0.0
+ }
+}

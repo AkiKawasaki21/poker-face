@@ -7,7 +7,7 @@ import torch
 import torch.nn.functional as F
 
 from . import cfr
-from .encode import leduc_inputs, move_from_private, with_private
+from .encode import leduc_inputs, move_from_private, move_orders, with_private
 from .labels import Key
 from .nets import Ensemble, masked, run
 from .tree import Game
@@ -15,17 +15,20 @@ from .tree import Game
 BLOCK = 100  # training steps' worth of data drawn at a time
 
 
-def train_copy(game: Game, key: Key, seeds, steps=8_000, batch=2048, lr=3e-3) -> Ensemble:
+def train_copy(game: Game, key: Key, seeds, steps=8_000, batch=2048, lr=3e-3, order="fixed") -> Ensemble:
     base = torch.from_numpy(leduc_inputs(game, key.node, key.hand))
     legal = torch.from_numpy(key.legal)
     net = Ensemble.fresh(seeds, base.shape[1] + 1, game.n_actions)
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     rngs = [np.random.default_rng([int(s), 1]) for s in seeds]
+    orders = np.stack([move_orders(key, s, order) for s in seeds])
     for t in range(steps):
         if t % BLOCK == 0:
             rows = np.stack([r.integers(0, len(base), (BLOCK, batch)) for r in rngs], 1)
             us = np.stack([r.random((BLOCK, batch)) for r in rngs], 1)
-            want = move_from_private(key.prob[rows.ravel()], us.ravel()).reshape(rows.shape)
+            own = orders[np.arange(len(seeds))[None, :, None], rows]
+            want = move_from_private(
+                key.prob[rows.ravel()], us.ravel(), own.reshape(-1, game.n_actions)).reshape(rows.shape)
             rows, us, want = map(torch.from_numpy, (rows, us.astype(np.float32), want))
         k = t % BLOCK
         for g in opt.param_groups:

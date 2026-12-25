@@ -120,9 +120,14 @@ def test_moves_that_perfect_play_mixes_are_worth_the_same():
         assert np.abs(key.value[used, a] - best[used]).max() < 0.01
 
 
-def test_private_number_gives_the_right_odds():
-    p = np.array([[0.2, 0.5, 0.3], [0.0, 1.0, 0.0], [0.0, 0.25, 0.75]])
+def test_private_number_gives_the_right_odds_in_any_order():
+    p = np.array([[0.2, 0.5, 0.3], [0.0, 1.0, 0.0], [0.0, 0.25, 0.75], [0.1, 0.9, 0.0]])
     u = (np.arange(10000) + 0.5) / 10000
-    for row in p:
-        got = np.bincount(move_from_private(np.repeat(row[None], len(u), 0), u), minlength=3) / len(u)
-        assert np.allclose(got, row, atol=2e-4)
+    for order in ([0, 1, 2], [2, 1, 0], [1, 2, 0]):
+        for row in p:
+            rows = np.repeat(row[None], len(u), 0)
+            got = np.bincount(move_from_private(rows, u, np.tile(order, (len(u), 1))), minlength=3) / len(u)
+            assert np.allclose(got, row, atol=2e-4)
+    top = np.nextafter(1.0, 0.0)
+    assert move_from_private(p, np.full(4, top)).tolist() == [2, 1, 2, 1]  # never a move with zero odds
+    assert move_from_private(p, np.zeros(4)).tolist() == [0, 1, 1, 0]
