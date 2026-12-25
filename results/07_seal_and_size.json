@@ -1,0 +1,58 @@
+{
+ "leduc3 (exploration only)": {
+  "weak": 30,
+  "strong": 26,
+  "matched pairs": 10.6
+ },
+ "leduc5": {
+  "open": {
+   "weak": 28,
+   "strong": 24,
+   "public situations": 31,
+   "matched pairs": 9.1
+  },
+  "sealed": {
+   "weak": 28,
+   "strong": 21,
+   "public situations": 31,
+   "matched pairs": 9.7
+  },
+  "expected 95% interval, plus or minus points": 6.6
+ },
+ "leduc8": {
+  "open": {
+   "weak": 49,
+   "strong": 32,
+   "public situations": 38,
+   "matched pairs": 13.0
+  },
+  "sealed": {
+   "weak": 47,
+   "strong": 35,
+   "public situations": 38,
+   "matched pairs": 18.1
+  },
+  "expected 95% interval, plus or minus points": 4.8
+ },
+ "liars_dice": {
+  "bids that are bluffs, per 100 bids": 16.235598441084278,
+  "weak bids that are not bluffs by definition B": 190,
+  "open": {
+   "weak": 41,
+   "strong": 22,
+   "public situations": 12,
+   "matched pairs": 5.4
+  },
+  "sealed": {
+   "weak": 40,
+   "strong": 26,
+   "public situations": 13,
+   "matched pairs": 5.7
+  },
+  "expected 95% interval, plus or minus points": 8.6
+ },
+ "pooled over three games": {
+  "expected 95% interval, plus or minus points": 4.0,
+  "expected 97.5% interval, plus or minus points": 4.5
+ }
+}
