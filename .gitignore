@@ -1,0 +1,14 @@
+# everything heavy stays on this drive but out of git
+.venv/
+.python/
+.cache/
+.tools/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.DS_Store
+._*
+# big regenerable outputs (scripts rebuild them)
+data/
+runs/
