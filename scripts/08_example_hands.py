@@ -5,11 +5,11 @@ import numpy as np
 from pokerface import cfr
 from pokerface.bluffs import classify
 from pokerface.labels import answer_key, describe
-from pokerface.tree import CALL, FOLD, RAISE, leduc
+from pokerface.solutions import leduc_solution
+from pokerface.tree import CALL, FOLD, RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
-g = leduc(3)
-sigma = np.load(ROOT / "data/leduc3_sigma.npy")
+g, sigma = leduc_solution(3)
 key, reach = answer_key(g, sigma), cfr.reach_of(g, sigma)
 b = classify(g, key)
 f, c, r = FOLD, CALL, RAISE

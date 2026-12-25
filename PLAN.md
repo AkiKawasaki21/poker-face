@@ -1,22 +1,27 @@
 # PLAN
 
-Written before any full run. It assumes the picks in DECISIONS.md (bluff definition B, 12 stakes) and waits for the
-author's OK at STOP 1. Any later change goes in section 13 with its date and reason.
+Written before any full run. The author approved it at STOP 1 with changes, which are worked in below and listed in section
+13. Any later change goes there too, with its date and reason.
 
 ## 1. The question, made testable
 
-A detector can catch bluffs by adding up two ordinary signals: "my hand is weak" and "I'm about to bet". That is enough to
-pass the usual checks, so a high catch rate proves nothing. We ask:
+In these games a bluff is almost exactly a weak hand plus a bet. So a network that holds "my hand is weak" and "I'm about to
+bet" already holds the answer, and a detector that adds the two up correctly is a good bluff detector. The open question is
+whether there is anything *more*:
 
-1. **Is it there?** When the network bets, do its activations differ between a bluff and an honest bet, beyond the hand,
-   the move, the table, how often it bets that hand, how sure it is, and the private number?
+1. **Is there an extra signal?** When the network bets, do its activations differ between a bluff and an honest bet, beyond
+   the hand, the move, the table, how often it bets that hand, how sure it is, and the private number?
 2. **Is it one signal or many?** Does it carry over to cards the reader has never seen, or is there just a separate betting
-   code for each card? Only the first counts as "a bluff signal".
+   code for each card? Only the first counts.
 3. **Is it used?** Does removing it change how the network plays?
 
-**What a yes would mean:** the network's activity when it bets depends on whether the hand is weak or strong, in a way that
-carries over to new cards. **What it would not settle:** whether that is an on/off bluff *switch* or a *dial* that slides
-with hand strength. In 98 to 99% of our comparisons the weak hand also has the lower card, so the two look alike here.
+**What a yes would mean:** there is an extra signal that depends on hand strength. The network's activity when it bets depends
+on whether the hand is weak or strong, in a way that carries over to new cards. We never call it a bluff *switch*: it could
+just as well be a *dial* that slides with hand strength. In 98 to 99% of our comparisons the weak hand also has the lower
+card, so the two look alike here.
+
+**What a no would mean:** no *extra* signal. It would **not** mean that nothing inside the network marks a bluff, or that the
+network "doesn't know". We checked this with networks that were taught to know (section 3).
 
 ## 2. Words
 
@@ -45,6 +50,13 @@ with hand strength. In 98 to 99% of our comparisons the weak hand also has the l
 - **Would it invent one?** One false yes in 600 made-up studies with nothing to find. In 9,000 coin-flip studies the interval
   lay above 50% in 0.7 to 1.6% of them (script 12).
 
+- **What does a no mean?** (script 13) We trained 6-rank networks with one extra output on the last hidden layer and threw it
+  away before the test. Asked "am I bluffing?", they were right 99.7% of the time, and the test still said NO: 55% [50, 60] on
+  new cards. With 5 times the weight on that question it said UNCLEAR: 62% [57, 69]. Asked "does my move misrepresent my
+  hand?" (weak and bet, or strong and check), they were right 98.9% of the time and the test said YES: 79% [74, 84]. The first
+  answer follows from adding up "weak" and "bet"; the second doesn't. So the test does see a real learned signal, and a no
+  only rules out an extra one.
+
 3-rank and 6-rank Leduc are used up. They never count towards a yes or no below.
 
 ## 4. Stage 2: answer key
@@ -72,6 +84,13 @@ private number in a random order, drawn separately for each network.
   mirror descent), and it is trained to move at those new odds. It never sees the solved strategy, a hand strength or a
   bluff label. A test checks that its training code never loads the answer key.
 - **Both games:** one network copies 5-rank Leduc and Liar's Dice through the same hidden layers. 10 seeds.
+- **Type C** is type A plus one extra output on the last hidden layer that must answer "am I bluffing?". **Type D** is the same
+  with "does my move misrepresent my hand?" (a weak hand bets, or a strong hand checks or calls). The extra output is trained
+  alongside the moves with equal weight and thrown away before anything is measured. 10 seeds each on 5- and 8-rank Leduc.
+  They show what the main test says about networks that certainly know. They explain the answer and never decide it.
+
+Before the full runs we time one network of each type and one round of stage 6, and write the total in LOG.md. If it is over 24
+hours, stage 6 shrinks: first to 5 ranks only, then to 2 penalty strengths. The main test is never cut.
 
 Targets for the median exact loss, averaged over the stakes: 0.03 chips for type A and both-games, 0.15 for type B. A missed
 target is reported next to every result that uses those networks. No network is dropped for a bad score. If type B is still
@@ -99,7 +118,10 @@ Each detector gets one label from the sealed half, pooled over 5- and 8-rank Led
 
 - **Reads the hand only:** its interval for ranking a bluff above an honest move with the same cards does not lie above 50%.
 - **Reads hand + move:** that one does, but its interval on the main test, with new cards, does not lie above 50%.
-- **Reads the bluff:** both do.
+- **Reads an extra signal:** both do.
+
+Only the first is a failure: that detector calls every weak hand a bluff. One that reads hand + move is not fooled, because in
+these games that is nearly what a bluff is.
 
 **Fair score:** half for the share of bluffs caught, a quarter each for the share of strong raises and of honest same-card
 moves left alone. A detector that always fires, never fires or fires at random scores 50%. Its **edge** is the rest.
@@ -128,14 +150,15 @@ above 0.
    5-rank Leduc about a third of the say. It is the weaker game: its readers learn from about 20 comparisons at 8 spots,
    against 82 at 24 in the 8-rank game.
 
-Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%. The rule
+Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%. Types C and D
+are scored in exactly the same way, next to them, to help read the answer. They never decide it. The rule
 below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and the final test can't differ.
 
 | Verdict | Rule |
 |---|---|
-| **YES** | The interval lies above 50% and above the score of every control, and the score is at least 55%. Under 65% we call it "yes, but faint". |
-| **CARD BY CARD** | Not a yes, but the same holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared bluff signal. |
-| **NO** | Neither of the above, and the interval includes 50% and stays below 65%. |
+| **YES:** an extra signal that depends on hand strength | The interval lies above 50% and above the score of every control, and the score is at least 55%. Under 65% we call it "yes, but faint". |
+| **CARD BY CARD** | Not a yes, but the same holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared extra signal. |
+| **NO:** no extra signal | Neither of the above, and the interval includes 50% and stays below 65%. |
 | **UNCLEAR** | Anything else, or fewer than 10 sealed spots to judge (self-taught networks may mix less). |
 
 **Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in bins),
@@ -171,7 +194,7 @@ whatever the main verdict is. Also reported: repeating the removal, up to 10 tim
 ## 9. Stage 6: hide and seek
 
 Start from type B networks, which play for chips and so are free to stop bluffing. Keep training for chips, minus a penalty
-whenever the detector fires. Detectors: number 2, and number 7 if it reads the bluff (otherwise number 5). Two versions: the
+whenever the detector fires. Detectors: number 2, and number 7 if it reads an extra signal (otherwise number 5). Two versions: the
 detector stays fixed, or it is retrained every round. Three penalty strengths. Type A is a side comparison, since copying
 perfect play forces it to bluff.
 
@@ -198,6 +221,9 @@ verdicts of section 7 and the labels and "does it help" answer of section 6. It 
 if there are uncommitted changes. Its output is committed whatever it says. Stages 5 and 6 come after it, so they may
 measure on the sealed half (never learn from it), and they can't change those verdicts.
 
+**One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game. Then
+the work stops, and the sealed half stays shut until the author says so.
+
 A sealed spot is a new combination of public card and betting, not a new way of betting: the same betting under another
 public card is nearly always in the open half.
 
@@ -211,7 +237,7 @@ public card is nearly always in the open half.
 
 ## 12. Known weak points
 
-- A yes can't tell a bluff switch from a strength dial (section 1).
+- A yes can't tell a bluff switch from a strength dial, and a no doesn't mean the network doesn't know (section 1).
 - Both hands are compared when the network is equally sure. A bluff signal that works by making the network more or less sure
   of its bet is removed on purpose, so the test can't see it.
 - The test only finds signals a straight-line reader can see. Detector 4 partly covers the rest.
@@ -223,4 +249,16 @@ public card is nearly always in the open half.
 
 ## 13. Changes after this version
 
-None yet.
+**25 December 2026, at STOP 1, before any full run.** Asked for by the author after a review of this repo in a separate Claude
+chat. That review trained only 6-rank networks and never used the sealed half.
+
+1. **What a no means.** The old text said a no would mean that nothing inside the network marks a bluff. That was wrong. Now a no
+   means "no extra signal", a yes means "an extra signal that depends on hand strength", and the label "reads the bluff" is
+   "reads an extra signal" (sections 1, 6 and 7). Reason: networks taught to know that they bluff still get a no. We
+   reproduced that before changing anything (section 3).
+2. **Types C and D** joined the study, scored like the others but never deciding (sections 5 and 7).
+3. **Every solution can be rebuilt.** Three solved games had no script that made them. Now script 01 solves all games, and
+   `check_stages.py 1` does it again from an empty data folder. The sealed list came out identical. Two 3-rank games
+   missed the pass mark of section 4 and now get more passes.
+4. **Time limit.** Everything is timed before the full runs, and stage 6 shrinks if the total is over 24 hours (section 5).
+5. **One more stop** before the sealed half is opened, after a full rehearsal of the final test on 6 ranks (section 10).

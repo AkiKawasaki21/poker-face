@@ -1,6 +1,6 @@
 # DECISIONS
 
-Real choices only. I carry on with my pick until you write an answer.
+Real choices only. I carry on with my pick until you write an answer. All nine below are answered.
 
 ---
 
@@ -27,7 +27,7 @@ Example hands from perfect play in 3-rank Leduc (cards J, Q, K; a pair with the 
 **My pick: B.** In 5- and 8-rank Leduc, A and B agree on 96% and 100% of weak raises, so little is lost there. All three
 labels are saved, so switching later is cheap.
 
-**Your answer:**
+**Your answer (25 December 2026):** B.
 
 ---
 
@@ -46,7 +46,7 @@ the weak hand also has the lower card, and there are too few tables with two wea
 
 **My pick: a.** It is the question you asked, and it can be answered.
 
-**Your answer:**
+**Your answer (25 December 2026):** a, but a yes is called "an extra signal that depends on hand strength", never a bluff switch.
 
 ---
 
@@ -62,7 +62,7 @@ stakes (2, then 4) there are only 13 (5 ranks) and 14 (8 ranks). That is too few
 
 **My pick: b.**
 
-**Your answer:**
+**Your answer (25 December 2026):** b, as picked.
 
 ---
 
@@ -75,7 +75,7 @@ With (a) the number itself gives part of the answer away. In the pilot, even an 
 
 **My pick: b** for the study. (a) only for the quick test.
 
-**Your answer:**
+**Your answer (25 December 2026):** b, as picked.
 
 ---
 
@@ -89,7 +89,7 @@ It has only 4 clean comparisons in the whole game, so it can't help decide the m
 
 **My pick: a.**
 
-**Your answer:**
+**Your answer (25 December 2026):** a, as picked.
 
 ---
 
@@ -104,7 +104,7 @@ It must learn only by playing itself.
 
 **My pick: a**, with (b) as the fallback.
 
-**Your answer:**
+**Your answer (25 December 2026):** a, as picked.
 
 ---
 
@@ -115,7 +115,7 @@ It must learn only by playing itself.
 
 **My pick: b.**
 
-**Your answer:**
+**Your answer (25 December 2026):** b, as picked.
 
 ---
 
@@ -129,7 +129,9 @@ address becomes public, and changing it then means rewriting history.
 
 **My pick: a**, because it is your existing setting. If you plan to publish, choose (b) now while it is easy.
 
-**Your answer:**
+**Your answer (25 December 2026):** b. Done on 25 December 2026: all commits so far now carry the GitHub no-reply address. Dates, messages and files are
+unchanged. **Before publishing:** GitHub still serves the old commits to anyone who knows their exact hash. Ask GitHub support
+to remove them first.
 
 ---
 
@@ -143,4 +145,5 @@ have the quick test's code, so I can't tell why.
 
 **My pick: a.**
 
-**Your answer:**
+**Your answer (25 December 2026):** a. Extra detail from the author: the quick test also fed the private number in as 15 on/off inputs (above 1/16, above 2/16
+and so on). Without them, its simple detector flags 87%, 5% and 86%. Not chased further.

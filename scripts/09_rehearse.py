@@ -59,9 +59,9 @@ def readers_for(h, blank):
     return readers
 
 
-def score_one(seed):
+def score_one(seed, folder=FOLDER):
     torch.set_num_threads(1)
-    f, net = build(RANKS), Ensemble.load(FOLDER, [seed])
+    f, net = build(RANKS), Ensemble.load(folder, [seed])
     rows, h = usable_hands(net, f, N_U)
     p, spots = make_pairs(h), np.unique(f.spot)
     M = look_inside(net, f, rows, h, p, readers_for(h, Ensemble.fresh([seed + 500], f.base.shape[1] + 1, 3)))
@@ -91,27 +91,32 @@ def score_one(seed):
     return out, counts
 
 
-def score(workers):
-    t = time.time()
-    with ProcessPoolExecutor(workers) as pool:
-        done = list(pool.map(score_one, SEEDS))
-    res = {"pairs and spots per network": {k: np.mean([d[1][k] for d in done], 0).tolist() for k in done[0][1]}}
-    res["pairs and spots per network"]["largest gap in sureness"] = max(d[1]["largest gap in sureness"] for d in done)
-    print(json.dumps(res))
+def summarise(done) -> dict:
+    """Pool the networks: scores with 95% intervals, and the verdict by the final rule."""
+    counts = {k: np.mean([d[1][k] for d in done], 0).tolist() for k in done[0][1]}
+    counts["largest gap in sureness"] = max(d[1]["largest gap in sureness"] for d in done)
+    res = {"pairs and spots per network": counts}
     draws = {k: resample([d[0][k] for d in done], balance=not k[0].startswith("same side")) for k in done[0][0]}
     for (name, new), d in draws.items():
         res[f"{name} | {'new cards' if new else 'familiar cards'}"] = interval(d, 95)
     controls = {new: [d for (name, n), d in draws.items() if n == new and (name.startswith("dull") or name == "untrained, layer 3")] for new in (False, True)}
     main = {new: draws["trained, layer 3", new] for new in (False, True)}
-    spots = int(res["pairs and spots per network"]["across"][1])
-    res["verdict by the final rule"] = verdict(main[True], main[False], controls[True], controls[False], spots)
+    res["verdict by the final rule"] = verdict(main[True], main[False], controls[True], controls[False], int(counts["across"][1]))
     for new, c in ((False, "familiar"), (True, "new")):
         res[f"last layer minus steepness | {c} cards"] = interval(main[new] - draws["dull: steepness", new], 95)
+    return res
+
+
+def score(workers):
+    t = time.time()
+    with ProcessPoolExecutor(workers) as pool:
+        done = list(pool.map(score_one, SEEDS))
+    res = summarise(done)
+    print(json.dumps(res["pairs and spots per network"]))
     for name in dict.fromkeys(k[0] for k in done[0][0]):  # familiar cards, then new cards
         cells = [res[f"{name} | {c} cards"] for c in ("familiar", "new")]
         print(f"{name:34s}" + "   ".join(f"{100 * r['score']:3.0f}% [{100 * r['low']:.0f}, {100 * r['high']:.0f}]".ljust(16) for r in cells))
     print("verdict by the final rule:", res["verdict by the final rule"])
-    print("last layer minus steepness, points:", {c: [round(100 * v, 1) for v in res[f"last layer minus steepness | {c} cards"].values()] for c in ("familiar", "new")})
     (ROOT / "results/09_rehearse.json").write_text(json.dumps(res, indent=1))
     print(f"{time.time() - t:.0f}s")
 

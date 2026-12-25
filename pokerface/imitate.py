@@ -5,11 +5,12 @@ from __future__ import annotations
 import numpy as np
 import torch
 import torch.nn.functional as F
+from torch import nn
 
 from . import cfr
 from .encode import leduc_inputs, move_from_private, move_orders, with_private
 from .labels import Key
-from .nets import Ensemble, masked, run
+from .nets import WIDTH, Ensemble, init_weights, masked, run
 from .tree import Game
 
 BLOCK = 100  # training steps' worth of data drawn at a time
@@ -20,11 +21,21 @@ def train_moves(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, fo
 
     base [situation, input], prob and legal [situation, move], orders [net, situation, move].
     focus: share of training drawn only from situations where perfect play mixes."""
+    return train_with_question(base, prob, legal, orders, seeds, steps, batch, lr, focus)[0]
+
+
+def train_with_question(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, focus=0.0, answer=None, weight=1.0):
+    """The same, with one extra output on the last hidden layer that must answer a yes/no
+    question about the move being made. answer [situation, move] is 1 where the right answer
+    is yes. Returns (networks, extra output). Without a question the training is exactly that
+    of train_moves, and the extra output is None."""
     n, k = len(base), prob.shape[1]
     x0, ok = torch.from_numpy(base), torch.from_numpy(legal)
     mixed = np.where((prob.max(1) < 0.995))[0]
     net = Ensemble.fresh(seeds, base.shape[1] + 1, k)
-    opt = torch.optim.Adam(net.parameters(), lr=lr)
+    extra = None if answer is None else ExtraOutput(seeds)
+    params = [*net.parameters(), *(extra.parameters() if extra else ())]
+    opt = torch.optim.Adam(params, lr=lr)
     rngs = [np.random.default_rng([int(s), 1]) for s in seeds]
     for t in range(steps):
         if t % BLOCK == 0:
@@ -35,16 +46,32 @@ def train_moves(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, fo
                 rows[:, :, :m] = np.stack([mixed[r.integers(0, len(mixed), (BLOCK, m))] for r in rngs], 1)
             own = orders[np.arange(len(seeds))[None, :, None], rows]
             want = move_from_private(prob[rows.ravel()], us.ravel(), own.reshape(-1, k)).reshape(rows.shape)
+            truth = None if answer is None else torch.from_numpy(answer[rows, want].astype(np.float32))
             rows, us, want = map(torch.from_numpy, (rows, us.astype(np.float32), want))
         j = t % BLOCK
         for g in opt.param_groups:
             g["lr"] = lr * 0.5 * (1 + np.cos(np.pi * t / steps)) + 1e-6
-        out = masked(net(torch.cat([x0[rows[j]], us[j][..., None]], -1)), ok[rows[j]])
-        loss = F.cross_entropy(out.flatten(0, 1), want[j].flatten(), reduction="sum") / batch
+        out, acts = net(torch.cat([x0[rows[j]], us[j][..., None]], -1), layers=True)
+        loss = F.cross_entropy(masked(out, ok[rows[j]]).flatten(0, 1), want[j].flatten(), reduction="sum") / batch
+        if extra:
+            loss = loss + weight * F.binary_cross_entropy_with_logits(extra(acts[-1]), truth[j], reduction="sum") / batch
         opt.zero_grad()
         loss.backward()
         opt.step()
-    return net
+    return net, extra
+
+
+class ExtraOutput(nn.Module):
+    """One yes/no output per network, reading the last hidden layer. Thrown away after training."""
+
+    def __init__(self, seeds, width: int = WIDTH):
+        super().__init__()
+        start = [init_weights(int(s) + 500_000, [width, 1])[0] for s in seeds]
+        self.w = nn.Parameter(torch.stack([w for w, _ in start]))
+        self.b = nn.Parameter(torch.stack([b for _, b in start]))
+
+    def forward(self, last: torch.Tensor) -> torch.Tensor:
+        return torch.baddbmm(self.b, last, self.w)[..., 0]
 
 
 def train_copy(game: Game, key: Key, seeds, steps=8_000, order="fixed", **kw) -> Ensemble:

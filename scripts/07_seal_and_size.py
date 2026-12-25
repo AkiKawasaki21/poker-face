@@ -9,7 +9,8 @@ from pokerface.dice_key import bid_key
 from pokerface.family import STAKES, build
 from pokerface.locked import FILE, choose, seal, solved_hands
 from pokerface.mismatch import held_out, make_pairs
-from pokerface.tree import RAISE, liars_dice
+from pokerface.solutions import dice_solution
+from pokerface.tree import RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
 size = lambda p: {"spots": len(np.unique(p.spot)), "pairs": len(p)}
@@ -37,8 +38,8 @@ for name, ranks in (("leduc5", 5), ("leduc8", 8)):
         "share of weak raises that need a fold": round(float((mass * (weak_raise & f.bluff)).sum() / (mass * weak_raise).sum()), 3),
     }
 
-g = liars_dice()
-k = bid_key(g, np.load(ROOT / "data/liars_dice_sigma.npy"), 1e-6)
+g, sigma = dice_solution()
+k = bid_key(g, sigma, 1e-6)
 used = (k.odds > 0.02) & (k.odds < 0.98)
 ids = g.decision_ids
 sealed["liars_dice"] = choose(ids, *(np.bincount(k.node[used & m], minlength=len(g.nodes))[ids] for m in (k.bluff, k.strong)))

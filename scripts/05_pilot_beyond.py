@@ -19,7 +19,8 @@ from pokerface.imitate import every_u
 from pokerface.labels import STRONG_ABOVE, answer_key
 from pokerface.nets import Ensemble, run
 from pokerface.stats import resample_weights
-from pokerface.tree import RAISE, leduc
+from pokerface.solutions import leduc_solution
+from pokerface.tree import RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS, N_U, SPLITS, FOLDS = range(6), 50, 3, 5
@@ -58,8 +59,8 @@ def train_readers(X, tr, weak, strong, raised):
 def one(job):
     seed, source = job
     torch.set_num_threads(1)
-    g = leduc(3)
-    key = answer_key(g, np.load(ROOT / "data/leduc3_sigma.npy"))
+    g, sigma = leduc_solution(3)
+    key = answer_key(g, sigma)
     bl = classify(g, key)
     rows = np.where((key.reach > 1e-6) & key.legal[:, RAISE])[0]
     x, legal = every_u(g, key, rows, N_U)

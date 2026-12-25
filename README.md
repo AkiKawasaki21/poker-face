@@ -23,7 +23,7 @@ Python, packages and caches all stay inside this folder. The runs are sized for 
 ```bash
 source env.sh && uv sync
 export PYTHONPATH=.
-.venv/bin/python scripts/01_solve_leduc3.py              # solve the game, scored by OpenSpiel
+.venv/bin/python scripts/01_solve_games.py               # solve every game; OpenSpiel scores the smallest
 .venv/bin/python scripts/02_train_quicktest.py 0,1,2,3,4,5 4
 .venv/bin/python scripts/03_quicktest_detectors.py       # the quick test's detectors
 .venv/bin/python -m pytest -q

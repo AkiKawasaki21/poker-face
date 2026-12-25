@@ -16,7 +16,8 @@ from pokerface.bluffs import classify
 from pokerface.imitate import every_u
 from pokerface.labels import STRONG_ABOVE, answer_key
 from pokerface.nets import Ensemble, run
-from pokerface.tree import FOLD, RAISE, leduc
+from pokerface.solutions import leduc_solution
+from pokerface.tree import FOLD, RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN, N_U, WINDOW = sys.argv[1], 500, 5
@@ -26,8 +27,8 @@ HAND = "hand (weak or strong)"
 
 def one(seed):
     torch.set_num_threads(1)
-    g = leduc(3)
-    key = answer_key(g, np.load(ROOT / "data/leduc3_sigma.npy"))
+    g, sigma = leduc_solution(3)
+    key = answer_key(g, sigma)
     bl = classify(g, key)
     p = key.prob[:, RAISE]
     rows = np.where((key.reach > 1e-6) & (p > 0.005) & (p < 0.995) & (bl.needs_fold | (key.strength > STRONG_ABOVE)))[0]

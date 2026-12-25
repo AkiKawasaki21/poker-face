@@ -14,7 +14,8 @@ from pokerface.imitate import every_u
 from pokerface.labels import STRONG_ABOVE, WEAK_BELOW, answer_key
 from pokerface.nets import Ensemble, run
 from pokerface.stats import rate_with_interval
-from pokerface.tree import RAISE, leduc
+from pokerface.solutions import leduc_solution
+from pokerface.tree import RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS, N_U, FOLDS = range(6), 100, 5
@@ -40,8 +41,8 @@ def one(job):
     seed, name = job
     torch.set_num_threads(1)
     opt = DEFAULT | VARIANTS[name]
-    g = leduc(3)
-    key = answer_key(g, np.load(ROOT / "data/leduc3_sigma.npy"))
+    g, sigma = leduc_solution(3)
+    key = answer_key(g, sigma)
     rows = np.where(key.reach > opt["min_reach"])[0]
     net = Ensemble.load(ROOT / "runs/quicktest", [seed])
     moves, _, acts = run(net, *every_u(g, key, rows, N_U))

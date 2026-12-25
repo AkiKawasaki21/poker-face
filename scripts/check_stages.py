@@ -1,10 +1,12 @@
-"""Prove which stages are finished. Usage: check_stages.py 1   or   check_stages.py 2 3 4 5 6
+"""Prove which stages are finished. Usage: check_stages.py 1   or   check_stages.py 2 3 4open
+or   check_stages.py 2 3 4 5 6. "4open" is stage 4 without the sealed half: detectors on the
+open half and a full rehearsal of the final test on 6 ranks. It also proves the seal is shut.
 
 Recomputes what is cheap (solutions, network scores, sealed list) and checks that every
 result PLAN.md asks for exists, has enough seeds and carries intervals. The last line is
 "ALL CHECKS PASSED: stages ..." only if every check passes.
 """
-import json, subprocess, sys
+import json, os, shutil, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +14,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 GAMES = ("leduc3", "leduc5", "leduc8", "liars_dice")
 VERDICTS = ("YES", "YES, BUT FAINT", "CARD BY CARD", "NO", "UNCLEAR")
+LABELS = ("hand only", "hand + move", "extra signal")
+CONTROLS = {"which move", "betting odds", "private number", "steepness", "raw inputs", "shuffled labels", "untrained"}
 fails = []
 
 
@@ -32,10 +36,10 @@ def has_interval(d):
 
 def solved_games():
     """(name, game, file) for every game the study needs: 1 + 12 + 12 + 1."""
-    from pokerface.family import STAKES
+    from pokerface.solutions import STAKES, leduc_name
     from pokerface.tree import leduc, liars_dice
-    out = [("leduc3", leduc(3), "leduc3_sigma.npy"), ("liars_dice", liars_dice(), "liars_dice_sigma.npy")]
-    return out + [(f"leduc{r}_{a}_{b}", leduc(r, (a, b)), f"leduc{r}_{a}_{b}_sigma.npy") for r in (5, 8) for a, b in STAKES]
+    out = [("leduc3", leduc(3), f"{leduc_name(3)}_sigma.npy"), ("liars_dice", liars_dice(), "liars_dice_sigma.npy")]
+    return out + [(leduc_name(r, s), leduc(r, s), f"{leduc_name(r, s)}_sigma.npy") for r in (5, 8) for s in STAKES]
 
 
 def stage1():
@@ -44,7 +48,7 @@ def stage1():
         check(f"{f} exists", (ROOT / f).exists())
     _, g, file = solved_games()[0]
     loss = cfr.exploitability(g, np.load(ROOT / "data" / file))
-    said = load("01_solve_leduc3.json")
+    said = load("01_solve_games.json")["3 ranks, standard stakes"]
     check("perfect play in 3-rank Leduc, recomputed", loss < 1e-5, f"{loss:.7f} chips per hand")
     check("OpenSpiel agrees", abs(said["exploitability_openspiel"] - loss) < 1e-7, f"{said['exploitability_openspiel']:.7f}")
     t = load("03_quicktest_detectors.json")["default"]
@@ -52,6 +56,32 @@ def stage1():
     for row in ("simple, all layers", "better, all layers", "better, last layer"):
         check(f"quick test, {row}", all(has_interval(t[row][n]) for n in names),
               " / ".join(f"{100 * t[row][n]['rate']:.0f}% [{100 * t[row][n]['low']:.0f}, {100 * t[row][n]['high']:.0f}]" for n in names))
+
+
+    clean_copy()
+
+
+def clean_copy():
+    """Clone the repo, which has no data folder, solve everything again there, and compare."""
+    copy = ROOT / ".cache/clean_copy"
+    shutil.rmtree(copy, ignore_errors=True)
+    subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(ROOT), str(copy)], check=True)
+    check("clean copy starts without data", not (copy / "data").exists())
+    files = ["results/01_solve_games.json", "results/04_compare_definitions.json", "results/07_seal_and_size.json",
+             "results/08_example_hands.json", "sealed.json"]
+    for f in files:
+        (copy / f).unlink()
+    env = {**os.environ, "PYTHONPATH": str(copy)}
+    start = lambda name: subprocess.Popen([sys.executable, f"scripts/{name}.py"], cwd=copy, env=env, stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.PIPE, text=True)
+    for group in (["01_solve_games"], ["04_compare_definitions", "07_seal_and_size", "08_example_hands"]):
+        for name, p in [(n, start(n)) for n in group]:
+            err = p.communicate()[1].strip().splitlines()
+            check(f"clean copy: script {name} runs", p.returncode == 0, err[-1] if p.returncode and err else "")
+    for f in files:
+        same = (copy / f).exists() and json.loads((copy / f).read_text()) == json.loads((ROOT / f).read_text())
+        check(f"clean copy: {f} comes out identical", same)
+    shutil.rmtree(copy, ignore_errors=True)
 
 
 def stage2():
@@ -76,7 +106,8 @@ def stage3():
     check("stage3.json exists", r is not None)
     if r is None:
         return
-    for kind, names in (("A", GAMES), ("B", GAMES), ("both", ("leduc5", "liars_dice"))):
+    main = ("leduc5", "leduc8")
+    for kind, names in (("A", GAMES), ("B", GAMES), ("both", ("leduc5", "liars_dice")), ("C", main), ("D", main)):
         for name in names:
             loss = r[kind][name]
             check(f"type {kind}, {name}: 10+ seeds", len(loss) >= 10, f"median exact loss {np.median(loss):.4f}")
@@ -84,28 +115,57 @@ def stage3():
             check(f"type {kind}, {name}: seed {s} rescored", abs(rescore(kind, name, s) - loss[s]) < 1e-6)
 
 
-def stage4():
-    r, f = load("stage4.json"), load("final.json")
-    check("stage4.json and final.json exist", r is not None and f is not None)
-    if r is None or f is None:
-        return
+def detectors(r):
+    """What stage 4 owes for every detector, on whichever half it was measured."""
     check("at least 7 detectors", len(r["detectors"]) >= 7, ", ".join(r["detectors"]))
     for d, row in r["detectors"].items():
         for c in ("strong raises", "same cards", "unseen situations", "unseen game"):
             check(f"{d}: {c}", has_interval(row["checks"].get(c)))
         check(f"{d}: weak baselines", {"raw inputs", "untrained", "shuffled"} <= set(row["baselines"]))
-        check(f"{d}: label", row["label"] in ("hand only", "hand + move", "bluff"), row["label"])
-    for kind in ("A", "B"):
+        check(f"{d}: label", row["label"] in LABELS, row["label"])
+
+
+def final(f):
+    """What the final test owes, in the rehearsal and for real."""
+    for kind in ("A", "B", "C", "D"):
         v = f["main"][kind]
         check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
               f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}]")
         dull = f["dull"][kind]
-        check(f"dull readers, type {kind}", set(dull) >= {"which move", "betting odds", "private number", "steepness", "raw inputs",
-                                                          "shuffled labels", "untrained"} and all(has_interval(x) for x in dull.values()))
+        check(f"controls, type {kind}", set(dull) >= CONTROLS and all(has_interval(x) for x in dull.values()))
         planted = f["planted"][kind]
         check(f"planted signals, type {kind}", len(planted) >= 4 and all(has_interval(x) and "found" in x for x in planted.values()),
               ", ".join(f"{size}: found {100 * x['found']:.0f}%" for size, x in planted.items()))
+    check("types C and D don't decide", f["decides"] == ["A", "B"])
     check("does it help?", has_interval(f["helps"]))
+    detectors(f)
+
+
+def stage4open():
+    r, f = load("stage4_open.json"), load("final_rehearsal.json")
+    check("stage4_open.json and final_rehearsal.json exist", r is not None and f is not None)
+    check("the sealed half has not been opened", load("final.json") is None)
+    if r is None or f is None:
+        return
+    print("  open half of the study")
+    detectors(r)
+    for kind in ("A", "B", "C", "D"):
+        for name, x in r["controls"][kind].items():
+            off = x["low"] > 0.5 or x["high"] < 0.5
+            check(f"control on the open half, type {kind}: {name}", has_interval(x) and (not off or x.get("why")),
+                  f"{100 * x['score']:.0f}% [{100 * x['low']:.0f}, {100 * x['high']:.0f}]" + (f"  why: {x.get('why')}" if off else ""))
+    print("  final test, rehearsed on 6 ranks")
+    check("rehearsed on 6 ranks only", f["games"] == ["leduc6"])
+    final(f)
+
+
+def stage4():
+    f = load("final.json")
+    check("final.json exists", f is not None)
+    if f is None:
+        return
+    check("run on the sealed half of both games", f["games"] == ["leduc5", "leduc8"])
+    final(f)
     check("the rules in PLAN.md were committed before the final test and are unchanged", rules_unchanged_since(f["started"]))
 
 

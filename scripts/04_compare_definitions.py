@@ -4,13 +4,14 @@ from pathlib import Path
 import numpy as np
 from pokerface.bluffs import classify
 from pokerface.labels import answer_key, describe
-from pokerface.tree import RAISE, leduc
+from pokerface.solutions import leduc_solution
+from pokerface.tree import RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
 out = {}
 for ranks in (3, 5, 8):
-    g = leduc(ranks)
-    key = answer_key(g, np.load(ROOT / f"data/leduc{ranks}_sigma.npy"))
+    g, sigma = leduc_solution(ranks)
+    key = answer_key(g, sigma)
     b = classify(g, key)
     p = key.prob[:, RAISE]
     seen = (key.reach > 1e-6) & key.legal[:, RAISE]

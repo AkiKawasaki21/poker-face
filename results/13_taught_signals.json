@@ -1,0 +1,59 @@
+{
+ "C": {
+  "exact loss": 0.07745891336425449,
+  "right answers": {
+   "all situations": 0.9971102150537634,
+   "hands it sometimes bluffs with": 0.9750169307472341
+  },
+  "verdict": "NO",
+  "last layer, new cards": {
+   "score": 0.5504489347138022,
+   "low": 0.498603429530613,
+   "high": 0.603554047069414
+  },
+  "last layer, familiar cards": {
+   "score": 0.7204340006949403,
+   "low": 0.6663528853026234,
+   "high": 0.7728286081568904
+  },
+  "highest control, new cards": 0.7035819559245262
+ },
+ "D": {
+  "exact loss": 0.08554989279880838,
+  "right answers": {
+   "all situations": 0.9889177419354839,
+   "hands it sometimes bluffs with": 0.9610946634441091
+  },
+  "verdict": "YES",
+  "last layer, new cards": {
+   "score": 0.7928966021363348,
+   "low": 0.7380077517186162,
+   "high": 0.8417308548972101
+  },
+  "last layer, familiar cards": {
+   "score": 0.964376500345822,
+   "low": 0.9442561614085213,
+   "high": 0.9800105282616223
+  },
+  "highest control, new cards": 0.5153895680992351
+ },
+ "C5": {
+  "exact loss": 0.11995163639551765,
+  "right answers": {
+   "all situations": 0.9973999999999998,
+   "hands it sometimes bluffs with": 0.9765937132158701
+  },
+  "verdict": "UNCLEAR",
+  "last layer, new cards": {
+   "score": 0.6239128968358159,
+   "low": 0.5661616506460947,
+   "high": 0.6856915778305934
+  },
+  "last layer, familiar cards": {
+   "score": 0.8127981920077252,
+   "low": 0.7658193252515378,
+   "high": 0.85980159257376
+  },
+  "highest control, new cards": 0.8842630158829259
+ }
+}

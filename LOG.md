@@ -200,3 +200,34 @@ the invented ones do too. Their sureness is also set to what we measured in the 
   On the main test they score 53% [46, 59] and 52% [45, 58] with new cards. Both labels: "reads the hand only" and "reads
   hand + move".
 - If the real study looks like this, the answer will be "no".
+
+## 2026-12-25 After STOP 1
+
+The author approved definition B and asked for changes, after a review of this repo in a separate Claude chat.
+
+**Commit email.** All 21 commits were rewritten to the author's GitHub no-reply address and force-pushed once. Files, names, dates
+and messages are identical in every commit. GitHub still serves the old commits to anyone who knows their exact hash.
+
+**What a no means** (script 13). Reproduced on 6 ranks before anything else, six networks each, with the same training as the
+rehearsal plus one extra output that is thrown away afterwards.
+
+| Question put to the extra output | Right answers | Main test, new cards | Familiar cards | Verdict | The review got |
+|---|---|---|---|---|---|
+| "Am I bluffing?" (type C) | 99.7% (97.5% on hands it sometimes bluffs with) | 55% [50, 60] | 72% [67, 77] | NO | NO, 54% [48, 61] |
+| The same, 5 times the weight | 99.7% (97.7%) | 62% [57, 69] | 81% [77, 86] | UNCLEAR | UNCLEAR |
+| "Does my move misrepresent my hand?" (type D) | 98.9% (96.1%) | 79% [74, 84] | 96% [94, 98] | YES | YES, 74% [69, 79] |
+
+So the old text was wrong: a no doesn't mean that nothing inside marks a bluff. "Weak" and "about to bet" are enough to know.
+The extra question also costs a little skill: exact loss 0.077 (C), 0.086 (D) and 0.120 (5 times the weight), against 0.056
+without it.
+
+**Missing files.** Scripts 04 and 07 needed three solved games that no script made. They were made by hand during stage 1. Two of
+them were copies of files the 12-stakes code already makes; the third is Liar's Dice with 20,000 passes. Script 01 now solves
+all 49 games, and `check_stages.py 1` repeats it in a fresh clone without a data folder.
+
+**Found on the way.** Two 3-rank games at unusual stakes lost 0.00002 and 0.00001 chips after 20,000 passes, just over the mark in
+PLAN.md. They are used only to train 3-rank networks. The solver now doubles its passes until a game passes the mark. No other
+solution changed.
+
+**The quick test's missing detail.** It also fed the private number in as 15 on/off inputs. Without them the author gets 87%, 5%
+and 86% for the simple detector, close to our 89%, 3% and 90%. Not chased further.

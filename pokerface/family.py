@@ -6,19 +6,13 @@ sometimes raise and sometimes don't. Those are rare, and the main test needs the
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
-from . import cfr
 from .bluffs import classify
 from .encode import leduc_inputs
 from .labels import STRONG_ABOVE, Key, answer_key
-from .tree import leduc
-
-STAKES = tuple((a, b) for a in (1, 2, 3) for b in (2, 4, 6, 8))  # includes the standard 2 then 4
-PASSES = 20_000
-DATA = Path(__file__).resolve().parents[1] / "data"
+from .solutions import STAKES, leduc_solution
 
 
 @dataclass(frozen=True)
@@ -41,19 +35,10 @@ class Family:
         return np.where(self.stake == g)[0]
 
 
-def solved(ranks: int, stake: tuple):
-    g = leduc(ranks, stake)
-    path = DATA / f"leduc{ranks}_{stake[0]}_{stake[1]}_sigma.npy"
-    if not path.exists():
-        DATA.mkdir(exist_ok=True)
-        np.save(path, cfr.solve(g, PASSES))
-    return g, np.load(path)
-
-
 def build(ranks: int, stakes=STAKES) -> Family:
     games, keys, cols = [], [], []
     for s, stake in enumerate(stakes):
-        g, sigma = solved(ranks, stake)
+        g, sigma = leduc_solution(ranks, stake)
         k: Key = answer_key(g, sigma)
         x = leduc_inputs(g, k.node, k.hand)
         size = np.tile(np.float32([stake[0] / 3, stake[1] / 8]), (len(x), 1))
