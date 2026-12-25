@@ -40,3 +40,26 @@ honest same-card moves here (80% quoted), the better detector flags 66% of bluff
 **OpenSpiel `universal_poker`** rejects `bettingAbstraction: limit`. Still to be sorted out for the 5- and 8-rank check.
 
 **Pilot (script 05), exploratory, 3-rank Leduc only.** That game is now used up for confirmation: it helped shape the plan.
+
+### What the pilot taught us (all exploratory, all on 3-rank Leduc)
+
+1. **The better detector from the quick test reads nothing beyond "weak hand" + "about to raise".** At a situation where
+   the network sometimes bluffs, compare its raises with its quiet moves (same cards, only the private number differs).
+   A detector that adds up a hand signal and a raise signal moves the same way for weak and strong hands, so it is right
+   for one and wrong for the other: 50%. The quick test's better detector scores 50 to 52% at every layer (script 05).
+2. **First version of the main test looked great and was mostly wrong.** A reader trained on the mismatch between hand and
+   move scored 86% in the last layer (script 05), then 92% after balancing usual and unusual raises. But an untrained
+   network scored 59 to 75%, which should not happen.
+3. **Cause: the private number.** Low numbers always folded and high numbers always raised. Bluffs are rare, so they always
+   sat at the very top of the number line. Fix: every situation gets its own random order of moves along the line. The
+   untrained network then falls to chance and the trained one to 64 to 69%.
+4. **Second loophole: how often the network raises in that spot.** That alone scored up to 63%. Fix: compare weak and strong
+   hands only at equal raise odds (matched weights). Raise odds alone now score exactly 50%.
+5. **After both fixes** (script 06): last layer 65% [59, 70] and 66% [58, 73] in two separate sets of 6 networks, 12 of 12
+   networks above half. Untrained 42 to 49%. Splitting the same situations by who acts or by facing a bet gives 58 to 62%,
+   so the signal may be a general habit of the network and not special to bluffing. Unproven either way.
+
+The numbers in points 2 and 3 came from earlier versions of scripts 05 and 06; the versions in git give the final ones.
+
+**OpenSpiel `universal_poker`** accepts our limit betting with `bettingAbstraction: fcpa` (moves: fold, call, bet), so it can
+probably check the 5- and 8-rank games. To be confirmed in stage 2.

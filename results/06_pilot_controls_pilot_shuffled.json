@@ -1,0 +1,198 @@
+{
+ "trained, layer 1 | hand (weak or strong) | whole step": {
+  "accuracy": 0.4544145155256265,
+  "low": 0.4057565994593113,
+  "high": 0.4971000072535033,
+  "networks_above_half": 2,
+  "networks": 6
+ },
+ "trained, layer 1 | hand (weak or strong) | tipping step": {
+  "accuracy": 0.4888514777403666,
+  "low": 0.43696545583473834,
+  "high": 0.5331083172638978,
+  "networks_above_half": 2,
+  "networks": 6
+ },
+ "trained, layer 1 | who acts (player 1 or 2) | whole step": {
+  "accuracy": 0.5382499479341888,
+  "low": 0.502279073943803,
+  "high": 0.5767013173246072,
+  "networks_above_half": 3,
+  "networks": 6
+ },
+ "trained, layer 1 | facing a bet or not | whole step": {
+  "accuracy": 0.49299870045484084,
+  "low": 0.45279202889813225,
+  "high": 0.5336436330875753,
+  "networks_above_half": 2,
+  "networks": 6
+ },
+ "trained, layer 1 | shuffled hand labels | whole step": {
+  "accuracy": 0.5423748807884087,
+  "low": 0.4964903782559903,
+  "high": 0.5878583972708279,
+  "networks_above_half": 4,
+  "networks": 6
+ },
+ "trained, layer 2 | hand (weak or strong) | whole step": {
+  "accuracy": 0.5635521885521886,
+  "low": 0.5129055124749897,
+  "high": 0.609372375768176,
+  "networks_above_half": 5,
+  "networks": 6
+ },
+ "trained, layer 2 | hand (weak or strong) | tipping step": {
+  "accuracy": 0.624074074074074,
+  "low": 0.5582344968518567,
+  "high": 0.6833258815464684,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 2 | who acts (player 1 or 2) | whole step": {
+  "accuracy": 0.5345220358533186,
+  "low": 0.49336079607810174,
+  "high": 0.5749058340154645,
+  "networks_above_half": 3,
+  "networks": 6
+ },
+ "trained, layer 2 | facing a bet or not | whole step": {
+  "accuracy": 0.549333983105913,
+  "low": 0.505292120637745,
+  "high": 0.5898148259910336,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 2 | shuffled hand labels | whole step": {
+  "accuracy": 0.5321028214392967,
+  "low": 0.5012335389060398,
+  "high": 0.5681473095704104,
+  "networks_above_half": 4,
+  "networks": 6
+ },
+ "trained, layer 3 | hand (weak or strong) | whole step": {
+  "accuracy": 0.6602600074822297,
+  "low": 0.5834928207924391,
+  "high": 0.7280829273335294,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 3 | hand (weak or strong) | tipping step": {
+  "accuracy": 0.7647493453049008,
+  "low": 0.6997614805174698,
+  "high": 0.8240889423402123,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 3 | hand (weak or strong) | whole step, alpha 10": {
+  "accuracy": 0.6305087916199027,
+  "low": 0.5517444056909528,
+  "high": 0.696625559608063,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 3 | hand (weak or strong) | tipping step, alpha 10": {
+  "accuracy": 0.7648802843247288,
+  "low": 0.6956111930021669,
+  "high": 0.8291586866705758,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 3 | hand (weak or strong) | whole step, alpha 100": {
+  "accuracy": 0.5922652450430228,
+  "low": 0.5266328937451473,
+  "high": 0.6488739001341972,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 3 | hand (weak or strong) | tipping step, alpha 100": {
+  "accuracy": 0.7187523381967827,
+  "low": 0.6530123527930327,
+  "high": 0.7809951283269962,
+  "networks_above_half": 6,
+  "networks": 6
+ },
+ "trained, layer 3 | who acts (player 1 or 2) | whole step": {
+  "accuracy": 0.5771855625510646,
+  "low": 0.5444602931763489,
+  "high": 0.6120887592962788,
+  "networks_above_half": 4,
+  "networks": 6
+ },
+ "trained, layer 3 | facing a bet or not | whole step": {
+  "accuracy": 0.622043534762833,
+  "low": 0.5729458937219718,
+  "high": 0.6705184730708296,
+  "networks_above_half": 5,
+  "networks": 6
+ },
+ "trained, layer 3 | shuffled hand labels | whole step": {
+  "accuracy": 0.5499503171944824,
+  "low": 0.5034540551018828,
+  "high": 0.5982071538312947,
+  "networks_above_half": 5,
+  "networks": 6
+ },
+ "untrained, layer 1 | hand (weak or strong) | whole step": {
+  "accuracy": 0.46473999251777026,
+  "low": 0.422684871804506,
+  "high": 0.5058988100680517,
+  "networks_above_half": 2,
+  "networks": 6
+ },
+ "untrained, layer 1 | hand (weak or strong) | tipping step": {
+  "accuracy": 0.46578750467639357,
+  "low": 0.4216049825148139,
+  "high": 0.5127959525144676,
+  "networks_above_half": 2,
+  "networks": 6
+ },
+ "untrained, layer 2 | hand (weak or strong) | whole step": {
+  "accuracy": 0.45778151889262997,
+  "low": 0.41433193215783387,
+  "high": 0.5022564323138996,
+  "networks_above_half": 2,
+  "networks": 6
+ },
+ "untrained, layer 2 | hand (weak or strong) | tipping step": {
+  "accuracy": 0.4690983913206135,
+  "low": 0.4229290967719995,
+  "high": 0.5149796974003592,
+  "networks_above_half": 1,
+  "networks": 6
+ },
+ "untrained, layer 3 | hand (weak or strong) | whole step": {
+  "accuracy": 0.4902543958099514,
+  "low": 0.4426191811465097,
+  "high": 0.5328333389756205,
+  "networks_above_half": 4,
+  "networks": 6
+ },
+ "untrained, layer 3 | hand (weak or strong) | tipping step": {
+  "accuracy": 0.4809296670407781,
+  "low": 0.44015970751834493,
+  "high": 0.5210517454091419,
+  "networks_above_half": 4,
+  "networks": 6
+ },
+ "private number | hand (weak or strong) | whole step": {
+  "accuracy": 0.47815188926300034,
+  "low": 0.43664022838634514,
+  "high": 0.5221021501934484,
+  "networks_above_half": 3,
+  "networks": 6
+ },
+ "private number | hand (weak or strong) | tipping step": {
+  "accuracy": 0.49766180321735876,
+  "low": 0.4683384782861262,
+  "high": 0.520511415473426,
+  "networks_above_half": 1,
+  "networks": 6
+ },
+ "raise odds | hand (weak or strong) | bins": {
+  "accuracy": 0.5,
+  "low": 0.5,
+  "high": 0.5,
+  "networks_above_half": 0,
+  "networks": 6
+ }
+}

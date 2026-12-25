@@ -28,48 +28,87 @@ def steps(X, sit, raised, n) -> np.ndarray:
     return out
 
 
-def even_weights(z, usual) -> np.ndarray:
-    """Four kinds of situation (hand x whether raising is the usual move), equal say."""
-    kind = z * 2 + usual
-    count = np.bincount(kind, minlength=4)
-    w = 1 / np.maximum(count, 1)[kind]
-    return w * len(z) / w.sum()
+def tipping_steps(X, sit, raised, n, n_u, window) -> np.ndarray:
+    """Like `steps`, but only just either side of each point where the network tips
+    from quiet to raise, so the two moves have almost the same private number.
+    Moves must be laid out as n situations times n_u increasing private numbers."""
+    A, r = X.reshape(n, n_u, -1), raised.reshape(n, n_u)
+    out = np.zeros((n, X.shape[1]))
+    for s in range(n):
+        cuts = np.where(r[s, 1:] != r[s, :-1])[0] + 1
+        edges = np.concatenate([[0], cuts, [n_u]])
+        for j, c in enumerate(cuts):
+            left = A[s, max(edges[j], c - window) : c].mean(0)
+            right = A[s, c : min(edges[j + 2], c + window)].mean(0)
+            out[s] += (right - left) * (1 if r[s, c] else -1) / len(cuts)
+    return out
 
 
-def held_out_sign(D, z, usual, public, splits=5, folds=5, alpha=1.0, seed=0) -> np.ndarray:
+ODDS_EDGES = (0.10, 0.25, 0.50, 0.75)
+
+
+def odds_bin(odds) -> np.ndarray:
+    return np.digitize(odds, ODDS_EDGES)
+
+
+def matched_weights(z, bins) -> np.ndarray:
+    """Inside each odds bin, weak and strong hands get equal say. Bins count by how
+    many comparisons they can support, and not at all if one side is missing."""
+    w = np.zeros(len(z))
+    for b in np.unique(bins):
+        weak, strong = (bins == b) & z, (bins == b) & ~z
+        nw, ns = weak.sum(), strong.sum()
+        if nw and ns:
+            share = nw * ns / (nw + ns)
+            w[weak], w[strong] = share / nw, share / ns
+    return w
+
+
+def held_out_sign(D, z, bins, public, splits=5, folds=5, alpha=1.0, seed=0) -> np.ndarray:
     """[split, situation] True where the held-out step points the right way.
-    Whole public situations are held out together. No intercept: a constant step
-    cannot help."""
+    Whole public situations are held out together. No intercept: a step that is the
+    same for every hand cannot help."""
     groups, g = np.unique(public, return_inverse=True)
     right = np.zeros((splits, len(z)), bool)
     for s in range(splits):
         fold = assign_folds(np.zeros(len(groups), int), folds, 1000 * seed + s)[g]
         for f in range(folds):
             tr, te = fold != f, fold == f
-            if not te.any() or len(np.unique(z[tr])) < 2:
-                continue
+            w = matched_weights(z[tr], bins[tr])
+            if not te.any() or w.sum() == 0:
+                raise ValueError("a fold has no matched weak and strong hands to learn from")
             sd = np.sqrt((D[tr] ** 2).mean(0))
             sd = np.where(sd > 1e-9, sd, 1.0)
             m = LogisticRegression(alpha=alpha, fit_intercept=False, solver="lbfgs", max_iter=2000)
-            m.fit(D[tr] / sd, z[tr], sample_weight=even_weights(z[tr], usual[tr]))
+            m.fit(D[tr] / sd, z[tr], sample_weight=w * (w > 0).sum() / w.sum())
             right[s, te] = ((D[te] / sd) @ m.coef_[0] > 0) == z[te]
     return right
 
 
-def balanced_accuracy(right, kinds, reps=4000, seed=0) -> dict:
-    """right: [net, situation] in 0..1. kinds: [net, situation] in 0..3, or -1 to skip.
-    Averages the four kinds equally, then the networks; resamples situations."""
-    n = right.shape[1]
-    w = np.vstack([np.ones(n), resample_weights(n, reps, seed)])
-    per = []
-    for k in range(4):
-        m = (kinds == k).astype(float)
-        top, bottom = w @ (right * m).T, w @ m.T
-        per.append(np.where(bottom > 0, top / np.where(bottom > 0, bottom, 1), np.nan))
-    per = np.stack(per)  # kind, draw, net
-    draws = np.nanmean(np.nanmean(per, 0), 1)
-    lo, hi = np.percentile(draws[1:], [2.5, 97.5])
-    kinds_now = np.nanmean(per[:, 0], 1)
-    return {"accuracy": float(draws[0]), "low": float(lo), "high": float(hi),
-            "side 0, raise unusual": float(kinds_now[0]), "side 0, raise usual": float(kinds_now[1]),
-            "side 1, raise unusual": float(kinds_now[2]), "side 1, raise usual": float(kinds_now[3])}
+def matched_draws(right, z, bins, use, public, reps=4000, seed=0) -> np.ndarray:
+    """[1 + reps, net] accuracy with weak and strong hands matched on raise odds.
+    Row 0 is the estimate; the rest resample whole public situations."""
+    groups, g = np.unique(public, return_inverse=True)
+    w = np.vstack([np.ones(len(groups)), resample_weights(len(groups), reps, seed)])[:, g]
+    out = np.full((len(w), len(right)), np.nan)
+    for k in range(len(right)):
+        top, bottom = np.zeros(len(w)), np.zeros(len(w))
+        for b in np.unique(bins[k][use[k]]):
+            weak, strong = (use[k] & (bins[k] == b) & side for side in (z[k], ~z[k]))
+            nw, ns = w[:, weak].sum(1), w[:, strong].sum(1)
+            ok = (nw > 0) & (ns > 0)
+            share = np.where(ok, nw * ns / np.where(ok, nw + ns, 1), 0)
+            aw = w[:, weak] @ right[k][weak] / np.where(ok, nw, 1)
+            as_ = w[:, strong] @ right[k][strong] / np.where(ok, ns, 1)
+            top += share * (aw + as_) / 2
+            bottom += share
+        out[:, k] = np.where(bottom > 0, top / np.where(bottom > 0, bottom, 1), np.nan)
+    return out
+
+
+def summary(draws) -> dict:
+    """Average the networks inside each draw, then take the 95% interval."""
+    d = np.nanmean(draws, 1)
+    lo, hi = np.percentile(d[1:], [2.5, 97.5])
+    return {"accuracy": float(d[0]), "low": float(lo), "high": float(hi),
+            "networks_above_half": int((draws[0] > 0.5).sum()), "networks": draws.shape[1]}
