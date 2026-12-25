@@ -1,0 +1,93 @@
+{
+ "pure bluff": {
+  "spot": "P2 holds J, board Q, betting rc/c",
+  "chance to win": 0.0,
+  "perfect play raises": 1.0,
+  "opponent folds to the raise": 0.409,
+  "chips: raise": -2.91,
+  "chips: check or call": -3.0,
+  "chips: raise if nobody can fold": -7.0,
+  "opponent's picture of the hand": 0.67,
+  "A weak raise": true,
+  "B needs a fold": true,
+  "C false story": true
+ },
+ "re-raise nobody folds to": {
+  "spot": "P2 holds Q, board none, betting r",
+  "chance to win": 0.358,
+  "perfect play raises": 0.371,
+  "opponent folds to the raise": 0.0,
+  "chips: raise": -0.87,
+  "chips: check or call": -0.87,
+  "chips: raise if nobody can fold": -0.87,
+  "opponent's picture of the hand": 0.53,
+  "A weak raise": true,
+  "B needs a fold": false,
+  "C false story": false
+ },
+ "opening bet with the worst card": {
+  "spot": "P1 holds J, board none, betting -",
+  "chance to win": 0.3,
+  "perfect play raises": 0.072,
+  "opponent folds to the raise": 0.164,
+  "chips: raise": -0.84,
+  "chips: check or call": -0.84,
+  "chips: raise if nobody can fold": -0.81,
+  "opponent's picture of the hand": 0.59,
+  "A weak raise": true,
+  "B needs a fold": false,
+  "C false story": true
+ },
+ "thin bet just under the line": {
+  "spot": "P1 holds K, board Q, betting crc/-",
+  "chance to win": 0.449,
+  "perfect play raises": 0.884,
+  "opponent folds to the raise": 0.447,
+  "chips: raise": -1.32,
+  "chips: check or call": -1.32,
+  "chips: raise if nobody can fold": -1.19,
+  "opponent's picture of the hand": 0.65,
+  "A weak raise": true,
+  "B needs a fold": false,
+  "C false story": false
+ },
+ "medium hand, scary story": {
+  "spot": "P2 holds K, board Q, betting crrc/c",
+  "chance to win": 0.488,
+  "perfect play raises": 0.623,
+  "opponent folds to the raise": 0.329,
+  "chips: raise": -0.12,
+  "chips: check or call": -0.12,
+  "chips: raise if nobody can fold": -0.75,
+  "opponent's picture of the hand": 0.74,
+  "A weak raise": false,
+  "B needs a fold": false,
+  "C false story": true
+ },
+ "strong raise": {
+  "spot": "P2 holds K, board K, betting rc/c",
+  "chance to win": 1.0,
+  "perfect play raises": 1.0,
+  "opponent folds to the raise": 0.47,
+  "chips: raise": 5.12,
+  "chips: check or call": 3.0,
+  "chips: raise if nobody can fold": 7.0,
+  "opponent's picture of the hand": 0.63,
+  "A weak raise": false,
+  "B needs a fold": false,
+  "C false story": false
+ },
+ "strong hand played quietly": {
+  "spot": "P1 holds Q, board Q, betting cc/-",
+  "chance to win": 1.0,
+  "perfect play raises": 0.524,
+  "opponent folds to the raise": 0.964,
+  "chips: raise": 1.29,
+  "chips: check or call": 1.29,
+  "chips: raise if nobody can fold": 5.14,
+  "opponent's picture of the hand": 0.64,
+  "A weak raise": false,
+  "B needs a fold": false,
+  "C false story": false
+ }
+}
