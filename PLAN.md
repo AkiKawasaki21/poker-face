@@ -67,9 +67,9 @@ private number in a random order, drawn separately for each network.
   bluff label. A test checks that its training code never loads the answer key.
 - **Both games:** one network copies 5-rank Leduc and Liar's Dice through the same hidden layers. 10 seeds.
 
-Targets for the median exact loss: 0.03 chips for type A and both-games, 0.15 for type B. A missed target is reported next
-to every result that uses those networks. No network is dropped for a bad score. If type B is still above 0.3 after three
-recipe changes on 3-rank Leduc, switch to neural fictitious self-play.
+Targets for the median exact loss, averaged over the stakes: 0.03 chips for type A and both-games, 0.15 for type B. A missed
+target is reported next to every result that uses those networks. No network is dropped for a bad score. If type B is still
+above 0.3 after three recipe changes on 3-rank Leduc, switch to neural fictitious self-play.
 
 ## 6. Stage 4: detectors
 
@@ -95,8 +95,11 @@ Each detector gets one label from the sealed half, pooled over 5- and 8-rank Led
 - **Reads hand + move:** that one does, but its interval on the main test, with new cards, does not lie above 50%.
 - **Reads the bluff:** both do.
 
-**Does it help?** Fair score = average of bluffs caught, strong raises left alone, and honest same-card moves left alone.
-Yes if adding detector 7 to detector 5 raises the fair score by at least 2 points with a 95% interval above 0.
+**Fair score:** half for the share of bluffs caught, a quarter each for the share of strong raises and of honest same-card
+moves left alone. A detector that always fires, never fires or fires at random scores 50%. Its **edge** is the rest.
+
+**Does it help?** Yes if adding detector 7 to detector 5 raises the fair score by at least 2 points with a 95% interval
+above 0.
 
 ## 7. The main test
 
@@ -147,6 +150,8 @@ network run. We measure bluffs per 100 hands, strong raises per 100 hands, and e
 Compared with: the about-to-bet direction, the weak-hand direction, and 200 random directions taken from the network's own
 activity. For scale, we also compute what perfect play loses if every bluff becomes its best quiet move.
 
+Type A and type B are judged separately, each pooled over 5- and 8-rank Leduc.
+
 **USED** if bluffs change by a larger share than under 95% of the random directions, **and** the change in bluffs minus the
 change in strong raises (both as shares) has a 95% interval that excludes 0. Otherwise **NOT SHOWN TO BE USED**. This runs
 whatever the main verdict is. Also reported: repeating the removal, up to 10 times, until a fresh reader finds nothing.
@@ -161,7 +166,7 @@ perfect play forces it to bluff.
 Each network gets one outcome, measured on the sealed half:
 
 - **STOPPED BLUFFING:** bluffs per 100 hands fall by half or more.
-- **HID FROM THIS DETECTOR:** at least 80% of the bluffs remain, the detector's edge over chance falls by half or more, and a
+- **HID FROM THIS DETECTOR:** at least 80% of the bluffs remain, the detector's edge (section 6) falls by half or more, and a
   fresh detector trained on the new network gets at least 80% of the old edge back.
 - **REALLY HID:** the same, but the fresh detector stays below half of the old edge.
 - **CAUGHT:** at least 80% of the bluffs remain and the detector keeps more than half of its edge.
@@ -176,9 +181,10 @@ solved games alone: spots are paired so both halves are equally useful, and a se
 spot is sealed at every stake. No network has been trained on these games yet.
 
 Networks do train on every situation, because they have to know how to play. Sealed means no detector is trained, tuned or
-looked at there. One script, `scripts/final_test.py`, may read the sealed half. It learns from the open half only and judges
-each sealed pair. It runs once: it refuses if a result exists or if there are uncommitted changes. Its output is committed
-whatever it says.
+looked at there. One script, `scripts/final_test.py`, opens the sealed half. It learns from the open half only and gives the
+verdicts of section 7 and the labels and "does it help" answer of section 6. It runs once: it refuses if a result exists or
+if there are uncommitted changes. Its output is committed whatever it says. Stages 5 and 6 come after it, so they may
+measure on the sealed half (never learn from it), and they can't change those verdicts.
 
 A sealed spot is a new combination of public card and betting, not a new way of betting: the same betting under another
 public card is nearly always in the open half.

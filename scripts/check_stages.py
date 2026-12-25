@@ -105,8 +105,16 @@ def stage4():
         planted = f["planted"][kind]
         check(f"planted signals, type {kind}", len(planted) >= 4 and all(has_interval(x) and "found" in x for x in planted.values()),
               ", ".join(f"{size}: found {100 * x['found']:.0f}%" for size, x in planted.items()))
-    plan = subprocess.run(["git", "log", "--format=%ct", "--", "PLAN.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    check("PLAN.md was committed before the final test", int(plan[-1]) < f["started"])
+    check("does it help?", has_interval(f["helps"]))
+    check("the rules in PLAN.md were committed before the final test and are unchanged", rules_unchanged_since(f["started"]))
+
+
+def rules_unchanged_since(started):
+    """Sections 1 to 12 must read the same now as in the last commit before the final test."""
+    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    last = run("rev-list", "-1", f"--before=@{int(started)}", "HEAD", "--", "PLAN.md")
+    rules = lambda text: text.split("\n## 13.")[0].strip()
+    return bool(last) and rules(run("show", f"{last}:PLAN.md")) == rules((ROOT / "PLAN.md").read_text())
 
 
 def stage5():
