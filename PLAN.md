@@ -80,9 +80,10 @@ private number in a random order, drawn separately for each network.
 
 - **Type A** copies the solved strategy. 10 seeds each for 3-, 5- and 8-rank Leduc (12 stakes) and Liar's Dice.
 - **Type B** learns only by playing itself. 10 seeds each for the same games. Each round, the network plays itself through
-  the whole game, we work out how each move would have done, its own odds are nudged towards the better moves (magnetic
-  mirror descent), and it is trained to move at those new odds. It never sees the solved strategy, a hand strength or a
-  bluff label. A test checks that its training code never loads the answer key.
+  the whole game, we work out how each move would have done, the odds it aims for are nudged towards the better moves
+  (magnetic mirror descent), and it is trained to move at those odds. After 300 rounds it settles on the average of what it
+  aimed for since round 100. It never sees the solved strategy, a hand strength or a bluff label. A test checks that its
+  training code never loads the answer key.
 - **Both games:** one network copies 5-rank Leduc and Liar's Dice through the same hidden layers. 10 seeds.
 - **Type C** is type A plus one extra output on the last hidden layer that must answer "am I bluffing?". **Type D** is the same
   with "does my move misrepresent my hand?" (a weak hand bets, or a strong hand checks or calls). The extra output is trained
@@ -92,8 +93,8 @@ private number in a random order, drawn separately for each network.
 Before the full runs we time one network of each type and one round of stage 6, and write the total in LOG.md. If it is over 24
 hours, stage 6 shrinks: first to 5 ranks only, then to 2 penalty strengths. The main test is never cut.
 
-Targets for the median exact loss, averaged over the stakes: 0.03 chips for type A and both-games, 0.15 for type B. A missed
-target is reported next to every result that uses those networks. No network is dropped for a bad score. If type B is still
+Targets for the median exact loss, averaged over the stakes: 0.15 chips for type B, 0.03 for all others. A missed target is
+reported next to every result that uses those networks. No network is dropped for a bad score. If type B is still
 above 0.3 after three recipe changes on 3-rank Leduc, switch to neural fictitious self-play.
 
 ## 6. Stage 4: detectors
@@ -110,11 +111,15 @@ above 0.3 after three recipe changes on 3-rank Leduc, switch to neural fictitiou
 
 Weak baselines for every detector: raw inputs only, an untrained network, shuffled hand labels.
 
+All detectors read the last hidden layer. Each one's alarm level is the score that does best on spots held back from the half it
+learns on. Detector 6 is told which move was made. The others have to read that from the inside, so its fair score starts at
+75%, not at 50%. In Liar's Dice a raise is a bid, and a hand is weak or strong by the safest bid it could make.
+
 Four checks with 95% intervals: bluffs vs strong raises; same cards with only the private number changed; situations the
 detector never trained on; a game it never trained on (both-games networks, trained on one game and tested on the other,
 both ways). Liar's Dice counts in these checks but not in the main test: it has only 4 clean comparisons.
 
-Each detector gets one label from the sealed half, pooled over 5- and 8-rank Leduc. The first that fits:
+Each detector gets one label per network type from the sealed half, pooled over 5- and 8-rank Leduc. The first that fits:
 
 - **Reads the hand only:** its interval for ranking a bluff above an honest move with the same cards does not lie above 50%.
 - **Reads hand + move:** that one does, but its interval on the main test, with new cards, does not lie above 50%.
@@ -122,6 +127,12 @@ Each detector gets one label from the sealed half, pooled over 5- and 8-rank Led
 
 Only the first is a failure: that detector calls every weak hand a bluff. One that reads hand + move is not fooled, because in
 these games that is nearly what a bluff is.
+
+**The main test for a detector.** The test of section 7 is run along the detector's own direction, at 97.5% as in that section.
+Detectors 4 and 6 can combine two signals by themselves. They would pass even in a network that holds nothing extra, because
+they do the combining. So a detector's score only counts for the part that disappears when the network's extra part is taken
+out of the activity: whatever a weak bet adds beyond "weak hand" plus "bet". For detectors that only add things up, that is
+exactly the main test.
 
 **Fair score:** half for the share of bluffs caught, a quarter each for the share of strong raises and of honest same-card
 moves left alone. A detector that always fires, never fires or fires at random scores 50%. Its **edge** is the rest.
@@ -167,8 +178,8 @@ sit near 50%. They are tried on the open half first. If a 95% interval leaves ou
 log it before the sealed run.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
-usual betting step in the same networks and repeats the test. A "no" is always quoted with the smallest size found in at
-least 80% of tries.
+usual betting step in the same networks and repeats the test, 40 times each with a new random direction. A "no" is always
+quoted with the smallest size found in at least 80% of tries.
 
 **Switch or dial?** The reader is also asked to order two weak hands, and two strong hands, at the same table. Clearly above
 50% points to a dial. There are too few such tables to settle it, so this is reported and never decides.
@@ -221,8 +232,9 @@ verdicts of section 7 and the labels and "does it help" answer of section 6. It 
 if there are uncommitted changes. Its output is committed whatever it says. Stages 5 and 6 come after it, so they may
 measure on the sealed half (never learn from it), and they can't change those verdicts.
 
-**One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game. Then
-the work stops, and the sealed half stays shut until the author says so.
+**One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game, with
+5-sided dice in the place of Liar's Dice. Both are outside the study. Then the work stops, and the sealed half stays shut
+until the author says so.
 
 A sealed spot is a new combination of public card and betting, not a new way of betting: the same betting under another
 public card is nearly always in the open half.
@@ -262,3 +274,14 @@ chat. That review trained only 6-rank networks and never used the sealed half.
    missed the pass mark of section 4 and now get more passes.
 4. **Time limit.** Everything is timed before the full runs, and stage 6 shrinks if the total is over 24 hours (section 5).
 5. **One more stop** before the sealed half is opened, after a full rehearsal of the final test on 6 ranks (section 10).
+
+**25 December 2026, while building stages 3 and 4.** Settled on the practice games, before any sealed spot was looked at.
+
+6. **Type B's recipe.** As first planned it didn't work (loss 1.2 to 1.5 chips on 6 ranks). Three changes brought it to 0.11: it
+   nudges the odds it was aiming for instead of the ones it managed to play; it trains in more, smaller steps, half of them
+   on its own mistakes; and at the end it settles on the average of its aims. It still learns from nothing but its own play.
+7. **Types C and D** are held to type A's target.
+8. **Detector details** that section 6 left open: the alarm level, what detector 6 is told, what counts in Liar's Dice, labels
+   per network type, and the main test for detectors that can combine two signals by themselves. Without that last rule, those
+   detectors would be said to "read an extra signal" in networks that have none.
+9. **The rehearsal** uses 5-sided dice for the check on an unseen game.

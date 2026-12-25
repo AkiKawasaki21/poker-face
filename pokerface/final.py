@@ -14,8 +14,8 @@ import torch
 from .detectors import HELPED, NAMES, Line, add_up, extra_part, fit_readers, learn, silent, small_networks
 from .family import with_definition
 from .measure import look_inside, usable_hands
-from .mismatch import (MIN_PAIRS, MIN_SPOTS, base_weights, compare, even_odds, held_out, judge, make_pairs, odds_curve,
-                       odds_gap, steepness, steps, tally)
+from .mismatch import (base_weights, compare, enough, even_odds, held_out, judge, make_pairs, odds_curve, odds_gap, steepness,
+                       steps, tally)
 from .moments import dice_moments, leduc_moments
 from .tree import CALL, RAISE
 
@@ -217,11 +217,6 @@ def _add(out: dict, key, value) -> None:
 def _pairs_or_none(q, cells, mask) -> tuple:
     """The pairs to learn from and their activity, or nothing if there are too few."""
     return (q, cells[mask]) if enough(q) else (None, None)
-
-
-def enough(q) -> bool:
-    """Is this enough for the main test's reader to learn from? The same limits as `held_out`."""
-    return len(q) >= MIN_PAIRS and len(np.unique(q.spot)) >= MIN_SPOTS and 0 < q.up_bets_more.sum() < len(q)
 
 
 def extra_signal(m, p, cells, ptr, pte, seed) -> dict:

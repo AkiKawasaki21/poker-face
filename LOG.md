@@ -259,3 +259,22 @@ it failed, and took three changes. Exact loss on 6 ranks unless noted:
 - **Found by a crash:** a private number just below 1 can round up to exactly 1. That happens about once per network. Fixed.
 - Self-play never sees a solution, a hand strength or a bluff label. A test blocks the solver, watches every file it opens
   and checks that none of that code is even loaded.
+
+### How long will it all take? About 15.5 hours, so nothing shrinks (script 17)
+
+Timed before the full runs on the 6-rank practice networks, with other projects keeping the Mac busy.
+
+| Part | Hours |
+|---|---|
+| Stage 3: 130 networks | 4.7 |
+| Stage 4: open half, then the final test | 0.5 + 0.3 |
+| Stage 5 | 0.2 |
+| Stage 6: 240 networks | 9.9 |
+| **Total** | **15.5** (limit: 24) |
+
+- One network takes 63 s (type A), 185 s (B), 75 s (C), 67 s (D) or 63 s (two games). A round of stage 6 takes 0.7 s per network.
+- **Training moved to the Mac's graphics chip.** Other projects use most of the processor: a training step for 2 networks took
+  69 ms there, up from 8 ms on a quiet machine. The graphics chip does 10 networks in 21 ms and leaves the 4-core limit alone.
+  On the processor, training still gives the same networks as before, bit for bit.
+- More training steps than in the first rehearsal (30,000 instead of 12,000) cut type A's loss on 6 ranks from 0.055 to 0.020.
+  Type C reaches 0.027, type D 0.032 (just over the target of 0.03), type B 0.106.

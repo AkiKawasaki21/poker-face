@@ -200,6 +200,12 @@ def odds_curve(p: Pairs, E, w) -> np.ndarray:
     return np.linalg.lstsq(root * np.hstack([odds_gap(p), np.ones((len(p), 1))]), root * E, rcond=None)[0][:-1]
 
 
+def enough(p: Pairs) -> bool:
+    """Can a reader learn from these pairs? It needs a few pairs and spots, and both kinds of
+    pairs: the weak hand bet more often, and less often."""
+    return len(p) >= MIN_PAIRS and len(np.unique(p.spot)) >= MIN_SPOTS and 0 < p.up_bets_more.sum() < len(p)
+
+
 def held_out(learn: Pairs, E, test: Pairs, F, new_cards: bool, alpha=1.0) -> np.ndarray:
     """Judge the `test` pairs (compared steps F) with readers fitted on the `learn` pairs (E).
 
@@ -213,7 +219,7 @@ def held_out(learn: Pairs, E, test: Pairs, F, new_cards: bool, alpha=1.0) -> np.
         tr = ~np.isin(learn.card_up, c) & ~np.isin(learn.card_down, c)
         te = (test.card_up == c[0]) & (test.card_down == c[1]) if c else np.ones(len(test), bool)
         q, n_spots = learn.take(tr), len(np.unique(learn.spot[tr]))
-        if len(q) < MIN_PAIRS or n_spots < MIN_SPOTS or q.up_bets_more.all() or not q.up_bets_more.any():
+        if not enough(q):
             continue
         w = even_odds(q, base_weights(q))
         curve = odds_curve(q, E[tr], w)

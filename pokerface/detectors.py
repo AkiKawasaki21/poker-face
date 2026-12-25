@@ -13,7 +13,7 @@ import torch
 import torch.nn.functional as F
 
 from .detect import assign_folds, fit_logistic
-from .mismatch import Pairs, base_weights, compare, even_odds, fit, odds_curve, odds_gap
+from .mismatch import Pairs, base_weights, compare, enough, even_odds, fit, odds_curve, odds_gap
 from .nets import Ensemble
 
 NAMES = ("simple", "better", "average difference", "small network", "added signals", "belief vs move", "mismatch")
@@ -167,8 +167,11 @@ def learn(m: Moments, p: Pairs | None, cells, seed: int) -> dict:
     """{name: Detector} trained on these moments and pairs, which must all be open. Without
     pairs there is no mismatch detector."""
     names = np.unique(m.spot)
-    fold = assign_folds(np.zeros(len(names), int), FOLDS, seed)[np.searchsorted(names, m.spot)]
-    pair_fold = None if p is None else assign_folds(np.zeros(len(names), int), FOLDS, seed)[np.searchsorted(names, p.spot)]
+    fold_of = assign_folds(np.zeros(len(names), int), FOLDS, seed)
+    fold = fold_of[np.searchsorted(names, m.spot)]
+    pair_fold = None if p is None else fold_of[np.searchsorted(names, p.spot)]
+    if p is not None and not all(enough(p.take(pair_fold != k)) for k in range(FOLDS)):
+        p = None  # too few to hold some back
     inner = [fit_readers(m.take(fold != k), None if p is None else p.take(pair_fold != k), None if p is None else cells[pair_fold != k])
              for k in range(FOLDS)]
     final = fit_readers(m, p, cells)

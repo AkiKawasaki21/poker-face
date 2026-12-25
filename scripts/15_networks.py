@@ -18,7 +18,7 @@ from pokerface import questions
 from pokerface.family import build
 from pokerface.practice import training_device
 from pokerface.selfplay import Recipe
-from pokerface.stage3 import PLAYS, QUESTION, SEEDS, STEPS, TARGET, folder, loss_in, losses, ranks_of, situations, train
+from pokerface.stage3 import PLAYS, QUESTION, SEEDS, TARGET, folder, loss_in, losses, ranks_of, situations, steps_for, train
 from pokerface.study import REHEARSAL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def one(kind, name, seeds, steps=None):
     torch.set_num_threads(1)
     t, s, where = time.time(), situations(name), folder(kind, name)
-    steps = steps or max(STEPS[p] for p in name.split("+"))
+    steps = steps or steps_for(name)
     net, extra = train(kind, name, seeds, steps)
     seconds = (time.time() - t) / len(seeds)
     right = [None] * len(seeds)

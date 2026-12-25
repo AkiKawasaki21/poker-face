@@ -1,0 +1,24 @@
+{
+ "seconds to train one network, 6 ranks": {
+  "A": 63.37654980023702,
+  "B": 184.51824128627777,
+  "both": 62.65236381689707,
+  "C": 74.91630645593007,
+  "D": 67.08982531229655
+ },
+ "seconds per network and round of stage 6 (fixed, retrained detector)": [
+  0.7670638859272003,
+  0.6889463365077972
+ ],
+ "seconds to measure one network": 33.86772108078003,
+ "hours": {
+  "stage 3, 130 networks": 4.730037247623191,
+  "stage 4, open half": 0.4633039502687351,
+  "stage 4, final test": 0.30886930017915676,
+  "stage 5": 0.15443465008957838,
+  "stage 6, 240 networks": 9.889681581656138
+ },
+ "total hours": 15.5463267298168,
+ "limit": 24.0,
+ "machine load when timed": 43.515625
+}

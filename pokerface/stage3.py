@@ -27,7 +27,7 @@ SEEDS = tuple(range(10))
 GAMES = ("leduc3", "leduc5", "leduc8", "liars_dice")
 PLAYS = {"A": GAMES, "B": GAMES, "both": ("leduc5+liars_dice",), "C": ("leduc5", "leduc8"), "D": ("leduc5", "leduc8")}
 QUESTION = {"C": "bluffing", "D": "misrepresenting"}
-STEPS = {"leduc3": 12_000, "leduc5": 30_000, "leduc6": 30_000, "leduc8": 40_000, "liars_dice": 40_000}
+STEPS = {"leduc3": 12_000, "leduc5": 30_000, "leduc6": 30_000, "leduc8": 60_000, "dice5": 40_000, "liars_dice": 60_000}
 TARGET = {"A": 0.03, "both": 0.03, "C": 0.03, "D": 0.03, "B": 0.15}  # median exact loss (PLAN.md, section 5)
 LOOKS = 400  # private numbers per situation when a finished network is scored
 
@@ -56,6 +56,11 @@ def perfect_odds(name: str, s: Situations) -> np.ndarray:
     return s.arena.odds(sigmas)
 
 
+def steps_for(name: str) -> int:
+    """Training steps for the networks that copy perfect play."""
+    return max(STEPS[part] for part in name.split("+"))
+
+
 def folder(kind: str, name: str) -> Path:
     return RUNS / kind / name
 
@@ -70,7 +75,7 @@ def train(kind: str, name: str, seeds, steps: int | None = None, recipe: Recipe 
     answer = None
     if kind in QUESTION:
         answer = questions.answer_key(build(ranks_of(name)), QUESTION[kind])
-    steps = steps or max(STEPS[p] for p in name.split("+"))
+    steps = steps or steps_for(name)
     return train_with_question(s.base, prob, s.legal, orders, seeds, steps, focus=0.5, answer=answer, device=training_device())
 
 
