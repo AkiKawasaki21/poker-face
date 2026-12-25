@@ -9,7 +9,7 @@ A detector can catch bluffs by adding up two ordinary signals: "my hand is weak"
 pass the usual checks, so a high catch rate proves nothing. We ask:
 
 1. **Is it there?** When the network bets, do its activations differ between a bluff and an honest bet, beyond the hand,
-   the move, the table, how often it bets that hand, and the private number?
+   the move, the table, how often it bets that hand, how sure it is, and the private number?
 2. **Is it one signal or many?** Does it carry over to cards the reader has never seen, or is there just a separate betting
    code for each card? Only the first counts as "a bluff signal".
 3. **Is it used?** Does removing it change how the network plays?
