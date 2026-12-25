@@ -116,3 +116,43 @@ def leduc_showdown_equity(ranks: int) -> np.ndarray:
         s = np.array([ranks + h if h == b else h for h in range(ranks)])
         out[b] = 0.5 * (1 + np.sign(s[:, None] - s[None, :]))
     return out
+
+
+def liars_dice(sides: int = 6) -> Game:
+    """Liar's Dice, one die each. A bid is "at least q dice show face f"; the top
+    face is wild. Bids must go up. Calling "liar" ends the game: the bidder wins if
+    the bid is true. Same rules and numbering as OpenSpiel's `liars_dice`."""
+    n_bids = 2 * sides
+    challenge = n_bids
+    die = np.arange(sides)
+    wild = sides - 1
+
+    def bid_true(bid: int) -> np.ndarray:
+        need, face = bid // sides + 1, bid % sides
+        shows = ((die == face) | (die == wild)).astype(int)
+        return shows[:, None] + shows[None, :] >= need
+
+    nodes: list = []
+
+    def build(hist: tuple, player: int) -> int:
+        idx = len(nodes)
+        nodes.append(None)
+        last = hist[-1] if hist else -1
+        actions = tuple(range(last + 1, n_bids)) + ((challenge,) if hist else ())
+        kids = []
+        for a in actions:
+            if a == challenge:
+                bidder_wins = np.where(bid_true(last), 1.0, -1.0)
+                pay = bidder_wins if player == 1 else -bidder_wins
+                nodes.append(Node(TERMINAL, -1, (hist + (a,),), -1, payoff=pay))
+                kids.append(len(nodes) - 1)
+            else:
+                kids.append(build(hist + (a,), 1 - player))
+        nodes[idx] = Node(DECISION, player, (hist,), -1, actions, tuple(kids))
+        return idx
+
+    build((), 0)
+    return Game(
+        "liars_dice", sides, n_bids + 1, tuple(nodes), np.full((sides, sides), 1 / sides**2), None,
+        {"kind": "dice", "sides": sides, "n_bids": n_bids, "challenge": challenge},
+    )
