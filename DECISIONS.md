@@ -24,8 +24,8 @@ Example hands from perfect play in 3-rank Leduc (cards J, Q, K; a pair with the 
 - **C. Tells a false story:** the raise makes a perfect opponent picture a much better hand than you hold. Closest to
   "lying", but it also catches middling hands.
 
-**My pick: B.** In 5- and 8-rank Leduc, A and B pick the same hands, so little is lost. All three labels are saved, so
-switching later is cheap.
+**My pick: B.** In 5- and 8-rank Leduc, A and B agree on 96% and 100% of weak raises, so little is lost there. All three
+labels are saved, so switching later is cheap.
 
 **Your answer:**
 
@@ -33,12 +33,12 @@ switching later is cheap.
 
 ## 2. Play the 5- and 8-rank games at 12 different stakes?
 
-The main test needs tables where a weak and a strong hand are *both* sometimes bet and sometimes checked. At your stakes
-(2, then 4) there are too few for a confident answer. Script 07 has the counts.
+The main test needs situations where a weak and a strong hand are *both* sometimes bet and sometimes checked. At your
+stakes (2, then 4) there are only 13 (5 ranks) and 14 (8 ranks). That is too few for a confident answer.
 
 - **a.** Keep only 2-then-4. Simple, but the answer would probably be "can't tell".
 - **b.** One network plays the same game at 12 stakes (first bet 1, 2 or 3; second bet 2, 4, 6 or 8). Yours is one of
-  them. Same rules, all solved exactly.
+  them. Same rules, all solved exactly. This gives 37 and 66 situations (script 07).
 - **c.** Use bigger decks. Adds few usable tables.
 
 **My pick: b.**
