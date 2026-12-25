@@ -1,4 +1,5 @@
 import numpy as np
+import pyspiel
 import pytest
 
 from pokerface import cfr, openspiel_bridge as osb
@@ -42,3 +43,10 @@ def test_cfr_plus_gets_close_to_perfect_play(g3):
     sigma = cfr.solve(g3, 2000)
     assert cfr.exploitability(g3, sigma) < 2e-4
     assert cfr.game_value(g3, sigma) == pytest.approx(-0.0856, abs=2e-4)  # known Leduc value
+
+
+@pytest.mark.parametrize("ranks, bets", [(3, (2, 4)), (5, (2, 4)), (5, (1, 8))])
+def test_bigger_games_match_openspiels_general_poker_engine(ranks, bets):
+    ours, theirs = leduc(ranks, bets), osb.universal_leduc(ranks, bets)
+    loss = pyspiel.nash_conv(theirs, pyspiel.UniformRandomPolicy(theirs), True) / 2
+    assert cfr.exploitability(ours, cfr.uniform(ours)) == pytest.approx(loss, abs=1e-9)

@@ -130,3 +130,11 @@ Now with the final test's own split: learn on one half of the spots, judge the o
   them, so it reads the hand, not the choice. Better: its alarm rises when betting a weak hand (87%) but also a strong one
   (77%), and it scores 54% [47, 61] on the main test. It reads hand + move.
 - If the real study looks like this, the answer will be "separate betting codes per card" or "no", not a shared bluff signal.
+
+**OpenSpiel's `universal_poker` is the same game as ours.** Random play loses the same amount in both, to 12 digits: 2.373611
+(3 ranks, bets 2 and 4), 2.429070 (5 ranks, 2 and 4) and 3.423958 (5 ranks, 1 and 8). So stage 2 can use it to check the
+5- and 8-rank games. Now a permanent test.
+
+**Two mistakes in our own plan, found on re-reading.** (1) The "fair score" gave a detector that never fires 67%, because
+two of its three parts reward silence. Now such a detector scores 50%. (2) Stage 6 was to be measured on the sealed half,
+but only one script was allowed to open it. Now: the final test opens it first, and later stages can't change its verdicts.

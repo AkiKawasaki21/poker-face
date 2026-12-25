@@ -46,7 +46,7 @@ with hand strength. In 98 to 99% of our comparisons the weak hand also has the l
 | Game | Checked against |
 |---|---|
 | Leduc, 3 ranks | OpenSpiel `leduc_poker` |
-| Leduc, 5 and 8 ranks, all 12 stakes | OpenSpiel `universal_poker` if its rules match ours move for move, **and** a separate exact solution by linear programming |
+| Leduc, 5 and 8 ranks, all 12 stakes | OpenSpiel `universal_poker` (random play already loses the same there and here, to 12 digits), **and** a separate exact solution by linear programming |
 | Liar's Dice, one die each | OpenSpiel `liars_dice` |
 
 Pass marks: exact loss at most 0.00001 chips; our score and the second method's agree within 0.0000001; game value agrees

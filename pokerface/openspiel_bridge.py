@@ -52,3 +52,11 @@ def leduc_policy(game: Game, sigma: np.ndarray):
 
 def openspiel_exploitability(os_game, pol) -> float:
     return float(os_exploit.exploitability(os_game, pol))
+
+
+def universal_leduc(ranks: int, bets: tuple):
+    """Leduc with any number of ranks and any bet sizes, on OpenSpiel's general poker engine."""
+    return pyspiel.load_game("universal_poker", {
+        "betting": "limit", "numPlayers": 2, "numRounds": 2, "blind": "1 1", "firstPlayer": "1 1",
+        "raiseSize": f"{bets[0]} {bets[1]}", "maxRaises": "2 2", "numSuits": 2, "numRanks": ranks,
+        "numHoleCards": 1, "numBoardCards": "0 1", "bettingAbstraction": "fcpa"})
