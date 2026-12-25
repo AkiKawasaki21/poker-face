@@ -28,3 +28,15 @@ given, so these are my reading of the brief:
 - 5 folds. A situation is either in training or in test, never both.
 - "Honest moves made with the same cards and betting": non-raises in situations where that network also bluffs.
 - Honest weak-hand moves in training: only where a raise was allowed.
+
+**Reproduction result.** Same pattern as the quick test, not the same digits (script 03, 51 seconds).
+Six of the nine quoted numbers fall inside our 95% intervals. Three fall just outside: the simple detector flags 90% of
+honest same-card moves here (80% quoted), the better detector flags 66% of bluffs (73% quoted) and 81% on the last layer
+(87% quoted). Eleven one-at-a-time changes to the settings all keep the pattern. Settings were not tuned to match.
+
+**Definitions.** In 3-rank Leduc only 56% of weak-hand raises (weighted by play) need the opponent to fold. In the 5- and
+8-rank games it is 100%. See script 04.
+
+**OpenSpiel `universal_poker`** rejects `bettingAbstraction: limit`. Still to be sorted out for the 5- and 8-rank check.
+
+**Pilot (script 05), exploratory, 3-rank Leduc only.** That game is now used up for confirmation: it helped shape the plan.
