@@ -1,10 +1,38 @@
 # poker-face
 
-Research project: when a small neural network bluffs, is there an internal signal for the bluff itself,
-beyond "my hand is weak" and "I am about to raise"? Work in progress, nothing here is a finding yet.
+When a small neural network bluffs, is there an internal signal for the bluff itself, beyond "my hand is weak" and "I'm
+about to raise"? And which lie detectors read that signal, and which only read the weak hand?
+
+We use small card games where perfect play can be calculated, so every bluff can be checked.
+
+**Status: stage 1 of 7 is done. There is no finding yet.** Start with [EXPLAIN.md](EXPLAIN.md).
+
+| File | What it is |
+|---|---|
+| [EXPLAIN.md](EXPLAIN.md) | One page in simple English |
+| [PLAN.md](PLAN.md) | The exact tests, what counts as a yes, what stays sealed |
+| [RELATED.md](RELATED.md) | What others did and what we add |
+| [DECISIONS.md](DECISIONS.md) | Choices and options |
+| [LOG.md](LOG.md) | Everything tried, including what failed |
+| `results/` | Every number, written by the scripts in `scripts/` |
+
+## Run it
+
+Python, packages and caches all stay inside this folder. The runs are sized for a laptop.
+
+```bash
+source env.sh && uv sync
+export PYTHONPATH=.
+.venv/bin/python scripts/01_solve_leduc3.py              # solve the game, scored by OpenSpiel
+.venv/bin/python scripts/02_train_quicktest.py 0,1,2,3,4,5 4
+.venv/bin/python scripts/03_quicktest_detectors.py       # the quick test's detectors
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/check_stages.py 1               # proves what is finished
+```
 
 ## How AI was used
 
-Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments and drafted the
-documents in this repository, working from a brief written by the author. The author chose the question and
-the rules, answers the decisions in `DECISIONS.md`, and writes the paper's introduction.
+Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments, searched the literature and
+drafted these documents, working from a brief written by the author. A second Claude agent reviewed the code and found a
+serious flaw in the first version of the main test (see LOG.md). The author chose the question and the rules, makes the
+decisions in DECISIONS.md, and writes the paper's introduction.

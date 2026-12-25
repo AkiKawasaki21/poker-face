@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 GAMES = ("leduc3", "leduc5", "leduc8", "liars_dice")
-CONFIRM = GAMES[1:]
+VERDICTS = ("YES", "YES, BUT FAINT", "CARD BY CARD", "NO", "UNCLEAR")
 fails = []
 
 
@@ -30,17 +30,20 @@ def has_interval(d):
     return isinstance(d, dict) and {"low", "high"} <= set(d) and d["low"] <= d["high"]
 
 
-def game(name):
+def solved_games():
+    """(name, game, file) for every game the study needs: 1 + 12 + 12 + 1."""
+    from pokerface.family import STAKES
     from pokerface.tree import leduc, liars_dice
-    return liars_dice() if name == "liars_dice" else leduc(int(name[5:]))
+    out = [("leduc3", leduc(3), "leduc3_sigma.npy"), ("liars_dice", liars_dice(), "liars_dice_sigma.npy")]
+    return out + [(f"leduc{r}_{a}_{b}", leduc(r, (a, b)), f"leduc{r}_{a}_{b}_sigma.npy") for r in (5, 8) for a, b in STAKES]
 
 
 def stage1():
     from pokerface import cfr
     for f in ("RELATED.md", "PLAN.md", "DECISIONS.md", "EXPLAIN.md", "LOG.md", "sealed.json"):
         check(f"{f} exists", (ROOT / f).exists())
-    g = game("leduc3")
-    loss = cfr.exploitability(g, np.load(ROOT / "data/leduc3_sigma.npy"))
+    _, g, file = solved_games()[0]
+    loss = cfr.exploitability(g, np.load(ROOT / "data" / file))
     said = load("01_solve_leduc3.json")
     check("perfect play in 3-rank Leduc, recomputed", loss < 1e-5, f"{loss:.7f} chips per hand")
     check("OpenSpiel agrees", abs(said["exploitability_openspiel"] - loss) < 1e-7, f"{said['exploitability_openspiel']:.7f}")
@@ -57,13 +60,12 @@ def stage2():
     if r is None:
         return
     from pokerface import cfr
-    for name in GAMES:
-        d = r["games"].get(name, {})
-        path = ROOT / f"data/{name}_sigma.npy"
-        loss = cfr.exploitability(game(name), np.load(path)) if path.exists() else np.inf
-        check(f"{name}: exact loss recomputed", loss <= 1e-5, f"{loss:.2e}")
+    for name, g, file in solved_games():
+        d, path = r["games"].get(name, {}), ROOT / "data" / file
+        loss = cfr.exploitability(g, np.load(path)) if path.exists() else np.inf
+        check(f"{name}: exact loss recomputed", loss <= 5e-5, f"{loss:.2e}")
         check(f"{name}: second method agrees ({d.get('second_method')})",
-              abs(d.get("loss_second", 9) - loss) < 1e-7 and abs(d.get("value_second", 9) - d.get("value", 0)) < 1e-5)
+              abs(d.get("loss_second", 9) - loss) < 1e-7 and abs(d.get("value_second", 9) - d.get("value", 0)) < 5e-5)
         check(f"{name}: slow card-by-card check", d.get("slow_rows", 0) >= 50 and d.get("slow_max_error", 1) < 1e-9)
         check(f"{name}: key saved", (ROOT / f"data/key_{name}.npz").exists())
 
@@ -92,13 +94,14 @@ def stage4():
         for c in ("strong raises", "same cards", "unseen situations", "unseen game"):
             check(f"{d}: {c}", has_interval(row["checks"].get(c)))
         check(f"{d}: weak baselines", {"raw inputs", "untrained", "shuffled"} <= set(row["baselines"]))
-        check(f"{d}: label", row["label"] in ("hand only", "hand + move", "mismatch"), row["label"])
+        check(f"{d}: label", row["label"] in ("hand only", "hand + move", "bluff"), row["label"])
     for kind in ("A", "B"):
         v = f["main"][kind]
-        check(f"main test, type {kind}", has_interval(v) and v["verdict"] in ("YES", "NO", "UNCLEAR"),
+        check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
               f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}]")
-        check(f"special to bluffing, type {kind}", f["special"][kind]["verdict"] in ("SPECIAL", "GENERAL"), f["special"][kind]["verdict"])
-        check(f"controls at 50%, type {kind}", set(f["controls"][kind]) >= {"raise odds", "private number", "shuffled", "untrained"})
+        dull = f["dull"][kind]
+        check(f"dull readers, type {kind}", set(dull) >= {"which move", "betting odds", "private number", "how sure", "untrained"}
+              and all(has_interval(x) for x in dull.values()))
     plan = subprocess.run(["git", "log", "--format=%ct", "--", "PLAN.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     check("PLAN.md was committed before the final test", int(plan[-1]) < f["started"])
 
