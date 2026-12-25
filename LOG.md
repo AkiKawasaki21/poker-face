@@ -313,3 +313,21 @@ It ran from start to finish in 25 minutes: 6 networks of each type, learning on 
   models often work, so it is worth a closer look.
 - **No detector carries over to another game:** 46 to 51%, where 50% is guessing. Detector 6 gets 67%, less than the 75% it gets just
   for being told the move.
+
+### Stage 3 is done: 130 networks (script 15)
+
+Median exact loss of 10 networks each, in chips per hand (Leduc: averaged over the 12 stakes). Random play loses about 2.4 in Leduc.
+
+| Type | 3 ranks | 5 ranks | 8 ranks | Liar's Dice | Target |
+|---|---|---|---|---|---|
+| A, copies perfect play | 0.016 | 0.012 | 0.028 | 0.007 | 0.03 |
+| B, taught itself | 0.104 | 0.101 | 0.147 | **0.157, missed** | 0.15 |
+| One network for two games | | 0.027 | | 0.015 | 0.03 |
+| C, type A plus "am I bluffing?" | | 0.016 | **0.040, missed** | | 0.03 |
+| D, type A plus "does my move misrepresent my hand?" | | 0.020 | **0.046, missed** | | 0.03 |
+
+- Type C answered right 99.9% (5 ranks) and 99.8% (8 ranks) of the time, type D 99.8% and 99.3%.
+- **The two-game networks were trained twice.** After 60,000 steps they missed the target on 5 ranks (0.037, and 0.017 on Liar's Dice).
+  No detector had looked at them, so they were trained again with 100,000 steps. The first version is kept, but not used.
+- **C and D on 8 ranks were not trained longer.** They are meant to get exactly type A's training plus the question.
+- All of it took about two hours on the graphics chip.
