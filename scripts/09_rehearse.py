@@ -93,6 +93,7 @@ def score(workers):
     with ProcessPoolExecutor(workers) as pool:
         done = list(pool.map(score_one, SEEDS))
     res = {"pairs and spots per network": {k: np.mean([d[1][k] for d in done], 0).tolist() for k in done[0][1]}}
+    res["pairs and spots per network"]["largest gap in sureness"] = max(d[1]["largest gap in sureness"] for d in done)
     print(json.dumps(res))
     for (name, new) in done[0][0]:
         r = interval(resample([d[0][name, new] for d in done], balance=not name.startswith("same side")), 95)

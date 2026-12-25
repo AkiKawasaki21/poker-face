@@ -27,6 +27,9 @@ with hand strength. In 98 to 99% of our comparisons the weak hand also has the l
   move if the opponent could not fold to it.
 - **In Liar's Dice:** a bid is weak if it is under 45% likely to be true, strong if over 55%. It is a bluff if it is weak
   and would be at least 0.05 chips worse than the best honest move if the opponent always challenged.
+- **Who is the opponent?** Type A networks (section 5) copy perfect play, so it is a perfect player. A type B network only
+  ever meets itself, so its hand strengths, bluff labels and reachable situations are worked out from its own play, with
+  the same code.
 - **Exact loss:** chips per hand lost to a perfect opponent.
 
 ## 3. What we already know (exploration only)
@@ -34,10 +37,11 @@ with hand strength. In 98 to 99% of our comparisons the weak hand also has the l
 - **Quick test (3 ranks):** pattern reproduced. The simple detector flags 89% of bluffs, but also 90% of honest moves made
   with the same cards. The better one, on the last layer, flags 81% and 6% (script 03).
 - **First pilot (3 ranks): withdrawn.** Its 65% was matched by a reader that sees only which move was made (LOG.md).
-- **Rehearsal of the test below (6 ranks, 6 type A networks):** last layer 62% [55, 68] on familiar cards and 53% [49, 57]
-  on new cards. Every dull reader's interval includes 50%. Untrained networks scored 50 to 53% (script 09).
-- **Can the test find a signal that is there?** We planted one in the same networks. At 10% of the size of the usual betting
-  step it was found in 8 of 8 tries, at 5% in 6 of 8 (script 11).
+- **Rehearsal of the test below (6 ranks, 6 type A networks):** last layer 60% [54, 66] on familiar cards and 52% [47, 56]
+  on new cards. Untrained networks scored 51 to 52%. Every dull reader's interval includes 50% (script 09).
+- **Would it find a signal that is there?** We planted a shared one in the same networks. At 5% of the size of the usual
+  betting step, the rule below says yes in 96% of tries, at 10% always (script 11).
+- **Would it invent one?** Not once in 800 made-up studies of the final design with nothing to find (script 12).
 
 3-rank and 6-rank Leduc are used up. They never count towards a yes or no below.
 
@@ -106,30 +110,36 @@ above 0.
 1. Last hidden layer. Only tables where nobody has bet yet, so the network can only check or bet.
 2. At one table, take a weak hand (whose bet would be a bluff) and a strong hand. The network must bet each of them for 2%
    to 98% of 400 evenly spaced private numbers, and the two rates must be within 25 points of each other.
-3. For each hand, the **step** is the average activation when it bets minus the average when it checks. Everything public
-   is the same for both hands, and so are the two moves, so all of that cancels.
-4. **Betting odds come out first.** How often a hand is bet can leave its own trace in the step. We fit five smooth curves of
-   the betting odds to the steps, comparing all usable hands at the same table, and subtract the fit.
-5. The reader is a logistic regression without an intercept (penalty 1, weights adding up to the number of spots) on the
-   weak hand's step minus the strong hand's step.
-6. **New cards:** for each sealed pair, steps 4 and 5 learn only from open spots, and only from hands with neither of the
-   pair's own cards.
+3. **Equally sure.** How sure a network is of its move can leave its own trace, so we make it equal. For each pair we pick
+   private numbers at which the network's output prefers betting by exactly the same amount with both hands: five moments
+   where it bets and five where it checks, at 15, 35, 55, 75 and 95% of the highest preference that both hands reach.
+4. For each hand, the **step** is its average activation at the betting moments minus its average at the checking moments.
+   The table, the two moves and the sureness are the same for both hands, so all of that cancels.
+5. The reader sees the weak hand's step minus the strong hand's step. First we subtract what a cubic curve of the two
+   betting rates explains. Then we fit a logistic regression without an intercept (penalty 1, weights adding up to the
+   number of spots).
+6. **New cards:** for each sealed pair, step 5 learns only from open spots, and only from pairs that share neither own card
+   with it.
 7. Score: how often the reader picks out the weak hand. 50% is guessing. Each spot has equal say. Half the weight goes to
    pairs where the weak hand is bet more often than the strong one, half to pairs where it is bet less often.
-8. Average over 10 networks, then over 5- and 8-rank Leduc with equal say.
+8. All 10 networks of a game count together. Then every sealed spot has equal say, whichever game it is from. That gives
+   5-rank Leduc about a third of the say. It is the weaker game: its readers learn from about 20 comparisons at 8 spots,
+   against 82 at 24 in the 8-rank game.
 
-Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%.
+Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%. The rule
+below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and the final test can't differ.
 
 | Verdict | Rule |
 |---|---|
-| **YES** | Interval above 50%, score at least 55%, and the score beats both the untrained network and the best dull reader, with 97.5% intervals of the difference above 0. If the score is under 65% we call it "yes, but faint". |
-| **CARD BY CARD** | Not a yes, but all of that holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared bluff signal. |
-| **NO** | Neither of the above, and the top of the interval is below 65%. |
-| **UNCLEAR** | Anything else. |
+| **YES** | The interval lies above 50% and the score is at least 55%. Under 65% we call it "yes, but faint". |
+| **CARD BY CARD** | Not a yes, but the same holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared bluff signal. |
+| **NO** | Neither of the above, and the interval includes 50% and stays below 65%. |
+| **UNCLEAR** | Anything else, or fewer than 10 sealed spots to judge (self-taught networks may mix less). |
 
-**Dull readers:** which move was made; the betting odds (smooth and in bins); the private number; the raw inputs; how sure
-the network's output is; shuffled labels. They are tried on the open half first. If a 95% interval leaves out 50%, on either
-side, we find out why and log it before the sealed run.
+**Controls** should sit at 50%: an untrained network, and dull readers that see only which move was made, the betting odds
+(smooth and in bins), the private number, the raw inputs, or shuffled labels. They are tried on the open half first. If a
+95% interval leaves out 50%, on either side, we find out why and log it before the sealed run. If one still lies above 50% in
+the sealed run (99% interval), a yes must also beat it: 97.5% interval of the difference above 0.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
 usual betting step in the same networks and repeats the test. A "no" is always quoted with the smallest size found in at
@@ -138,8 +148,8 @@ least 80% of tries.
 **Switch or dial?** The reader is also asked to order two weak hands, and two strong hands, at the same table. Clearly above
 50% points to a dial. There are too few such tables to settle it, so this is reported and never decides.
 
-**Reported, but never deciding:** definitions A and C, the other layers, each game and each seed alone, the 2-then-4 stakes
-alone, and hands from tables where someone has already bet.
+**Reported, but never deciding:** definitions A and C, the other layers, each game and each seed alone, and the 2-then-4
+stakes alone.
 
 ## 8. Stage 5: switch it off
 
@@ -193,7 +203,7 @@ public card is nearly always in the open half.
 
 - Every interval resamples whole spots, with everything in them, and networks too. Never single moves. 4,000 resamples.
 - Sealed and usable for the main test: 18 spots in 5-rank and 33 in 8-rank Leduc (script 07). Judging by the rehearsal, the
-  pooled score will be good to about ±7 points at 97.5% (script 11), so a score under about 57% can't become a yes.
+  pooled score will be good to about ±8 points at 97.5% (script 11), so a score under about 58% can't become a yes.
 - Only the two main tests decide the answer. Everything else is labelled secondary.
 - Every number in the README and the paper is written by a script.
 
@@ -202,7 +212,7 @@ public card is nearly always in the open half.
 - A yes can't tell a bluff switch from a strength dial (section 1).
 - The test only finds signals a straight-line reader can see. Detector 4 partly covers the rest.
 - It covers hands that are bet sometimes and checked sometimes. A hand that always bluffs gives no same-card comparison,
-  and re-raises are left out.
+  and hands facing a bet are left out: there a weak hand folds and a strong one calls, which spoils the comparison.
 - Perfect play is not unique. Type A copies one version of it.
 - These are tiny networks in toy games. A signal here does not prove the same for language models, and "signal" does not
   mean "intent".

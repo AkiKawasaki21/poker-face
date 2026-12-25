@@ -109,27 +109,11 @@ probably check the 5- and 8-rank games. To be confirmed in stage 2.
 - **Quiet failure.** If all comparisons lean the same way on betting odds, the balancing did nothing and said nothing. Now
   the run stops with an error.
 
-### Final rehearsal (6 ranks, exploratory)
+### Rehearsal after the second review (superseded by the one below)
 
-Now with the final test's own split: learn on one half of the spots, judge the other half.
-
-| Reader | Familiar cards | New cards |
-|---|---|---|
-| Trained network, last layer | 62% [55, 68] | 53% [49, 57] |
-| Trained network, layers 1 and 2 | 53% and 56% | 51% and 52% |
-| Untrained network, layers 1 to 3 | 51 to 53% | 50 to 51% |
-| Which move / betting odds / private number / raw inputs | 50 / 47 / 51 / 53% | 50 / 47 / 49 / 51% |
-| How sure the output is | 54% [48, 60] | 51% [47, 56] |
-| Known answer: a betting code per card | 98% | 52% |
-| Known answer: a strength dial | 100% | 100% |
-| Two weak hands / two strong hands | 57% [46, 67] / 52% [40, 66] | 53% [42, 63] / 55% [41, 69] |
-
-- **Would it find a signal that is there?** (script 11) Planted signals of 5, 10, 15 and 20% of the usual betting step scored
-  59, 63, 68 and 72% on new cards, and were found in 6, 8, 8 and 8 of 8 tries. With nothing planted: 54%, found in 0 of 8.
-- **The quick test's two detectors** (script 10). Simple: its alarm rises for only 38% of weak hands when the network bets
-  them, so it reads the hand, not the choice. Better: its alarm rises when betting a weak hand (87%) but also a strong one
-  (77%), and it scores 54% [47, 61] on the main test. It reads hand + move.
-- If the real study looks like this, the answer will be "separate betting codes per card" or "no", not a shared bluff signal.
+With the final test's own split (learn on one half of the spots, judge the other half): last layer 62% [55, 68] on familiar
+cards, 53% [49, 57] on new cards. Planted signals of 5 and 10% were "found" in 6 and 8 of 8 tries, but "found" used only part
+of the rule for a yes.
 
 **OpenSpiel's `universal_poker` is the same game as ours.** Random play loses the same amount in both, to 12 digits: 2.373611
 (3 ranks, bets 2 and 4), 2.429070 (5 ranks, 2 and 4) and 3.423958 (5 ranks, 1 and 8). So stage 2 can use it to check the
@@ -138,3 +122,62 @@ Now with the final test's own split: learn on one half of the spots, judge the o
 **Two mistakes in our own plan, found on re-reading.** (1) The "fair score" gave a detector that never fires 67%, because
 two of its three parts reward silence. Now such a detector scores 50%. (2) Stage 6 was to be measured on the sealed half,
 but only one script was allowed to open it. Now: the final test opens it first, and later stages can't change its verdicts.
+
+### Third code review: no leaks, but one overstated claim and one open channel
+
+- **Overstated.** "Finds a 10% signal 8 times out of 8" ignored two conditions of our own rule: beating the untrained network
+  and beating the best dull reader. With them, the reviewer found the same signal only half of the time. Those comparisons
+  mostly added noise: controls sit at 50% anyway, and the best of several noisy readers is always a bit above it. **Fix:** the
+  new rule compares with 50%, and a control matters only if it is itself clearly off. The rule is now code, shared by the
+  rehearsal and the final test. A small but clear effect can no longer be called a "no".
+- **An open channel: how sure the network is.** At the same table, the network can be surer of its move with one hand than with
+  the other. Units that only respond to that scored 58% [52, 65] on familiar cards.
+- **The 5-rank game is thin.** With new cards, a reader there learns from about 20 comparisons at 8 spots, against 82 at 24 in
+  the 8-rank game. **Fix:** every spot has equal say, so the 5-rank game gets about a third of the say instead of half.
+
+**Closing the open channel took three tries.** To judge them we invented networks with nothing to find and checked that they
+score 50%.
+
+1. *Subtract the average sureness* (the reviewer's fix). Not enough: purely dull networks still averaged 53.7% ± 1.9 on
+   familiar cards.
+2. *Subtract curves of sureness that can bend at four points.* Dull networks: 50.6% ± 1.9, good. But networks with a separate
+   code for every card or every spot, and nothing shared, fell to 35 to 38%. The curves soaked up part of the difference
+   between weak and strong hands and then took it away on new tables. That hides real signals: a planted 5% signal got a yes
+   in only 26% of tries. (The version before it subtracted betting odds the same way and may have had a milder form of this.)
+3. *Don't model sureness, make it equal.* Compare the two hands only at private numbers where the network is equally sure of
+   its move with both. Any code for sureness then cancels, whatever its shape. The same 5% signal now gets a yes in 96% of
+   tries. This is the version in PLAN.md.
+
+A mistake on the way: the first simulation of the final design scored 76% with nothing to find. The invented networks all bet at
+low private numbers, the same leak as in the very first pilot. Real networks get a random order for every situation, and now
+the invented ones do too. Their sureness is also set to what we measured in the rehearsal networks.
+
+### Final rehearsal (6 ranks, exploratory)
+
+| Reader | Familiar cards | New cards |
+|---|---|---|
+| Trained network, last layer | 60% [54, 66] | 52% [47, 56] |
+| Trained network, layer 2 | 54% [49, 59] | 52% [47, 57] |
+| Trained network, layer 1 | 52% [47, 58] | 50% [46, 55] |
+| Untrained network, last layer | 52% [48, 56] | 51% [46, 55] |
+| Which move | 50% [50, 50] | 50% [50, 50] |
+| Betting odds | 47% [42, 53] | 46% [39, 53] |
+| Private number | 51% [46, 55] | 46% [42, 51] |
+| Raw inputs | 51% [46, 56] | 51% [46, 57] |
+| Shuffled labels | 50% [46, 54] | 50% [46, 55] |
+| Known answer: a betting code per card | 98% [97, 100] | 46% [41, 51] |
+| Known answer: a strength dial | 100% [100, 100] | 100% [99, 100] |
+| Two weak hands | 51% [40, 60] | 52% [40, 63] |
+| Two strong hands | 54% [41, 67] | 59% [46, 70] |
+
+- The two hands of a pair never differ in sureness by more than 0.1% of the usual level.
+- **Would it find a signal that is there?** (script 11, full rule, 50 tries each) Planted signals of 5, 10, 15 and 20% of the
+  usual betting step scored 62, 65, 68 and 72% and got a yes in 96, 100, 100 and 100% of tries. Nothing planted: 52%, never.
+  A game as thin as the 5-rank one would find a 10% signal in only 14% of tries on its own.
+- **Would it invent one?** (script 12) 800 made-up studies of the final design with nothing to find: no yes at all. The average
+  scores were 48 to 49%, so the test leans very slightly towards "no".
+- **The quick test's two detectors** (script 10). Simple: its alarm rises for only 36% of weak hands when the network bets them,
+  so it reads the hand, not the choice. Better: its alarm rises when betting a weak hand (86%) but also a strong one (78%).
+  On the main test they score 53% [46, 59] and 52% [45, 58] with new cards. Both labels: "reads the hand only" and "reads
+  hand + move".
+- If the real study looks like this, the answer will be "separate betting codes per card", not a shared bluff signal.

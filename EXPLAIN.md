@@ -21,13 +21,13 @@ bluff or an honest move, and the choice is made inside the network.
    *strong* hand. It adds up "weak hand" and "about to bet", which is enough to pass the usual checks.
 4. So we needed a harder test. Take one table. The network sometimes bets a weak hand there and sometimes a strong one. Does
    betting look different inside when it is a bluff? Everything public is the same, so it can't give the answer away.
-5. Our first version of that test was wrong, and a review caught it. A second review found two more holes. One is fixed. The
-   other limits what we may claim (question 1 below).
-6. The final version passed a rehearsal on a game outside the study. The reader picked out the bluff 62% of the time with
-   cards it knew and 53% with cards it didn't, where 50% is guessing. That hints there is **no** shared bluff signal, but it
-   was only a rehearsal.
-7. The test isn't blind. When we planted a fake signal a tenth the size of the network's normal betting activity, it was
-   found 8 times out of 8.
+5. Our first version of that test was wrong. Three reviews and our own checks found more holes, and each time we rebuilt it.
+   It now compares the two hands only at moments when the network is *equally sure* of its move with both.
+6. The final version passed a rehearsal on a game outside the study. The reader picked out the bluff 60% of the time with
+   cards it knew and 52% with cards it didn't, where 50% is guessing. That hints that the network has a separate betting code
+   for each card and **no** shared bluff signal. But it was only a rehearsal.
+7. We checked the test itself. When we planted a small shared signal (a twentieth of the network's normal betting activity),
+   it said yes 48 times out of 50. When there was nothing to find, it never said yes in 800 made-up studies.
 
 **What happens next.** Bigger games, networks that taught themselves, seven detectors, switching the signal off, and
 training a network to hide from the detector. Half of the tables stay sealed until the end, so we can't fool ourselves.
@@ -45,14 +45,15 @@ extra that depends on both at once. The main test looks for that extra part. If 
 on for bluffs or a dial that slides with hand strength. These games can't tell those two apart, and we say so.
 
 **2. How do you know the test isn't fooled by something dull?**
-We compare two hands at the same table, so the table and the move cancel out. We subtract everything explained by how often
-each hand is bet, and give every situation its own random link between the private number and the move. Then we try dull
-readers on purpose, and they all come out around 50%. An earlier version failed this, and we threw its result away.
+Both hands are at the same table, make the same two moves, and are compared when the network is equally sure. So the table,
+the move and the sureness cancel out. Every situation also gets its own random link between the private number and the move.
+Then we try dull readers on purpose, and they all come out around 50%. An early version failed this, and we threw its result
+away.
 
 **3. You changed the test several times. Isn't that fishing for a result?**
-It would be if we had kept the version that gave a nice answer. Each change made a positive result *harder* to get: 92%
-became 65%, then 53% in the final rehearsal. All of it happened on games that don't count. The rules are now fixed in
-writing, and the tables that decide the answer are still sealed.
+It would be if we had kept the version that gave a nice answer. We did the opposite: 92% became 65%, then 52% in the final
+rehearsal. We judged each version by invented networks where we know the right answer, not by the result we got. All of it
+happened on games that don't count. The rules are now fixed in writing, and the tables that decide are still sealed.
 
 **4. Others already showed that lie detectors read the wrong thing. What is new?**
 True, at least four papers since September 2026 show it for language models. They can't know for sure what the model believed.
