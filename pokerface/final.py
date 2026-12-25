@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import torch
 
-from .detectors import HELPED, NAMES, Line, add_up, extra_part, fit_readers, learn, silent, small_networks
+from .detectors import HELPED, NAMES, added_signals, extra_part, fit_readers, learn, silent, small_networks
 from .family import with_definition
 from .measure import look_inside, usable_hands
 from .mismatch import (base_weights, compare, enough, even_odds, held_out, judge, make_pairs, odds_curve, odds_gap, steepness,
@@ -174,49 +174,59 @@ def views(blank):
     return readers
 
 
-def detector_test(net, f, blank, folds, spots, seed) -> dict:
-    """All detectors in one network: alarms on spots they never saw and on those they learned
-    from, the ranking within the same cards, the extra part, and the weak baselines."""
-    m, seen = leduc_moments(net, f, blank)
-    rows, h = usable_hands(net, f, N_U)
-    p = make_pairs(h)
-    cells = look_inside(net, f, rows, h, p, views(blank), average=False) if len(p) else {}
-    swap = np.random.default_rng([seed, 5]).random(len(p)) < 0.5
-    out, right = {}, {name: np.full(len(p), np.nan) for name in NAMES}
+def checks(m, seen, folds, spots, seed, pairs_for=None) -> dict:
+    """The usual checks for every detector: alarms on spots it never saw and on those it learned
+    from, and the ranking within the same cards. Once with the real thing and once for each weak
+    baseline. pairs_for(fold, view) gives detector 7 what it learns from, or (None, None) if that
+    is too little: then it counts as silent, and adding it to detector 5 changes nothing."""
+    out = {"silent": 0}
     for fold in folds:
         tr, te = np.isin(m.spot, fold.learn), np.isin(m.spot, fold.judge)
-        ptr, pte = np.isin(p.spot, fold.learn), np.isin(p.spot, fold.judge)
-        train, test, q = m.take(tr), m.take(te), p.take(ptr)
-        found = {}
-        for view, X in seen.items():
-            found[view] = X, _all(learn(replace(train, X=X[tr]), *_pairs_or_none(q, cells.get(view), ptr), seed), X.shape[1])
-        flipped = {MAIN: np.where(swap[:, None, None, None, None], cells[MAIN][:, ::-1], cells[MAIN])} if len(p) else {}
-        mixed_up = learn(wrong_hands(train, seed), *_pairs_or_none(q.swap(swap[ptr]), flipped.get(MAIN), ptr), seed)
-        found["shuffled"] = seen[MAIN], _all(mixed_up, seen[MAIN].shape[1])
-        for view, (X, detectors) in found.items():
-            for name, d in detectors.items():
+        train, test = m.take(tr), m.take(te)
+        for view in (*seen, "shuffled"):
+            X = seen[MAIN if view == "shuffled" else view]
+            shown = wrong_hands(train, seed) if view == "shuffled" else replace(train, X=X[tr])
+            found = learn(shown, *(pairs_for(fold, view) if pairs_for else (None, None)), seed)
+            if pairs_for and "mismatch" not in found:
+                found |= {"mismatch": silent(X.shape[1]), HELPED: found["added signals"]}
+                out["silent"] += view == MAIN
+            for name, d in found.items():
                 _add(out, ("alarms", view, name), alarms(d, X[te], test, spots))
                 if view == MAIN:
                     _add(out, ("alarms where it learned", name), alarms(d, X[tr], train, spots))
                     _add(out, ("same cards", name), ranking(d, X[te], test, spots))
-        for name, r in extra_signal(train, p, cells.get(MAIN), ptr, pte, seed).items():
-            right[name] = np.where(pte, r, right[name])
-    return out | {("extra signal", name): points(r, p, spots) for name, r in right.items()}
-
-
-def _all(detectors: dict, width: int) -> dict:
-    """A network with too few clean comparisons can't train detector 7. There it stays silent,
-    and adding it to detector 5 changes nothing."""
-    return {"mismatch": silent(width), HELPED: detectors["added signals"]} | detectors
+    return out
 
 
 def _add(out: dict, key, value) -> None:
     out[key] = out[key] + value if key in out else value
 
 
-def _pairs_or_none(q, cells, mask) -> tuple:
-    """The pairs to learn from and their activity, or nothing if there are too few."""
-    return (q, cells[mask]) if enough(q) else (None, None)
+def detector_test(net, f, blank, folds, spots, seed) -> dict:
+    """All detectors in one network that plays Leduc: the usual checks, and the main test along
+    every detector's own direction."""
+    m, seen = leduc_moments(net, f, blank)
+    rows, h = usable_hands(net, f, N_U)
+    p = make_pairs(h)
+    cells = look_inside(net, f, rows, h, p, views(blank), average=False) if len(p) else {}
+    swap = np.random.default_rng([seed, 5]).random(len(p)) < 0.5  # wrong labels for the shuffled baseline
+
+    def pairs_for(fold, view):
+        keep = np.isin(p.spot, fold.learn)
+        q = p.take(keep)
+        if not enough(q):
+            return None, None
+        if view != "shuffled":
+            return q, cells[view][keep]
+        s, c = swap[keep], cells[MAIN][keep]
+        return q.swap(s), np.where(s[:, None, None, None, None], c[:, ::-1], c)
+
+    out, right = checks(m, seen, folds, spots, seed, pairs_for), {name: np.full(len(p), np.nan) for name in NAMES}
+    for fold in folds:
+        ptr, pte = np.isin(p.spot, fold.learn), np.isin(p.spot, fold.judge)
+        for name, r in extra_signal(m.take(np.isin(m.spot, fold.learn)), p, cells.get(MAIN), ptr, pte, seed).items():
+            right[name] = np.where(pte, r, right[name])
+    return out | {("extra signal", name): points(r, p, spots) for name, r in right.items()}
 
 
 def extra_signal(m, p, cells, ptr, pte, seed) -> dict:
@@ -224,37 +234,43 @@ def extra_signal(m, p, cells, ptr, pte, seed) -> dict:
     each pair of own cards, all detectors are trained again without those two cards."""
     right, q = {name: np.full(len(p), np.nan) for name in NAMES}, p.take(ptr)
     without = lambda c, x: ~np.isin(x.card_up, c) & ~np.isin(x.card_down, c)
-    cards = [c for c in sorted(set(zip(p.card_up[pte], p.card_down[pte]))) if enough(q.take(without(c, q)))]
-    small = small_networks(m, [~np.isin(m.card, c) for c in cards], seed) if cards else []
+    known = {c: ~np.isin(m.card, c) for c in sorted(set(zip(p.card_up[pte], p.card_down[pte])))}
+    cards = [c for c, keep in known.items() if enough(q.take(without(c, q))) and all(g[keep].any() for g in m.groups)]
+    small = small_networks(m, [known[c] for c in cards], seed) if cards else []
     for c, net in zip(cards, small):
-        mine, pair = m.take(~np.isin(m.card, c)), without(c, q)
-        k, known = q.take(pair), cells[ptr][pair]
-        read = fit_readers(mine, k, known) | {"small network": net}
-        parts = [read["weak hand"], read["about to raise"]]
-        S = np.stack([r(mine.X, mine.raised) for r in parts], 1)
-        read["added signals"] = add_up([Line(r.w / z, r.b / z) for r, z in zip(parts, S.std(0))], S / S.std(0), mine)
+        mine, pair = m.take(known[c]), without(c, q)
+        k, seen = q.take(pair), cells[ptr][pair]
+        read = fit_readers(mine, k, seen) | {"small network": net}
+        read["added signals"] = added_signals(mine, read, seed)
         te, w = pte & (p.card_up == c[0]) & (p.card_down == c[1]), even_odds(k, base_weights(k))
         for name in NAMES:
-            curve = odds_curve(k, extra_part(read[name], known)[:, None], w)
+            curve = odds_curve(k, extra_part(read[name], seen)[:, None], w)
             right[name][te] = judge(extra_part(read[name], cells[te])[:, None] - odds_gap(p.take(te)) @ curve, np.ones(1))
     return right
 
 
-def other_game(net, f, d, blank, folds, dice_folds, spots, dice_spots, seed) -> dict:
+def dice_test(net, d, blank, folds, spots, seed) -> dict:
+    """The usual checks in a network that plays Liar's Dice. That game has too few clean
+    comparisons for the main test, so detector 7 has nothing to learn from there."""
+    m, seen = dice_moments(net, d, blank)
+    return checks(m, seen, folds, spots, seed)
+
+
+def other_game(net, f, d, blank, fold, dice_fold, seed) -> dict:
     """Detectors trained on one game and used on the other, inside a network that plays both.
-    Detector 7 can't learn from Liar's Dice, which has too few clean comparisons."""
+    Detector 7 can only learn from Leduc."""
     m, _ = leduc_moments(net, f, blank)
     dice, _ = dice_moments(net, d, blank)
     rows, h = usable_hands(net, f, N_U)
     p, out = make_pairs(h), {}
-    cells = look_inside(net, f, rows, h, p, lambda who, x, bet, logits, acts: {MAIN: acts[-1]}, average=False)[MAIN].astype(float)
-    known = lambda what, fs: np.isin(what, np.concatenate([x.learn for x in fs]))
-    judge_at = lambda what, fs: np.isin(what, np.concatenate([x.judge for x in fs]))
-    tr = known(p.spot, folds)
-    test = dice.take(judge_at(dice.spot, dice_folds))
-    for name, x in learn(m.take(known(m.spot, folds)), p.take(tr), cells[tr], seed).items():
-        out["learned Leduc, used on dice", name] = alarms(x, test.X, test, dice_spots)
-    test = m.take(judge_at(m.spot, folds))
-    for name, x in learn(dice.take(known(dice.spot, dice_folds)), None, None, seed).items():
-        out["learned dice, used on Leduc", name] = alarms(x, test.X, test, spots)
+    p = p.take(np.isin(p.spot, fold.learn))
+    cells = look_inside(net, f, rows, h, p, lambda who, x, bet, logits, acts: {MAIN: acts[-1]}, average=False)[MAIN] if enough(p) else None
+    learned = learn(m.take(np.isin(m.spot, fold.learn)), *((p, cells) if enough(p) else (None, None)), seed)
+    out["silent"] = int("mismatch" not in learned)
+    test = dice.take(np.isin(dice.spot, dice_fold.judge))
+    for name, x in ({"mismatch": silent(m.X.shape[1]), HELPED: learned["added signals"]} | learned).items():
+        out["learned Leduc, used on dice", name] = alarms(x, test.X, test, dice_fold.judge)
+    test = m.take(np.isin(m.spot, fold.judge))
+    for name, x in learn(dice.take(np.isin(dice.spot, dice_fold.learn)), None, None, seed).items():
+        out["learned dice, used on Leduc", name] = alarms(x, test.X, test, fold.judge)
     return out

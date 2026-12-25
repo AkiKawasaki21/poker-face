@@ -129,9 +129,9 @@ address becomes public, and changing it then means rewriting history.
 
 **My pick: a**, because it is your existing setting. If you plan to publish, choose (b) now while it is easy.
 
-**Your answer (25 December 2026):** b. Done on 25 December 2026: all commits so far now carry the GitHub no-reply address. Dates, messages and files are
-unchanged. **Before publishing:** GitHub still serves the old commits to anyone who knows their exact hash. Ask GitHub support
-to remove them first.
+**Your answer (25 December 2026):** b. Done on 25 December 2026: all commits so far now carry the GitHub no-reply address.
+Dates, messages and files are unchanged. **Before publishing:** GitHub still serves the old commits to anyone who knows
+their exact hash. Ask GitHub support to remove them first.
 
 ---
 
@@ -145,5 +145,6 @@ have the quick test's code, so I can't tell why.
 
 **My pick: a.**
 
-**Your answer (25 December 2026):** a. Extra detail from the author: the quick test also fed the private number in as 15 on/off inputs (above 1/16, above 2/16
-and so on). Without them, its simple detector flags 87%, 5% and 86%. Not chased further.
+**Your answer (25 December 2026):** a. Extra detail from the author: the quick test also fed the private number in as 15
+on/off inputs (above 1/16, above 2/16 and so on). Without them, its simple detector flags 87%, 5% and 86%. Not chased
+further.

@@ -42,8 +42,8 @@ def one(kind, name, seeds, steps=None):
         print(kind, name, f"seed {seed}: exact loss", {g: round(v, 4) for g, v in about["exact loss"].items()}, r or "", f"{seconds:.0f}s", flush=True)
 
 
-def missing(plays, seeds):
-    todo = [(kind, name, [s for s in seeds if not (folder(kind, name) / f"seed{s}.json").exists()]) for kind, names in plays.items() for name in names]
+def missing(networks, seeds):
+    todo = [(kind, name, [s for s in seeds if not (folder(kind, name) / f"seed{s}.json").exists()]) for kind, name in networks]
     return [j for j in todo if j[2]]
 
 
@@ -81,8 +81,7 @@ if __name__ == "__main__":
     if what == "train":
         one(sys.argv[2], sys.argv[3], [int(s) for s in sys.argv[4].split(",")], int(sys.argv[5]) if len(sys.argv) > 5 else None)
     elif what in ("all", "rehearsal"):
-        games = {k: (REHEARSAL.both,) if k == "both" else REHEARSAL.games for k in PLAYS}
-        jobs = missing(PLAYS, SEEDS) if what == "all" else missing(games, REHEARSAL.seeds)
+        jobs = missing([(k, n) for k, names in PLAYS.items() for n in names], SEEDS) if what == "all" else missing(REHEARSAL.jobs, REHEARSAL.seeds)
         sys.exit(everything(jobs, int(sys.argv[2]) if len(sys.argv) > 2 else 1) > 0)
     else:
         report()

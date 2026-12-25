@@ -3,10 +3,10 @@
     final_test.py --rehearse [workers]                 6-rank Leduc and 5-sided dice, outside the study
     final_test.py --open-the-sealed-half [workers]     the real thing, once, after the author's OK
 
-The real run refuses if it has already been done or if anything is uncommitted or unpushed.
-Its result is committed whatever it says. If the drive drops out, start it again: finished
+The real run refuses if it has already been done, if anything is uncommitted or unpushed, or if
+the open half or the rehearsal hasn't been looked at. Its result is committed whatever it says. If the drive drops out, start it again: finished
 networks are kept, and nothing is shown before all of them are done."""
-import hashlib, json, subprocess, sys, time
+import json, subprocess, sys, time
 from pathlib import Path
 
 from pokerface.report import show, summarise
@@ -20,15 +20,11 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def code_version():
-    """Changes when any code changes, so that old partial results are never mixed with new ones."""
-    files = sorted((ROOT / "pokerface").glob("*.py"))
-    return hashlib.sha256(b"".join(f.name.encode() + f.read_bytes() for f in files)).hexdigest()
-
-
 def refuse_unless_ready():
     if RESULT[True].exists():
         sys.exit("The final test has already been run. It runs once.")
+    if not (RESULT[False].exists() and (ROOT / "results/stage4_open.json").exists()):
+        sys.exit("First the open half (scripts/16_open_half.py) and the rehearsal (--rehearse).")
     if git("status", "--porcelain"):
         sys.exit("There are uncommitted changes. Commit them first, so that the rules are on record.")
     if git("rev-parse", "HEAD") != git("rev-parse", "@{u}"):
@@ -43,7 +39,7 @@ if __name__ == "__main__":
     if real:
         refuse_unless_ready()
     started, study = time.time(), REAL if real else REHEARSAL
-    result = summarise(study, "final", run(study, "final", workers, code_version()))
+    result = summarise(study, "final", run(study, "final", workers))
     result |= {"started": started, "commit": git("rev-parse", "HEAD"), "minutes": (time.time() - started) / 60}
     RESULT[real].write_text(json.dumps(result, indent=1))
     show(result)

@@ -72,9 +72,11 @@ class SmallNet:
 
 
 def logistic(X, y, use, cells=None) -> Line:
-    """Logistic regression in which both answers weigh the same, or every one of the `cells`."""
+    """Logistic regression in which both answers weigh the same, or every one of the `cells`.
+    With only one kind of example there is nothing to learn, and every score is 0. That happens
+    to detector 6 in Liar's Dice, where a strong hand hardly ever makes a quiet move."""
     if len(np.unique(y[use])) < 2:
-        raise ValueError("a detector was given only one kind of example")
+        return Line(np.zeros(X.shape[1]))
     if cells is None:
         return Line(*fit_logistic(X[use], y[use]))
     share = 1 / np.bincount(cells[use])[cells[use]]
@@ -82,25 +84,29 @@ def logistic(X, y, use, cells=None) -> Line:
 
 
 def small_networks(m: Moments, keep: list, seed: int) -> list:
-    """One little network per entry of `keep`, a mask of the moments it may learn from."""
+    """One little network per entry of `keep`, a mask of the moments it may learn from. Without
+    bluffs, or without anything else, there is nothing to learn, and every score is 0."""
     use = m.bluff | m.strong_raise | (m.weak & ~m.bluff)
-    X = m.X[use]
-    mean, sd = X.mean(0), np.maximum(X.std(0), 1e-6)
-    Z, y = torch.from_numpy(((m.X - mean) / sd).astype(np.float32)), m.bluff
+    pools = [[np.flatnonzero(use & k & side) for side in (m.bluff, ~m.bluff)] for k in keep]
+    some = [len(a) > 0 and len(b) > 0 for a, b in pools]
+    pools = [pool if ok else [np.zeros(1, int)] * 2 for pool, ok in zip(pools, some)]
+    mean = np.stack([m.X[np.concatenate(pool)].mean(0) for pool in pools])
+    sd = np.maximum(np.stack([m.X[np.concatenate(pool)].std(0) for pool in pools]), 1e-6)
+    X, shift, scale = (torch.from_numpy(a.astype(np.float32)) for a in (m.X, mean[:, None], sd[:, None]))
     rng = np.random.default_rng([seed, 4])
     net = Ensemble.fresh([seed * 100 + i for i in range(len(keep))], X.shape[1], 1, width=SMALL_WIDTH, depth=1)
     opt = torch.optim.Adam(net.parameters(), lr=3e-3, weight_decay=1e-4)
-    pools = [[np.flatnonzero(use & k & side) for side in (y, ~y)] for k in keep]
     target = torch.from_numpy((np.arange(SMALL_BATCH) < SMALL_BATCH // 2).astype(np.float32)).expand(len(keep), -1)
     for _ in range(SMALL_STEPS):
         rows = np.stack([np.concatenate([p[rng.integers(0, len(p), SMALL_BATCH // 2)] for p in pool]) for pool in pools])
-        loss = F.binary_cross_entropy_with_logits(net(Z[torch.from_numpy(rows)])[..., 0], target, reduction="sum") / SMALL_BATCH
+        out = net((X[torch.from_numpy(rows)] - shift) / scale)[..., 0]
+        loss = F.binary_cross_entropy_with_logits(out, target, reduction="sum") / SMALL_BATCH
         opt.zero_grad()
         loss.backward()
         opt.step()
-    layers = [[(w[i].detach().numpy().astype(float), b[i, 0].detach().numpy().astype(float)) for w, b in zip(net.w, net.b)]
-              for i in range(len(keep))]
-    return [SmallNet(tuple(l), mean, sd) for l in layers]
+    layers = [tuple((ok * w[i].detach().numpy().astype(float), ok * b[i, 0].detach().numpy().astype(float)) for w, b in zip(net.w, net.b))
+              for i, ok in enumerate(some)]
+    return [SmallNet(l, mean[i], sd[i]) for i, l in enumerate(layers)]
 
 
 def mismatch_reader(p: Pairs, cells) -> Line | None:
@@ -108,6 +114,12 @@ def mismatch_reader(p: Pairs, cells) -> Line | None:
     E = compare(cells.mean(3).astype(float))
     w = even_odds(p, base_weights(p))
     return Line(fit(E - odds_gap(p) @ odds_curve(p, E, w), w, len(np.unique(p.spot)), 1.0))
+
+
+def average_difference(m: Moments) -> Line:
+    if not (m.bluff.any() and m.strong_raise.any()):
+        return Line(np.zeros(m.X.shape[1]))
+    return Line((m.X[m.bluff].mean(0) - m.X[m.strong_raise].mean(0)).astype(float))
 
 
 READERS = ("simple", "better", "average difference", "weak hand", "about to raise", "belief vs move")
@@ -118,7 +130,7 @@ def fit_readers(m: Moments, p: Pairs | None, cells, names=READERS) -> dict:
     known, cell, hand = m.weak | m.strong, 2 * m.weak + m.raised, m.weak.astype(int)
     how = {"simple": lambda: logistic(m.X, m.bluff, m.bluff | m.strong_raise),
            "better": lambda: logistic(m.X, m.bluff, m.bluff | m.strong_raise | (m.weak & ~m.bluff)),
-           "average difference": lambda: Line((m.X[m.bluff].mean(0) - m.X[m.strong_raise].mean(0)).astype(float)),
+           "average difference": lambda: average_difference(m),
            "weak hand": lambda: logistic(m.X, hand, known, cell),
            "about to raise": lambda: logistic(m.X, m.raised.astype(int), known, cell),
            "belief vs move": lambda: replace(logistic(m.X, hand, known & ~m.raised), raises_only=True)}
@@ -150,12 +162,40 @@ class Detector:
     level: float  # it fires above this
 
 
+PARTS = ("weak hand", "about to raise")  # what detector 5 adds up
+
+
+def by_spot(m: Moments, k: int, seed: int) -> np.ndarray:
+    """A fold for every moment. The same spot is always in the same fold."""
+    names = np.unique(m.spot)
+    return assign_folds(np.zeros(len(names), int), k, seed)[np.searchsorted(names, m.spot)]
+
+
+def held_back(m: Moments, fold: np.ndarray, readers: list) -> dict:
+    """{name: [moment]} the score of every moment by readers that learned without its fold."""
+    out = {name: np.zeros(len(m)) for name in readers[0]}
+    for k, trained in enumerate(readers):
+        here = fold == k
+        for name, read in trained.items():
+            out[name][here] = read(m.X[here], m.raised[here])
+    return out
+
+
 def add_up(parts: list, scores: np.ndarray, m: Moments) -> Line:
-    """Weigh several readers' scores against each other. `scores` [moment, reader] must come
-    from readers that had not seen these moments."""
+    """Weigh several readers against each other. `scores` [moment, reader] must come from
+    readers that had not seen these moments."""
     use = np.logical_or.reduce(m.groups)
+    if len(np.unique(m.bluff[use])) < 2:
+        return Line(np.zeros(len(parts[0].w)))
     w, b = fit_logistic(scores[use], m.bluff[use], balanced=False, weight=(fair_weights(m) * use.sum())[use])
     return Line(sum(a * part.w for a, part in zip(w, parts)), b + sum(a * part.b for a, part in zip(w, parts)))
+
+
+def added_signals(m: Moments, read: dict, seed: int) -> Line:
+    """Detector 5 from its two finished readers, weighed on held-back halves."""
+    fold = by_spot(m, 2, seed)
+    seen = held_back(m, fold, [fit_readers(m.take(fold != k), None, None, PARTS) for k in range(2)])
+    return add_up([read[p] for p in PARTS], np.stack([seen[p] for p in PARTS], 1), m)
 
 
 def silent(width: int) -> Detector:
@@ -165,36 +205,25 @@ def silent(width: int) -> Detector:
 
 def learn(m: Moments, p: Pairs | None, cells, seed: int) -> dict:
     """{name: Detector} trained on these moments and pairs, which must all be open. Without
-    pairs there is no mismatch detector."""
-    names = np.unique(m.spot)
-    fold_of = assign_folds(np.zeros(len(names), int), FOLDS, seed)
-    fold = fold_of[np.searchsorted(names, m.spot)]
-    pair_fold = None if p is None else fold_of[np.searchsorted(names, p.spot)]
-    if p is not None and not all(enough(p.take(pair_fold != k)) for k in range(FOLDS)):
-        p = None  # too few to hold some back
-    inner = [fit_readers(m.take(fold != k), None if p is None else p.take(pair_fold != k), None if p is None else cells[pair_fold != k])
-             for k in range(FOLDS)]
-    final = fit_readers(m, p, cells)
-    *small_inner, small = small_networks(m, [fold != k for k in range(FOLDS)] + [np.ones(len(m), bool)], seed)
-    unseen = {}
-    for name in [*final, "small network"]:
-        unseen[name] = np.zeros(len(m))
-        for k in range(FOLDS):
-            here, reader = fold == k, small_inner[k] if name == "small network" else inner[k][name]
-            unseen[name][here] = reader(m.X[here], m.raised[here])
-    final["small network"] = small
-    mixes = {"added signals": ["weak hand", "about to raise"]}
+    pairs, or with too few to hold some back, there is no mismatch detector."""
+    fold = by_spot(m, FOLDS, seed)
+    names, first = np.unique(m.spot, return_index=True)
     if p is not None:
-        mixes[HELPED] = [*mixes["added signals"], "mismatch"]
-    for name, parts in mixes.items():
+        pair_fold = fold[first][np.searchsorted(names, p.spot)]
+        if not all(enough(p.take(pair_fold != k)) for k in range(FOLDS)):
+            p = None
+    some = lambda keep: (None, None) if p is None else (p.take(keep), cells[keep])
+    inner = [fit_readers(m.take(fold != k), *some(None if p is None else pair_fold != k)) for k in range(FOLDS)]
+    final = fit_readers(m, p, cells)
+    *small, final["small network"] = small_networks(m, [fold != k for k in range(FOLDS)] + [np.ones(len(m), bool)], seed)
+    unseen = held_back(m, fold, [read | {"small network": net} for read, net in zip(inner, small)])
+    for name, parts in {"added signals": PARTS, HELPED: (*PARTS, "mismatch")}.items():
+        if not set(parts) <= set(final):
+            continue
         S = np.stack([unseen[q] for q in parts], 1)
-        size = np.maximum(S.std(0), 1e-9)
-        final[name] = add_up([Line(final[q].w / z, final[q].b / z) for q, z in zip(parts, size)], S / size, m)
-        unseen[name] = np.zeros(len(m))
-        for k in range(FOLDS):
-            here = fold == k
-            mix = add_up([Line(inner[k][q].w / z, inner[k][q].b / z) for q, z in zip(parts, size)], S[~here] / size, m.take(~here))
-            unseen[name][here] = mix(m.X[here], m.raised[here])
+        mixes = [{name: add_up([read[q] for q in parts], S[fold != k], m.take(fold != k))} for k, read in enumerate(inner)]
+        final[name] = add_up([final[q] for q in parts], S, m)
+        unseen |= held_back(m, fold, mixes)
     return {name: Detector(final[name], alarm_level(unseen[name], m)) for name in [*NAMES, HELPED] if name in final}
 
 
@@ -209,8 +238,13 @@ def without_extra(cells: np.ndarray) -> np.ndarray:
 def extra_part(score, cells: np.ndarray) -> np.ndarray:
     """[pair] how much a detector's score owes to the network's extra part. For a detector that
     only adds things up, this is the main test along its own direction. A detector that can
-    combine two signals by itself (4 and 6) gets no credit for doing so."""
+    combine two signals by itself (4 and 6) gets no credit for doing so.
+
+    The score is compared with the one it would give if the extra part pointed the other way.
+    Comparing with no extra part at all is not enough: a curved score then leans to one side
+    even when the extra part is pure noise (46.9% instead of 50% in a simulation)."""
     raised = np.broadcast_to(np.array([True, False])[None, None, :, None], cells.shape[:-1])
     sign = np.array([[1, -1], [-1, 1]])[None, :, :, None]
     contrast = lambda c: (sign * score(c, raised)).mean(-1).sum((1, 2))
-    return contrast(cells) - contrast(without_extra(cells))
+    turned = 2 * without_extra(cells) - cells
+    return (contrast(cells) - contrast(turned)) / 2

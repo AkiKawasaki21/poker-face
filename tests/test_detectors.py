@@ -2,14 +2,15 @@
 import numpy as np
 import pytest
 
-from pokerface.detectors import (HELPED, NAMES, Line, Moments, alarm_level, extra_part, fair_weights, learn, without_extra)
+from pokerface.detectors import (HELPED, NAMES, Line, Moments, alarm_level, extra_part, fair_weights, fit_readers, learn, silent,
+                                 small_networks, without_extra)
 from pokerface.mismatch import Pairs
 
 RNG = np.random.default_rng(0)
 UNITS = 24
 
 
-def world(seed, extra=0.0, n_spots=30, cards=6, looks=12):
+def world(seed, extra=0.0, n_spots=30, cards=6, looks=12, noise=0.3):
     """Moments and pairs whose activity holds "weak hand", "about to raise", a code for every
     spot, noise and, if wanted, something extra when a weak hand is bet."""
     rng = np.random.default_rng(seed)
@@ -23,7 +24,7 @@ def world(seed, extra=0.0, n_spots=30, cards=6, looks=12):
     def inside(weak, raised, spot):
         sign = np.where(weak, 1, -1) * np.where(raised, 1, -1)
         return (np.where(weak, 1, -1)[..., None] * axes[0] + np.where(raised, 1, -1)[..., None] * axes[1]
-                + extra * sign[..., None] * axes[2] + place[spot] + rng.normal(0, 0.3, (*np.shape(weak), UNITS)))
+                + extra * sign[..., None] * axes[2] + place[spot] + rng.normal(0, noise, (*np.shape(weak), UNITS)))
 
     w = weak[row]
     bluff = w & raised
@@ -79,7 +80,7 @@ def test_for_a_detector_that_adds_up_the_extra_part_is_the_main_test_along_its_d
     M = cells.mean(3)
     step = M[:, :, 0] - M[:, :, 1]
     assert np.allclose(extra_part(Line(w, 3.0), cells), (step[:, 0] - step[:, 1]) @ w)
-    flat = without_extra(cells).mean(3)
+    flat = without_extra(cells).mean(3)  # with the extra part taken out, both hands take the same step
     assert np.allclose(flat[:, 0, 0] - flat[:, 0, 1], flat[:, 1, 0] - flat[:, 1, 1])
 
 
@@ -92,3 +93,42 @@ def test_the_alarm_level_is_the_best_one_and_the_fair_score_rewards_no_silence()
     score = np.round(m.X[:, 0].astype(float), 1)  # with many equal scores
     best = max(fair(score > t) for t in np.unique(score) - 0.05)
     assert fair(score > alarm_level(score, m)) == pytest.approx(best)
+
+
+def test_noise_is_no_extra_signal_for_a_detector_with_curves():
+    """Noise in the activity must not make detectors 4 and 6 lean to one side."""
+    share = {"small network": [], "belief vs move": []}
+    for seed in range(4):
+        m, _, _ = world(seed, noise=2.0, n_spots=40)
+        net, belief = small_networks(m, [np.ones(len(m), bool)], seed)[0], fit_readers(m, None, None, ("belief vs move",))["belief vs move"]
+        _, _, cells = world(seed + 50, noise=2.0, n_spots=400)
+        cells = cells + np.random.default_rng(seed).normal(0, 2, (*cells.shape[:3], 1, UNITS))  # shared by the five moments
+        for name, d in (("small network", net), ("belief vs move", belief)):
+            share[name].append((extra_part(d, cells) > 0).mean())
+    assert all(0.46 < np.mean(x) < 0.54 for x in share.values()), share
+
+
+def test_a_silent_detector_never_fires():
+    m, _, _ = world(6)
+    d = silent(UNITS)
+    assert not (d.score(m.X, m.raised) > d.level).any()
+
+
+def test_with_one_kind_of_example_there_is_nothing_to_learn():
+    m, _, _ = world(7)
+    only_weak = m.take(m.weak | m.raised)  # strong hands never make a quiet move
+    read = fit_readers(only_weak, None, None, ("belief vs move",))["belief vs move"]
+    s = read(only_weak.X, only_weak.raised)
+    assert (s[only_weak.raised] == 0).all() and (s[~only_weak.raised] < -1e5).all()
+    fires = s > alarm_level(s, only_weak)
+    assert np.array_equal(fires, only_weak.raised)  # all it knows is the move: it suspects every raise
+
+
+def test_missing_groups_never_crash_a_detector():
+    m, p, cells = world(8)
+    for gone in (m.bluff, m.strong_raise, m.bluff | m.honest):
+        found = learn(m.take(~gone), None, None, 0)
+        s = {name: d.score(m.X, m.raised) for name, d in found.items()}
+        assert set(s) == set(NAMES) - {"mismatch"} and all(np.isfinite(x).all() for x in s.values())
+    rare = np.isin(m.spot, [0, 1]) | ~m.bluff  # bluffs at two spots only: some folds have none
+    assert all(np.isfinite(d.score(m.X, m.raised)).all() for d in learn(m.take(rare), p, cells, 0).values())

@@ -2,16 +2,17 @@
 import numpy as np
 import pytest
 
-from pokerface import final, measure, moments, report
+from pokerface import final, measure, moments, report, study
 from pokerface.detectors import HELPED, NAMES
 from pokerface.encode import move_orders
 from pokerface.family import build, own_family, with_definition
 from pokerface.final import DULL, MAIN, Fold
 from pokerface.imitate import grid, train_moves
 from pokerface.locked import seal
-from pokerface.moments import hide
+from pokerface.moments import dice_table, hide
 from pokerface.nets import Ensemble
 from pokerface.selfplay import own_odds
+from pokerface.stage3 import perfect_odds, situations
 from pokerface.study import split
 from pokerface.tree import RAISE
 
@@ -29,7 +30,7 @@ def small():
 @pytest.fixture(scope="module")
 def measured(small):
     net, f, blank, shut = small
-    folds, judged = split(np.unique(f.spot), shut, "final", True)
+    folds, judged = split(np.unique(f.spot), shut, "final")
     out = final.main_test(net, f, blank, folds, judged, 0) | final.detector_test(net, f, blank, folds, judged, 0)
     out |= final.other_definitions(net, f, blank, folds, judged)
     return out | {"planted": final.planted(net, f, folds, judged, 0, 2)}, judged
@@ -77,10 +78,10 @@ def test_the_open_half_never_sees_a_sealed_situation(small, monkeypatch):
     monkeypatch.setattr(measure, "run", watch)
     monkeypatch.setattr(moments, "run", watch)
     g = hide(f, shut)
-    folds, judged = split(np.unique(f.spot), shut, "open", True)
+    folds, judged = split(np.unique(f.spot), shut, "open")
     assert not np.isin(judged, shut).any() and not any(np.isin(x, shut).any() for fold in folds for x in (fold.learn, fold.judge))
     out = final.main_test(net, g, blank, folds, judged, 0) | final.other_definitions(net, g, blank, folds, judged)
-    out |= final.detector_test(net, g, blank, split(np.unique(f.spot), shut, "open", False)[0], judged, 0)
+    out |= final.detector_test(net, g, blank, split(np.unique(f.spot), shut, "open", 3)[0], judged, 0)
     assert len(seen) > 10 and out[MAIN, True][..., 1].sum() > 0
     monkeypatch.undo()
     monkeypatch.setattr(measure, "run", watch)
@@ -91,8 +92,8 @@ def test_the_open_half_never_sees_a_sealed_situation(small, monkeypatch):
 def test_judged_spots_are_never_learned_from():
     spots, shut = np.arange(20), np.array([1, 4, 7])
     for mode in ("final", "open"):
-        for one in (True, False):
-            folds, judged = split(spots, shut, mode, one)
+        for k in (None, 3):
+            folds, judged = split(spots, shut, mode, k)
             assert not any(np.isin(x.judge, x.learn).any() for x in folds)
             assert sorted(np.concatenate([x.judge for x in folds])) == sorted(judged)
 
@@ -109,16 +110,89 @@ def test_labels_from_a_networks_own_play(small):
     assert not (c.bluff & c.strong).any() and not c.bluff[~f.legal[:, RAISE]].any()
 
 
-def test_a_report_can_be_made_and_silence_is_not_a_verdict(measured):
+def test_a_report_on_two_games_and_silence_is_not_a_verdict(measured):
     out, _ = measured
-    nets = [out, out, out]
-    r = report.main_verdict([nets], reps=300)
+    two, names = [[out, out, out], [out, out]], ("leduc5", "leduc8")
+    r = report.main_verdict(two, names, reps=300)
     assert r["verdict"] in ("YES", "YES, BUT FAINT", "CARD BY CARD", "NO", "UNCLEAR") and r["low"] <= r["score"] <= r["high"]
-    assert set(r["controls"]) == set(DULL) and r["spots"] > 5
-    d = report.detector_report([nets])
+    assert set(r["controls"]) == set(DULL) and r["spots"] == 2 * r["spots per game"]["leduc5"] > 10 and not r["left out"]
+    d = report.detector_report(two)
     assert set(d) == set(NAMES) and d["simple"]["label"] == "hand only"
-    assert set(report.planted_report([nets], reps=200)) == {"5%", "10%", "15%", "20%"}
+    p = report.planted_report(two, reps=200)
+    assert set(p) == {"5%", "10%", "15%", "20%"}
     empty = {k: np.zeros_like(v) for k, v in out.items()}
-    assert report.main_verdict([[empty, empty]], reps=50)["verdict"] == "UNCLEAR"
+    assert report.main_verdict([[empty, empty]], names, reps=50)["verdict"] == "UNCLEAR"
+    assert report.planted_report([[empty, empty]], reps=50)["20%"]["found"] == 0
+
+
+def test_a_game_that_cant_be_judged_is_left_out_by_name(measured):
+    out, _ = measured
+    one_sided = {k: np.where(np.arange(2)[None, :, None] == 0, v, 0) if isinstance(k, tuple) and v.shape[1:] == (2, 2) else v for k, v in out.items()}
+    empty = {k: np.zeros_like(v) for k, v in out.items()}
+    alone = report.main_verdict([[out, out]], ("leduc8",), reps=300)
+    for thin in (one_sided, empty):
+        r = report.main_verdict([[thin, thin], [out, out]], ("leduc5", "leduc8"), reps=300)
+        assert r["left out"] == ["leduc5"] and r["spots"] == alone["spots"] and r["score"] == pytest.approx(alone["score"])
+
+
+def test_labels_and_the_smallest_signal():
     assert report.label({"low": 0.6}, {"low": 0.6}) == "extra signal" and report.label({"low": 0.6}, {"low": 0.4}) == "hand + move"
     assert report.label({"low": 0.4}, {"low": 0.9}) == "hand only"
+    found = lambda *x: {s: {"found": f} for s, f in zip(("5%", "10%", "15%", "20%"), x)}
+    assert report.smallest_found(found(0.1, 0.9, 1, 1)) == "10%" and report.smallest_found(found(0.9, 0.5, 1, 1)) == "15%"
+    assert report.smallest_found(found(0, 0, 0, 0.7)) == "above 20%"
+
+
+def test_carrying_detectors_over_works_when_some_networks_lack_detector_7():
+    """This would have crashed the final test after everything had been measured."""
+    rng = np.random.default_rng(0)
+    points = lambda spots: np.stack([rng.integers(0, 9, (spots, 3)), np.full((spots, 3), 10)], -1).astype(float)
+    ways = {w: n for w, n in zip(report.WAYS, (12, 20))}
+    networks = [{(w, name): points(n) for w, n in ways.items() for name in NAMES if name != "mismatch" or "Leduc," in w} for _ in range(4)]
+    r = report.other_game_report(networks, reps=100)
+    assert set(r) == set(NAMES) and report.WAYS[1] not in r["mismatch"] and report.WAYS[1] in r["simple"]
+
+
+def quick_network(name, steps=700):
+    s = situations(name)
+    prob = perfect_odds(name, s)
+    return train_moves(s.base, prob, s.legal, np.stack([move_orders(prob, 0, "shuffled")]), [0], steps, batch=1024, focus=0.5)
+
+
+def test_detectors_are_carried_between_two_games(monkeypatch):
+    net = quick_network("leduc6+dice5")
+    monkeypatch.setattr(study.Ensemble, "load", lambda folder, seeds: net)
+    out = study.measure_both(study.REHEARSAL, "final", 0)
+    assert out["silent"] in (0, 1) and out["learned Leduc, used on dice", "mismatch"][..., 1].sum() > 0
+    assert ("learned dice, used on Leduc", "simple") in out and ("learned dice, used on Leduc", "mismatch") not in out
+    monkeypatch.setattr(final, "enough", lambda p: False)  # a network with too few clean comparisons
+    thin = study.measure_both(study.REHEARSAL, "open", 0)
+    assert thin["silent"] == 1 and thin["learned Leduc, used on dice", "mismatch"][..., 0].sum() == 0
+    r = report.other_game_report([out, out], reps=50)
+    assert set(r) == set(NAMES)
+
+
+@pytest.mark.parametrize("kind", ["A", "B"])
+def test_the_usual_checks_in_liars_dice(kind, monkeypatch):
+    net = quick_network("dice5")
+    monkeypatch.setattr(study.Ensemble, "load", lambda folder, seeds: net)
+    _, _, shut = study.dice_game(study.REHEARSAL)
+    for mode in ("final", "open"):
+        out = study.measure_dice(study.REHEARSAL, mode, kind, 0)
+        assert ("alarms", MAIN, "mismatch") not in out and out["alarms", MAIN, "simple"][..., 1].sum() > 50
+        r = report.usual_checks([[out, out]], NAMES[:-1])
+        assert 0 <= r["simple"]["checks"]["unseen situations"]["low"] <= 1
+    g, key, _ = study.dice_game(study.REHEARSAL)
+    s = situations("dice5")
+    m, _ = moments.dice_moments(net, dice_table(g, key, s.base, s.legal, 0).without(shut), Ensemble.fresh([9], s.base.shape[1] + 1, s.legal.shape[1]))
+    assert not np.isin(m.spot, shut).any()
+    assert not (m.bluff & m.strong_raise).any() and not (m.bluff & ~m.raised).any() and not (m.weak & m.strong).any()
+
+
+def test_a_measurement_is_only_reused_if_nothing_changed(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.write_bytes(b"1"), b.write_bytes(b"2")
+    before = study.fingerprint(a, b)
+    assert study.fingerprint(a, b) == before
+    b.write_bytes(b"3")
+    assert study.fingerprint(a, b) != before

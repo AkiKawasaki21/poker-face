@@ -40,11 +40,11 @@ def situations(name: str) -> Situations:
     """name: leduc<ranks>, liars_dice, or leduc<ranks>+liars_dice; dice4 means 4-sided dice."""
     leduc_part, _, dice_part = name.partition("+")
     if dice_part:
-        return both_situations(ranks_of(name), _sides(dice_part))
-    return dice_situations(_sides(name)) if not name.startswith("leduc") else leduc_situations(ranks_of(name))
+        return both_situations(ranks_of(name), sides_of(dice_part))
+    return dice_situations(sides_of(name)) if not name.startswith("leduc") else leduc_situations(ranks_of(name))
 
 
-def _sides(name: str) -> int:
+def sides_of(name: str) -> int:
     return 6 if name == "liars_dice" else int(name.removeprefix("dice"))
 
 
@@ -52,7 +52,7 @@ def perfect_odds(name: str, s: Situations) -> np.ndarray:
     """[row, output] how often perfect play makes each move."""
     sigmas = []
     for part in name.split("+"):
-        sigmas += [leduc_solution(ranks_of(part), k)[1] for k in STAKES] if part.startswith("leduc") else [dice_solution(_sides(part))[1]]
+        sigmas += [leduc_solution(ranks_of(part), k)[1] for k in STAKES] if part.startswith("leduc") else [dice_solution(sides_of(part))[1]]
     return s.arena.odds(sigmas)
 
 

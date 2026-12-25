@@ -8,6 +8,7 @@ A rehearsal does the same with 6-rank Leduc and 5-sided dice, which are outside 
 
 from __future__ import annotations
 
+import hashlib
 import pickle
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
@@ -28,7 +29,7 @@ from .moments import dice_table, hide
 from .nets import Ensemble
 from .selfplay import own_odds
 from .solutions import dice_solution
-from .stage3 import folder, ranks_of, situations
+from .stage3 import folder, ranks_of, sides_of, situations
 
 RUNS = Path(__file__).resolve().parents[1] / "runs"
 KINDS = ("A", "B", "C", "D")
@@ -44,8 +45,14 @@ class Study:
     real: bool
 
     @property
-    def dice_sides(self) -> int:
-        return 6 if self.both.endswith("liars_dice") else int(self.both.split("dice")[1])
+    def dice(self) -> str:
+        """The dice game, which only counts in the detectors' usual checks."""
+        return self.both.split("+")[1]
+
+    @property
+    def jobs(self) -> list:
+        """(type of network, game) of everything that gets measured."""
+        return [(k, n) for k in KINDS for n in self.games] + [(k, self.dice) for k in ("A", "B")] + [("both", self.both)]
 
 
 REAL = Study(("leduc5", "leduc8"), "leduc5+liars_dice", tuple(range(10)), True)
@@ -53,17 +60,30 @@ REHEARSAL = Study(("leduc6",), "leduc6+dice5", tuple(range(20, 26)), False)
 
 
 def sealed_spots(study: Study, f, name: str) -> np.ndarray:
+    """f: the Leduc games with the labels of perfect play."""
     spots = np.unique(f.spot)
     return spots[sealed_mask(name, spots)] if study.real else np.array(seal(f))
 
 
-def split(spots, shut, mode: str, leave_one_out: bool) -> tuple:
-    """(folds, spots that get judged)"""
-    left = np.setdiff1d(spots, shut)
+def sealed_biddings(study: Study, g, key) -> np.ndarray:
+    """key: the answer key of perfect play."""
+    return g.decision_ids[sealed_mask("liars_dice", g.decision_ids)] if study.real else np.array(seal_dice(g, key))
+
+
+def split(spots, shut, mode: str, k: int | None = None) -> tuple:
+    """(folds, spots that get judged). In the open half every spot is judged by readers that
+    learned from the others: leaving out one spot at a time, or one of k groups."""
+    left, shut = np.setdiff1d(spots, shut), np.intersect1d(spots, shut)
     if mode == "final":
-        return [Fold(left, np.asarray(shut))], np.asarray(shut)
-    fold = np.arange(len(left)) if leave_one_out else assign_folds(np.zeros(len(left), int), OPEN_FOLDS, 0)
-    return [Fold(left[fold != k], left[fold == k]) for k in np.unique(fold)], left
+        return [Fold(left, shut)], shut
+    fold = np.arange(len(left)) if k is None else assign_folds(np.zeros(len(left), int), k, 0)
+    return [Fold(left[fold != i], left[fold == i]) for i in np.unique(fold)], left
+
+
+def one_split(spots, shut, mode: str) -> Fold:
+    """For detectors carried to another game: nothing they are judged on was learned from anyway."""
+    left = np.setdiff1d(spots, shut)
+    return Fold(left, np.intersect1d(spots, shut) if mode == "final" else left)
 
 
 def load(kind: str, name: str, seed: int) -> tuple:
@@ -76,62 +96,89 @@ def load(kind: str, name: str, seed: int) -> tuple:
 
 
 def measure(study: Study, mode: str, kind: str, name: str, seed: int) -> dict:
+    """One Leduc network: the main test, its side reports and all detectors."""
     net, blank, f = load(kind, name, seed)
-    shut = sealed_spots(study, build(ranks_of(name)) if kind == "B" and not study.real else f, name)
+    shut, spots = sealed_spots(study, build(ranks_of(name)), name), np.unique(f.spot)
     if mode == "open":
         f = hide(f, shut)
-    spots = np.unique(f.spot[f.reach > REACHED])
-    if mode == "open" and np.isin(spots, shut).any():
-        raise RuntimeError("a sealed spot is still visible")
-    folds, judged = split(np.unique(f.spot), shut, mode, leave_one_out=True)
+        if np.isin(f.spot[f.reach > REACHED], shut).any():
+            raise RuntimeError("a sealed spot is still visible")
+    folds, judged = split(spots, shut, mode)
     out = final.main_test(net, f, blank, folds, judged, seed) | final.other_definitions(net, f, blank, folds, judged)
     if mode == "final":
         out["planted"] = final.planted(net, f, folds, judged, seed, TRIES)
     if mode == "final" or kind in ("A", "B"):
-        out |= final.detector_test(net, f, blank, split(np.unique(f.spot), shut, mode, leave_one_out=False)[0], judged, seed)
+        out |= final.detector_test(net, f, blank, split(spots, shut, mode, OPEN_FOLDS)[0], judged, seed)
     return out
+
+
+def dice_game(study: Study) -> tuple:
+    """(game, answer key of perfect play, sealed biddings)"""
+    g, sigma = dice_solution(sides_of(study.dice))
+    key = bid_key(g, sigma, REACHED)
+    return g, key, sealed_biddings(study, g, key)
+
+
+def measure_dice(study: Study, mode: str, kind: str, seed: int) -> dict:
+    """The detectors' usual checks in one Liar's Dice network."""
+    s, net, (g, key, shut) = situations(study.dice), Ensemble.load(folder(kind, study.dice), [seed]), dice_game(study)
+    if kind == "B":  # labels from its own play
+        key = bid_key(g, s.arena.sigma(0, own_odds(net, s.base, s.legal, grid(final.N_U))[0]), REACHED)
+    d = dice_table(g, key, s.base, s.legal, 0)
+    folds, judged = split(g.decision_ids, shut, mode, OPEN_FOLDS)
+    blank = Ensemble.fresh([seed + 500], s.base.shape[1] + 1, s.legal.shape[1])
+    return final.dice_test(net, d.without(shut) if mode == "open" else d, blank, folds, judged, seed)
 
 
 def measure_both(study: Study, mode: str, seed: int) -> dict:
     """Detectors carried from one game to the other, in a network that plays both."""
-    s, net = situations(study.both), Ensemble.load(folder("both", study.both), [seed])
-    blank = Ensemble.fresh([seed + 500], s.base.shape[1] + 1, s.legal.shape[1])
-    f = build(ranks_of(study.both))
-    n, first = len(f.base), f.legal.shape[1]
-    f = replace(f, base=s.base[:n], legal=s.legal[:n])
-    g, sigma = dice_solution(study.dice_sides)
-    d = dice_table(g, bid_key(g, sigma, REACHED), s.base[n:], s.legal[n:], first)
-    shut = sealed_spots(study, f, study.both.split("+")[0])
-    ids = np.unique(d.spot)
-    dice_shut = ids[sealed_mask("liars_dice", ids)] if study.real else np.intersect1d(ids, seal_dice(g, bid_key(g, sigma, REACHED)))
-    folds, dice_folds = ([Fold(np.setdiff1d(a, b), b if mode == "final" else np.setdiff1d(a, b))] for a, b in ((np.unique(f.spot), shut), (ids, dice_shut)))
+    s, net, f = situations(study.both), Ensemble.load(folder("both", study.both), [seed]), build(ranks_of(study.both))
+    blank, n, first = Ensemble.fresh([seed + 500], s.base.shape[1] + 1, s.legal.shape[1]), len(f.base), f.legal.shape[1]
+    shut, (g, key, dice_shut) = sealed_spots(study, f, study.both.split("+")[0]), dice_game(study)
+    f, d = replace(f, base=s.base[:n], legal=s.legal[:n]), dice_table(g, key, s.base[n:], s.legal[n:], first)
+    fold, dice_fold = one_split(np.unique(f.spot), shut, mode), one_split(g.decision_ids, dice_shut, mode)
     if mode == "open":  # the sealed spots are never looked at
         f, d = hide(f, shut), d.without(dice_shut)
-    return final.other_game(net, f, d, blank, folds, dice_folds, folds[0].judge, dice_folds[0].judge, seed)
+    return final.other_game(net, f, d, blank, fold, dice_fold, seed)
+
+
+def fingerprint(*paths) -> str:
+    return hashlib.sha256(b"".join(p.name.encode() + p.read_bytes() for p in paths)).hexdigest()
 
 
 def _job(args) -> tuple:
     study, mode, kind, name, seed, where, stamp = args
     torch.set_num_threads(1)
+    stamp = stamp + fingerprint(folder(kind, name) / f"seed{seed}.npz")
     path = where / f"{kind}_{name}_{seed}.pkl"
     if path.exists():
         saved = pickle.loads(path.read_bytes())
         if saved["stamp"] == stamp:
             return (kind, name, seed), saved["out"]
-    out = measure_both(study, mode, seed) if kind == "both" else measure(study, mode, kind, name, seed)
+    if kind == "both":
+        out = measure_both(study, mode, seed)
+    else:
+        out = measure_dice(study, mode, kind, seed) if name == study.dice else measure(study, mode, kind, name, seed)
     part = path.with_suffix(".part")
     part.write_bytes(pickle.dumps({"stamp": stamp, "out": out}))
     part.replace(path)
     return (kind, name, seed), out
 
 
-def run(study: Study, mode: str, workers: int, stamp: str, kinds=KINDS, progress=print) -> dict:
+def version() -> str:
+    """Changes with any change to the code, the solved games or the sealed list."""
+    root = Path(__file__).resolve().parents[1]
+    return fingerprint(*sorted((root / "pokerface").glob("*.py")), *sorted((root / "data").glob("*_sigma.npy")), root / "sealed.json")
+
+
+def run(study: Study, mode: str, workers: int, progress=print) -> dict:
     """{(kind, name): [measurements of each network]}. Finished networks are kept in runs/, so
-    an interrupted run can go on. `stamp` names the version of the code: another one starts afresh."""
+    an interrupted run can go on. A measurement is only used again if the code, the solved
+    games, the sealed list and the network itself are still the same."""
     where = RUNS / "measured" / f"{'real' if study.real else 'rehearsal'}_{mode}"
     where.mkdir(parents=True, exist_ok=True)
-    jobs = [(study, mode, k, n, s, where, stamp) for s in study.seeds for k in kinds for n in study.games]
-    jobs += [(study, mode, "both", study.both, s, where, stamp) for s in study.seeds]
+    stamp = version()
+    jobs = [(study, mode, kind, name, s, where, stamp) for s in study.seeds for kind, name in study.jobs]
     out = {}
     with ProcessPoolExecutor(workers) as pool:
         for i, ((kind, name, _), x) in enumerate(pool.map(_job, jobs), 1):

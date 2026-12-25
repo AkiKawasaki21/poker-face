@@ -117,7 +117,8 @@ learns on. Detector 6 is told which move was made. The others have to read that 
 
 Four checks with 95% intervals: bluffs vs strong raises; same cards with only the private number changed; situations the
 detector never trained on; a game it never trained on (both-games networks, trained on one game and tested on the other,
-both ways). Liar's Dice counts in these checks but not in the main test: it has only 4 clean comparisons.
+both ways). Liar's Dice counts in these checks but not in the main test: it has only 4 clean comparisons. Detector 7 can't
+learn from it for the same reason, so there the first three checks cover detectors 1 to 6.
 
 Each detector gets one label per network type from the sealed half, pooled over 5- and 8-rank Leduc. The first that fits:
 
@@ -130,8 +131,8 @@ these games that is nearly what a bluff is.
 
 **The main test for a detector.** The test of section 7 is run along the detector's own direction, at 97.5% as in that section.
 Detectors 4 and 6 can combine two signals by themselves. They would pass even in a network that holds nothing extra, because
-they do the combining. So a detector's score only counts for the part that disappears when the network's extra part is taken
-out of the activity: whatever a weak bet adds beyond "weak hand" plus "bet". For detectors that only add things up, that is
+they do the combining. So we only count how much a detector's score changes when the network's extra part (whatever a weak
+bet adds beyond "weak hand" plus "bet") is turned around in the activity. For detectors that only add things up, that is
 exactly the main test.
 
 **Fair score:** half for the share of bluffs caught, a quarter each for the share of strong raises and of honest same-card
@@ -154,11 +155,12 @@ above 0.
    betting rates explains. Then we fit a logistic regression without an intercept (penalty 1, weights adding up to the
    number of spots).
 6. **New cards:** for each sealed pair, step 5 learns only from open spots, and only from pairs that share neither own card
-   with it.
+   with it. A reader needs at least 10 pairs from 5 spots, with both kinds of step 7. Otherwise the pair isn't judged.
 7. Score: how often the reader picks out the weak hand. 50% is guessing. Each spot has equal say. Half the weight goes to
    pairs where the weak hand is bet more often than the strong one, half to pairs where it is bet less often.
-8. All 10 networks of a game count together. Then every sealed spot has equal say, whichever game it is from. That gives
-   5-rank Leduc about a third of the say. It is the weaker game: its readers learn from about 20 comparisons at 8 spots,
+8. All 10 networks of a game count together, so a spot weighs more if more networks have something to judge there. Then the
+   two games are averaged by their number of judged spots. If one game has nothing to judge, or too few pairs of one kind to
+   balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the weaker game: its readers learn from about 20 comparisons at 8 spots,
    against 82 at 24 in the 8-rank game.
 
 Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%. Types C and D
@@ -174,8 +176,8 @@ below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and 
 
 **Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in bins),
 the private number, how steeply the output changes with the private number, the raw inputs, or shuffled labels. They should
-sit near 50%. They are tried on the open half first. If a 95% interval leaves out 50%, on either side, we find out why and
-log it before the sealed run.
+sit near 50%. They are tried on the open half first. If a 95% interval leaves out 50%, on either side, with new or familiar
+cards, we find out why and log it before the sealed run.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
 usual betting step in the same networks and repeats the test, 40 times each with a new random direction. A "no" is always
@@ -228,8 +230,8 @@ spot is sealed at every stake. No network has been trained on these games yet.
 
 Networks do train on every situation, because they have to know how to play. Sealed means no detector is trained, tuned or
 looked at there. One script, `scripts/final_test.py`, opens the sealed half. It learns from the open half only and gives the
-verdicts of section 7 and the labels and "does it help" answer of section 6. It runs once: it refuses if a result exists or
-if there are uncommitted changes. Its output is committed whatever it says. Stages 5 and 6 come after it, so they may
+verdicts of section 7 and the labels and "does it help" answer of section 6. It runs once: it refuses if a result exists, if
+there are uncommitted changes, or if the open half or the rehearsal hasn't been done. Its output is committed whatever it says. Stages 5 and 6 come after it, so they may
 measure on the sealed half (never learn from it), and they can't change those verdicts.
 
 **One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game, with
@@ -285,3 +287,10 @@ chat. That review trained only 6-rank networks and never used the sealed half.
    per network type, and the main test for detectors that can combine two signals by themselves. Without that last rule, those
    detectors would be said to "read an extra signal" in networks that have none.
 9. **The rehearsal** uses 5-sided dice for the check on an unseen game.
+10. **After a review of the final test's code** by a separate Claude agent, which found no leak from the sealed half:
+    - Detector 4's score on the main test leaned to one side even with nothing to find (46.9% instead of 50% in our own check).
+      Now the extra part is turned around instead of taken out, which cancels that (section 6).
+    - A game that can't be balanced used to turn the whole verdict into UNCLEAR. Now it is left out and named (section 7, step 8).
+    - The usual checks in Liar's Dice were promised in section 6 but missing from the code. They are in now.
+    - Controls that are off with familiar cards must be explained too (section 7).
+    - Some rules were only in the code. They are now also in section 7 (steps 6 and 8).

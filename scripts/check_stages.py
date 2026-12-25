@@ -129,6 +129,9 @@ def detectors(r, kinds):
                   and all(has_interval(row["baselines"].get(b)) for b in ("raw inputs", "untrained", "shuffled")) and row["label"] in LABELS,
                   f"fair score {100 * row['checks']['unseen situations']['score']:.0f}%, reads {row['label']}")
         check(f"type {kind}: does it help?", has_interval(r["helps"][kind]), "yes" if r["helps"][kind]["yes"] else "no")
+    for kind in ("A", "B"):
+        dice = r["dice checks"][kind]
+        check(f"type {kind}: 6 detectors checked in {r['dice']}", len(dice) >= 6 and all(has_interval(x) for d in dice.values() for x in d["checks"].values()))
     check("all detectors tried on a game they never trained on", len(r["unseen game"]) >= 7 and all(map(has_interval, r["unseen game"].values())))
 
 
@@ -160,10 +163,8 @@ def stage4open():
     print("  open half of the study")
     check("both games, 10 networks each", r["games"] == ["leduc5", "leduc8"] and r["networks per game"] >= 10 and r["mode"] == "open")
     main_tests(r)
-    for kind, m in r["main"].items():
-        for name, x in m["controls"].items():
-            if x["low"] > 0.5 or x["high"] < 0.5:
-                check(f"control off 50% on the open half is explained: type {kind}, {name}", bool(x.get("why")), x.get("why", ""))
+    for control, why in r["controls off 50%"].items():
+        check(f"control off 50% on the open half is explained: type {control}", bool(why), why)
     detectors(r, ("A", "B"))
     print("  final test, rehearsed on 6 ranks")
     check("rehearsed on 6 ranks only", f["games"] == ["leduc6"] and f["mode"] == "final")

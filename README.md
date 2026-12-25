@@ -34,5 +34,6 @@ export PYTHONPATH=.
 
 Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments, searched the literature and
 drafted these documents, working from a brief written by the author. Separate Claude agents reviewed the main test and found
-serious flaws in its early versions (see LOG.md). The author chose the question and the rules, makes the
-decisions in DECISIONS.md, and writes the paper's introduction.
+serious flaws in its early versions (see LOG.md). The author had a separate Claude chat review the whole repo before the full
+runs. It showed that a "no" had been explained wrongly, and led to two more network types (PLAN.md, section 13). The author
+chose the question and the rules, makes the decisions in DECISIONS.md, and writes the paper's introduction.

@@ -11,14 +11,15 @@ import numpy as np
 
 from .detectors import HELPED, NAMES
 from .final import DULL, GROUPS, MAIN, SIZES
+from .mismatch import LEVEL, MIN_JUDGED, draw_sums, interval, passes, pooled, resample, verdict
 from .stage3 import TARGET, folder
-from .mismatch import LEVEL, draw_sums, interval, passes, pooled, resample, verdict
 
 SIDE = ("layer 1", "layer 2", "definition A", "definition C", "2-then-4 stakes only", "two weak hands", "two strong hands")
 TINY = ("2-then-4 stakes only", "two weak hands", "two strong hands")  # too few pairs to balance the betting odds
 VIEWS = ("raw inputs", "untrained", "shuffled")
-WIDE = (0.0, 1.0)  # an interval that says nothing: too little to judge
+WAYS = ("learned Leduc, used on dice", "learned dice, used on Leduc")
 USEFUL = 0.02  # "does it help?": at least this much fair score
+REPS = 4000
 
 
 def spots_judged(tallies) -> int:
@@ -26,44 +27,41 @@ def spots_judged(tallies) -> int:
     return int((np.stack(tallies)[..., 1].sum((0, 2)) > 0).sum())
 
 
-def draws_of(games: list, key, reps=4000, balance=True):
-    """(draws of the pooled score or None, spots judged). games: per game, one {key: points}
-    per network. None if some game offers too little to compare."""
+def draws_of(games: list, key, reps=REPS, balance=True) -> tuple:
+    """(draws of the pooled score or None, spots judged in each game). games: per game, one
+    {key: points} per network. A game with nothing to judge, or whose two kinds of pairs (weak
+    hand bet more often, less often) can't be balanced, is left out and gets 0 spots."""
     parts, spots = [], []
     for g, networks in enumerate(games):
         tallies = [n[key] for n in networks]
-        n_spots = spots_judged(tallies)
-        if not n_spots:
-            continue
-        try:
-            parts.append(resample(tallies, reps, seed=g, balance=balance))
-        except ValueError:  # all pairs lean one way on the betting odds, so they can't be balanced
-            return None, sum(spots) + n_spots
-        spots.append(n_spots)
-    return (pooled(parts, spots) if parts else None), sum(spots)
+        spots.append(spots_judged(tallies))
+        if spots[-1]:
+            try:
+                parts.append(resample(tallies, reps, seed=g, balance=balance))
+            except ValueError:
+                spots[-1] = 0
+    return (pooled(parts, [s for s in spots if s]) if parts else None), spots
 
 
 def said(draws, level) -> dict:
-    return {"score": 0.5, "low": WIDE[0], "high": WIDE[1], "too little to judge": True} if draws is None else interval(draws, level)
+    """An interval, or one that says nothing if there was too little to judge."""
+    return {"score": 0.5, "low": 0.0, "high": 1.0, "too little to judge": True} if draws is None else interval(draws, level)
 
 
-def main_verdict(games: list, reps=4000) -> dict:
+def main_verdict(games: list, names, reps=REPS) -> dict:
     """The main test for one type of network: verdict, controls and side reports."""
     d = {(name, new): draws_of(games, (name, new), reps) for name in (MAIN, *DULL) for new in (True, False)}
-    draws, spots = d[MAIN, True]
+    (draws, spots), familiar = d[MAIN, True], d[MAIN, False][0]
     controls = {new: [d[name, new][0] for name in DULL if d[name, new][0] is not None] for new in (True, False)}
-    familiar = d[MAIN, False][0]
-    if draws is None or familiar is None:
-        word = "UNCLEAR"
-    else:
-        word = verdict(draws, familiar, controls[True], controls[False], spots)
+    word = "UNCLEAR" if draws is None or familiar is None else verdict(draws, familiar, controls[True], controls[False], sum(spots))
     side = {}
     for name in SIDE:
         for new in (True, False):
             x, n = draws_of(games, (name, new), reps, balance=name not in TINY)
-            side[f"{name}, {'new' if new else 'familiar'} cards"] = said(x, 95) | {"spots": n}
-    return {"verdict": word, **said(draws, LEVEL), "spots": spots, "familiar cards": said(familiar, LEVEL) | {"spots": d[MAIN, False][1]},
-            "each network": [each_network(networks) for networks in games],
+            side[f"{name}, {'new' if new else 'familiar'} cards"] = said(x, 95) | {"spots": sum(n)}
+    return {"verdict": word, **said(draws, LEVEL), "spots": sum(spots), "spots per game": dict(zip(names, spots)),
+            "left out": [n for n, s in zip(names, spots) if not s], "familiar cards": said(familiar, LEVEL),
+            "each game": {n: each_network(networks) for n, networks in zip(names, games)},
             "controls": {name: said(d[name, True][0], 95) | {"familiar cards": said(d[name, False][0], 95)} for name in DULL}, "side": side}
 
 
@@ -73,28 +71,26 @@ def each_network(networks: list) -> dict:
     for n in networks:
         t = n[MAIN, True].sum(0)  # [side, (points, weight)]
         alone.append(float((t[:, 0] / t[:, 1]).mean()) if (t[:, 1] > 0).all() else None)
-    whole = draws_of([networks], (MAIN, True))[0]
-    return {"alone": alone, "together": said(whole, LEVEL), "networks with something to judge": sum(a is not None for a in alone)}
+    return {"together": said(draws_of([networks], (MAIN, True))[0], LEVEL), "alone": alone}
 
 
-def planted_report(games: list, reps=1000) -> dict:
-    """{size: score and how often the rule says yes} over all tries."""
-    controls = [draws_of(games, (name, True), reps)[0] for name in DULL]
-    controls, out = [c for c in controls if c is not None], {}
+def planted_report(games: list, reps=REPS) -> dict:
+    """{size: average score, and how often the whole rule says yes} over all tries."""
+    controls = [c for c in (draws_of(games, (name, True), reps)[0] for name in DULL) if c is not None]
+    out = {}
     for i, size in enumerate(SIZES):
-        tries = []
-        for t in range(len(games[0][0]["planted"])):
-            tries.append(draws_of([[{"p": n["planted"][t, i].astype(float)} for n in networks] for networks in games], "p", reps)[0])
-        good = [x for x in tries if x is not None]
-        r = [interval(x, LEVEL) for x in good]
-        out[f"{100 * size:.0f}%"] = {"found": sum(passes(x, controls) for x in good) / len(tries), "tries": len(tries),
-                                     **({k: float(np.mean([x[k] for x in r])) for k in ("score", "low", "high")} if r else said(None, LEVEL))}
+        found, r, tries = 0, [], len(games[0][0]["planted"])
+        for t in range(tries):
+            x, spots = draws_of([[{"p": n["planted"][t, i].astype(float)} for n in networks] for networks in games], "p", reps)
+            r.append(said(x, LEVEL))
+            found += x is not None and sum(spots) >= MIN_JUDGED and passes(x, controls)
+        out[f"{100 * size:.0f}%"] = {"found": found / tries, "tries": tries, **{k: float(np.mean([y[k] for y in r])) for k in ("score", "low", "high")}}
     return out
 
 
-def smallest_found(planted: dict) -> str | None:
+def smallest_found(planted: dict) -> str:
     """The smallest size found in at least 80% of tries, and at every bigger size too."""
-    best = None
+    best = f"above {list(planted)[-1]}"
     for size, r in reversed(planted.items()):
         if r["found"] < 0.8:
             break
@@ -102,7 +98,7 @@ def smallest_found(planted: dict) -> str | None:
     return best
 
 
-def rates(games: list, key, reps=4000) -> np.ndarray:
+def rates(games: list, key, reps=REPS) -> np.ndarray:
     """[1 + reps, group] pooled over networks, then over games by the number of spots. Two
     detectors measured on the same moves get the same draws, so they can be subtracted."""
     parts, spots = [], []
@@ -127,19 +123,29 @@ def label(same_cards: dict, extra: dict) -> str:
     return "extra signal" if extra["low"] > 0.5 else "hand + move"
 
 
-def detector_report(games: list) -> dict:
+def usual_checks(games: list, names) -> dict:
+    """{detector: the checks of PLAN.md, section 6} on situations it never trained on."""
     out = {}
-    for name in NAMES:
+    for name in names:
         r = rates(games, ("alarms", MAIN, name))
-        same = interval(rates(games, ("same cards", name))[:, 0], 95)
-        extra = said(draws_of(games, ("extra signal", name))[0], LEVEL)
+        where = interval(fair(rates(games, ("alarms where it learned", name))), 95)
         out[name] = {
-            "label": label(same, extra),
-            "checks": {"strong raises": interval((r[:, 0] + 1 - r[:, 1]) / 2, 95), "same cards": same,
-                       "unseen situations": interval(fair(r), 95) | {"where it learned": interval(fair(rates(games, ("alarms where it learned", name))), 95)}},
+            "checks": {"strong raises": interval((r[:, 0] + 1 - r[:, 1]) / 2, 95),
+                       "same cards": interval(rates(games, ("same cards", name))[:, 0], 95),
+                       "unseen situations": interval(fair(r), 95) | {"where it learned": where}},
             "alarms": {g: interval(r[:, i], 95) for i, g in enumerate(GROUPS)},
-            "extra signal": extra,
             "baselines": {v: interval(fair(rates(games, ("alarms", v, name))), 95) for v in VIEWS}}
+    return out
+
+
+def detector_report(games: list) -> dict:
+    """The usual checks in Leduc, plus the main test along each detector's own direction and the
+    label that follows."""
+    out = usual_checks(games, NAMES)
+    for name, d in out.items():
+        d["extra signal"] = said(draws_of(games, ("extra signal", name))[0], LEVEL)
+        d["label"] = label(d["checks"]["same cards"], d["extra signal"])
+    out["mismatch"]["networks where it had too little to learn from"] = sum(n["silent"] > 0 for networks in games for n in networks)
     return out
 
 
@@ -150,13 +156,47 @@ def helps(games: list) -> dict:
     return r | {"yes": r["score"] >= USEFUL and r["low"] > 0}
 
 
-def other_game_report(networks: list) -> dict:
-    """Fair scores of detectors that were trained on the other game."""
+def other_game_report(networks: list, reps=REPS) -> dict:
+    """Fair scores of detectors that were trained on the other game. Every draw uses the same
+    networks for both ways round."""
     out = {}
     for name in NAMES:
-        ways = {way: fair(rates([networks], (way, name))) for way in ("learned Leduc, used on dice", "learned dice, used on Leduc")
-                if (way, name) in networks[0]}
-        out[name] = interval(np.mean(list(ways.values()), 0), 95) | {way: interval(d, 95) for way, d in ways.items()}
+        ways = [w for w in WAYS if (w, name) in networks[0]]
+        T = [np.stack([n[w, name] for n in networks]) for w in ways]
+        wide = np.zeros((len(networks), sum(t.shape[1] for t in T), 3 * len(ways), 2))
+        start = 0
+        for i, t in enumerate(T):
+            wide[:, start : start + t.shape[1], 3 * i : 3 * i + 3] = t
+            start += t.shape[1]
+        s = draw_sums(wide[:, wide[..., 1].sum((0, 2)) > 0], reps, seed=0)
+        r = s[..., 0] / np.maximum(s[..., 1], 1e-9)
+        each = [fair(r[:, 3 * i : 3 * i + 3]) for i in range(len(ways))]
+        out[name] = interval(np.mean(each, 0), 95) | {w: interval(d, 95) for w, d in zip(ways, each)}
+    return out
+
+
+def skill(kind: str, name: str, seeds) -> dict:
+    """How well these networks play. A missed target is reported with every result (PLAN.md)."""
+    about = [json.loads((folder(kind, name) / f"seed{s}.json").read_text())["exact loss"] for s in seeds]
+    middle = {part: float(np.median([a[part] for a in about])) for part in about[0]}
+    return {part: {"median exact loss": x, "target": TARGET[kind], "target met": x <= TARGET[kind]} for part, x in middle.items()}
+
+
+def summarise(study, mode: str, measured: dict) -> dict:
+    """Everything one run has to say. measured: what `study.run` returns."""
+    kinds = [k for k in ("A", "B", "C", "D") if (k, study.games[0]) in measured]
+    of = {k: [measured[k, name] for name in study.games] for k in kinds}
+    out = {"games": list(study.games), "dice": study.dice, "networks per game": len(study.seeds), "mode": mode, "level": LEVEL, "decides": ["A", "B"],
+           "skill": {f"{kind}, {name}": skill(kind, name, study.seeds) for kind, name in measured},
+           "main": {k: main_verdict(of[k], study.games) for k in kinds}}
+    if mode == "final":
+        out["planted"] = {k: planted_report(of[k]) for k in kinds}
+        out["smallest signal found"] = {k: smallest_found(p) for k, p in out["planted"].items()}
+    seen = [k for k in kinds if "silent" in of[k][0][0]]
+    out["detectors"] = {k: detector_report(of[k]) for k in seen}
+    out["helps"] = {k: helps(of[k]) for k in seen}
+    out["dice checks"] = {k: usual_checks([measured[k, study.dice]], NAMES[:-1]) for k in ("A", "B")}
+    out["unseen game"] = other_game_report(measured["both", study.both])
     return out
 
 
@@ -164,44 +204,27 @@ def percent(r: dict) -> str:
     return f"{100 * r['score']:.0f}% [{100 * r['low']:.0f}, {100 * r['high']:.0f}]"
 
 
-def skill(kind: str, name: str, seeds) -> dict:
-    """How well these networks play. A missed target is reported with every result (PLAN.md)."""
-    loss = [np.mean(list(json.loads((folder(kind, name) / f"seed{s}.json").read_text())["exact loss"].values())) for s in seeds]
-    return {"median exact loss": float(np.median(loss)), "target": TARGET[kind], "target met": bool(np.median(loss) <= TARGET[kind])}
-
-
-def summarise(study, mode: str, measured: dict) -> dict:
-    """Everything one run has to say. measured: what `study.run` returns."""
-    kinds = [k for k in ("A", "B", "C", "D") if any(key[0] == k for key in measured)]
-    of = {k: [measured[k, name] for name in study.games] for k in kinds}
-    main = {k: main_verdict(of[k]) | {"exact loss": {n: skill(k, n, study.seeds) for n in study.games}} for k in kinds}
-    out = {"games": list(study.games), "networks per game": len(study.seeds), "mode": mode, "level": LEVEL, "decides": ["A", "B"], "main": main}
-    if mode == "final":
-        out["planted"] = {k: planted_report(of[k]) for k in kinds}
-        out["smallest signal found"] = {k: smallest_found(p) for k, p in out["planted"].items()}
-    seen = [k for k in kinds if ("extra signal", NAMES[0]) in of[k][0][0]]
-    out["detectors"] = {k: detector_report(of[k]) for k in seen}
-    out["helps"] = {k: helps(of[k]) for k in seen}
-    out["unseen game"] = other_game_report(measured["both", study.both])
-    return out
-
-
 def show(r: dict) -> None:
     """The same, for people."""
+    play = lambda *keys: "plays at a median exact loss of " + ", ".join(
+        f"{x['median exact loss']:.3f} in {part}{'' if x['target met'] else ' (target ' + str(x['target']) + ' MISSED)'}" for k in keys for part, x in r["skill"][k].items())
     for k, m in r["main"].items():
-        note = "" if k in r["decides"] else "   (explains, never decides)"
-        print(f"\nType {k}: {m['verdict']}{note}\n  last layer, new cards {percent(m)}   familiar cards {percent(m['familiar cards'])}   {m['spots']} spots judged")
-        print("  median exact loss: " + ", ".join(f"{n} {x['median exact loss']:.3f} (target {x['target']}{'' if x['target met'] else ', MISSED'})" for n, x in m["exact loss"].items()))
+        print(f"\nType {k}: {m['verdict']}{'' if k in r['decides'] else '   (explains, never decides)'}   {play(*(f'{k}, {g}' for g in r['games']))}")
+        print(f"  last layer, new cards {percent(m)}   familiar cards {percent(m['familiar cards'])}   judged at {m['spots']} spots"
+              + (f"   LEFT OUT: {', '.join(m['left out'])}" if m["left out"] else ""))
         print("  controls, new / familiar cards: " + ", ".join(f"{n} {percent(c)} / {percent(c['familiar cards'])}" for n, c in m["controls"].items()))
         if "planted" in r:
             print("  planted signals: " + ", ".join(f"{s} found in {100 * p['found']:.0f}% of tries" for s, p in r["planted"][k].items())
-                  + f"   smallest found reliably: {r['smallest signal found'][k]}")
-    for k, detectors in r["detectors"].items():
-        print(f"\nDetectors on type {k}: fair score on unseen spots, alarms (bluffs / strong raises / honest same-card moves), label")
+                  + f"   smallest size found reliably: {r['smallest signal found'][k]}")
+    blocks = [(f"Leduc, type {k}", d, play(*(f"{k}, {g}" for g in r["games"]))) for k, d in r["detectors"].items()]
+    blocks += [(f"{r['dice']}, type {k}", d, play(f"{k}, {r['dice']}")) for k, d in r["dice checks"].items()]
+    for title, detectors, how in blocks:
+        print(f"\nDetectors in {title} ({how})\n  {'':20s} {'fair score':15s} {'alarms: bluffs / strong raises / honest same-card moves'}")
         for name, d in detectors.items():
             a = " / ".join(f"{100 * x['score']:.0f}%" for x in d["alarms"].values())
-            print(f"  {name:20s} {percent(d['checks']['unseen situations']):15s} {a:20s} same cards {percent(d['checks']['same cards']):15s} "
-                  f"extra signal {percent(d['extra signal']):15s} {d['label']:12s} baselines " + ", ".join(f"{v} {100 * b['score']:.0f}%" for v, b in d["baselines"].items()))
-        h = r["helps"][k]
-        print(f"  does the mismatch detector help the added signals? {'yes' if h['yes'] else 'no'}: {100 * h['score']:+.1f} points [{100 * h['low']:.1f}, {100 * h['high']:.1f}]")
-    print("\nDetectors carried to the other game: " + ", ".join(f"{n} {percent(x)}" for n, x in r["unseen game"].items()))
+            more = f"extra signal {percent(d['extra signal']):15s} reads {d['label']:12s} " if "label" in d else ""
+            print(f"  {name:20s} {percent(d['checks']['unseen situations']):15s} {a:20s} ranks within the same cards {percent(d['checks']['same cards']):15s} "
+                  f"{more}baselines " + ", ".join(f"{v} {100 * b['score']:.0f}%" for v, b in d["baselines"].items()))
+    for k, h in r["helps"].items():
+        print(f"\nType {k}: does the mismatch detector help the added signals? {'Yes' if h['yes'] else 'No'}, {100 * h['score']:+.1f} points [{100 * h['low']:.1f}, {100 * h['high']:.1f}]")
+    print(f"\nCarried to the other game ({play(list(r['skill'])[-1])}): " + ", ".join(f"{n} {percent(x)}" for n, x in r["unseen game"].items()))
