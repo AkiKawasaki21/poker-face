@@ -115,7 +115,7 @@ def balanced(right, wmask, smask, reps=4000):
 
 def main():
     sources = ("trained network", "untrained network", "raw inputs", "trained, hand labels shuffled")
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(3) as pool:
         done = list(pool.map(one, [(s, src) for src in sources for s in SEEDS]))
     out = {}
     for src in sources:

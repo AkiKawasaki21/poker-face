@@ -17,9 +17,20 @@
    "spots": 18,
    "pairs": 71
   },
-  "share of weak raises that need a fold": 0.962,
-  "expected 95% interval, new cards, plus or minus points": 10.0,
-  "expected 95% interval, familiar cards, plus or minus points": 11.5
+  "sealed, with enough open pairs left for the new-cards rule": {
+   "spots": 18,
+   "pairs": 70
+  },
+  "pairs where the weak hand has the lower card": 0.993,
+  "weak-weak pairs": {
+   "spots": 9,
+   "pairs": 28
+  },
+  "strong-strong pairs": {
+   "spots": 5,
+   "pairs": 13
+  },
+  "share of weak raises that need a fold": 0.962
  },
  "leduc8": {
   "situations at 12 stakes": 23616,
@@ -39,17 +50,20 @@
    "spots": 33,
    "pairs": 197
   },
-  "share of weak raises that need a fold": 1.0,
-  "expected 95% interval, new cards, plus or minus points": 7.4,
-  "expected 95% interval, familiar cards, plus or minus points": 8.5
- },
- "both games, new cards": {
-  "95% interval, plus or minus points": 6.2,
-  "97.5% interval, plus or minus points": 7.1
- },
- "both games, familiar cards": {
-  "95% interval, plus or minus points": 7.2,
-  "97.5% interval, plus or minus points": 8.2
+  "sealed, with enough open pairs left for the new-cards rule": {
+   "spots": 33,
+   "pairs": 197
+  },
+  "pairs where the weak hand has the lower card": 0.984,
+  "weak-weak pairs": {
+   "spots": 15,
+   "pairs": 69
+  },
+  "strong-strong pairs": {
+   "spots": 14,
+   "pairs": 58
+  },
+  "share of weak raises that need a fold": 1.0
  },
  "liars_dice": {
   "biddings in play": 147,

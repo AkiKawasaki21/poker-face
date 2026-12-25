@@ -1,7 +1,9 @@
 """REHEARSAL of the main test on 6-rank Leduc at 12 stakes, a game outside the study.
     09_rehearse.py train 20,21 [steps]
     09_rehearse.py score [workers]
-Every dull reader must come out near 50%. Nothing here counts as evidence."""
+Same split as the final test: learn on one half of the spots, judge the other half (here
+both ways round, and for 3 different splits). Dull readers must come out near 50%.
+Nothing here counts as evidence."""
 import json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -9,34 +11,18 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from pokerface import cfr
-from pokerface.encode import move_orders, with_private
+from pokerface.encode import move_orders
 from pokerface.family import build
-from pokerface.imitate import grid, odds_to_sigma, train_moves
-from pokerface.mismatch import cross_validated, interval, make_pairs, resample, steps, tally
-from pokerface.nets import Ensemble, run
-from pokerface.tree import CALL, FOLD, RAISE
+from pokerface.imitate import train_moves
+from pokerface.locked import seal
+from pokerface.measure import exact_losses, steps_of, usable_hands
+from pokerface.mismatch import cross_validated, interval, make_pairs, resample, tally
+from pokerface.nets import Ensemble
+from pokerface.tree import CALL, RAISE
 
 ROOT = Path(__file__).resolve().parents[1]
-RANKS, SEEDS, N_U = 6, range(20, 26), 400
+RANKS, SEEDS, N_U, SPLITS = 6, range(20, 26), 400, 3
 FOLDER = ROOT / "runs/rehearsal6"
-
-
-def play(net, f, rows, n_u):
-    x = with_private(np.repeat(f.base[rows], n_u, 0), np.tile(grid(n_u), len(rows)))
-    return x, *run(net, x, np.repeat(f.legal[rows], n_u, 0))
-
-
-def exact_losses(net, f, n_u=200):
-    """[net, stake] chips per hand lost to a perfect opponent."""
-    odds = np.zeros((net.n, len(f.base), 3))
-    for i in range(0, len(f.base), 256):
-        rows = np.arange(i, min(i + 256, len(f.base)))
-        moves = play(net, f, rows, n_u)[1]
-        for a in range(3):
-            odds[:, rows, a] = (moves == a).reshape(net.n, len(rows), n_u).mean(-1)
-    return np.array([[cfr.exploitability(g, odds_to_sigma(g, k, o[f.rows_of(s)]))
-                      for s, (g, k) in enumerate(zip(f.games, f.keys))] for o in odds])
 
 
 def train(seeds, n_steps):
@@ -51,49 +37,66 @@ def train(seeds, n_steps):
     print(f"{n_steps} steps in {time.time() - t:.0f}s")
 
 
+def readers_for(h, blank):
+    """Everything a reader might look at: the real layers, an untrained network, dull facts,
+    and two codes we know the answer for."""
+    def readers(who, x, bet, logits, acts):
+        o, b = h.odds[who], bet[:, None].astype(float)
+        margin = logits[:, RAISE] - logits[:, CALL]
+        with torch.no_grad():
+            empty = blank(torch.from_numpy(x), layers=True)[1]
+        return ({f"trained, layer {i + 1}": a for i, a in enumerate(acts)}
+                | {f"untrained, layer {i + 1}": a[0].numpy() for i, a in enumerate(empty)}
+                | {"dull: which move": np.hstack([b, 1 - b]),
+                   "dull: betting odds": b * np.hstack([np.stack([o, o**2, o**3], 1), np.eye(5)[np.digitize(o, [0.1, 0.25, 0.5, 0.75])]]),
+                   "dull: private number": np.eye(10)[np.minimum((x[:, -1] * 10).astype(int), 9)],
+                   "dull: raw inputs": x,
+                   "dull: how sure the output is": np.stack([margin, np.abs(margin), np.tanh(margin / 3), np.tanh(np.abs(margin) / 3)], 1),
+                   "known: a betting code per card": b * np.eye(RANKS)[h.card[who]],
+                   "known: a strength dial": b * h.strength[who][:, None]})
+    return readers
+
+
 def score_one(seed):
     torch.set_num_threads(1)
-    f = build(RANKS)
-    p_bet = f.prob[:, RAISE]
-    rows = np.where(~f.legal[:, FOLD] & (f.reach > 1e-6) & (p_bet > 0.005) & (p_bet < 0.995) & (f.bluff | f.strong))[0]
-    net = Ensemble.load(FOLDER, [seed])
-    x, moves, logits, acts = play(net, f, rows, N_U)
-    _, _, _, blank = play(Ensemble.fresh([seed + 500], x.shape[1], 3), f, rows, N_U)
-    n, row, bet = len(rows), np.repeat(np.arange(len(rows)), N_U), moves[0] == RAISE
-    odds = np.bincount(row, bet, n) / N_U
-    o = odds[row]
-    margin = logits[0][:, RAISE] - logits[0][:, CALL]
-    card = np.eye(RANKS)[f.hand[rows]][row]
-    pairs = make_pairs(f.bluff[rows], f.strong[rows], f.hand[rows], f.table[rows], f.spot[rows], odds)
-    readers = {f"trained, layer {i + 1}": a[0] for i, a in enumerate(acts)}
-    readers |= {f"untrained, layer {i + 1}": a[0] for i, a in enumerate(blank)}
-    readers |= {
-        "dull: which move": np.eye(3)[moves[0]],
-        "dull: betting odds": bet[:, None] * np.stack([o, o**2, o**3, *(np.eye(5)[np.digitize(o, [0.1, 0.25, 0.5, 0.75])].T)], 1),
-        "dull: private number": np.eye(10)[np.minimum((x[:, -1] * 10).astype(int), 9)],
-        "output: how sure it is": np.stack([margin, np.abs(margin), np.tanh(margin / 3), np.tanh(np.abs(margin) / 3)], 1),
-        "own card + move code": bet[:, None] * card,
-    }
+    f, net = build(RANKS), Ensemble.load(FOLDER, [seed])
+    rows, h = usable_hands(net, f, N_U)
+    D = steps_of(net, f, rows, N_U, readers_for(h, Ensemble.fresh([seed + 500], f.base.shape[1] + 1, 3)))
+    pairs, spots = make_pairs(h), np.unique(f.spot)
+    folds = [np.isin(h.spot, seal(f, seed=s)) for s in range(SPLITS)]
+    sides = {k: make_pairs(h, k) for k in ("weak", "strong")}
+    coin = np.random.default_rng(seed).random(len(pairs)) < 0.5
     out = {}
-    for name, X in readers.items():
-        D = steps(X.astype(np.float64), row, bet, n)
-        for new in (False, True):
-            right = np.nanmean([cross_validated(D, pairs, new, seed=s) for s in range(1 if new else 3)], 0)
-            out[name, new] = tally(right, pairs, np.unique(f.spot))
-    return out, len(pairs), len(np.unique(pairs.spot))
+
+    def judge(name, X, learn, test, new):
+        right = np.stack([cross_validated(X, h, learn, test, new, fold) for fold in folds])
+        kept = ~np.isnan(right)
+        out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots)
+
+    last = D["trained, layer 3"]
+    for new in (False, True):
+        for name, X in D.items():
+            judge(name, X, pairs, pairs, new)
+        judge("dull: shuffled labels", last, pairs.swap(coin), pairs, new)
+        for k, p in sides.items():
+            judge(f"same side: two {k} hands", last, pairs, p, new)
+    size = lambda p: (len(p), len(np.unique(p.spot)))
+    lower = float((pairs.card_up < pairs.card_down).mean())
+    return out, {"across": size(pairs), **{k: size(p) for k, p in sides.items()}, "lower card": lower}
 
 
 def score(workers):
     t = time.time()
     with ProcessPoolExecutor(workers) as pool:
         done = list(pool.map(score_one, SEEDS))
-    print(f"pairs per network {np.mean([d[1] for d in done]):.0f}, spots {np.mean([d[2] for d in done]):.0f}")
-    res = {}
-    for key in done[0][0]:
-        r = interval(resample([d[0][key] for d in done]))
-        name = f"{key[0]} | {'new cards' if key[1] else 'familiar cards'}"
-        res[name] = r
-        print(f"{name:45s} {100 * r['score']:3.0f}% [{100 * r['low']:.0f}, {100 * r['high']:.0f}]")
+    res = {"pairs and spots per network": {k: np.mean([d[1][k] for d in done], 0).tolist() for k in done[0][1]}}
+    print(json.dumps(res))
+    for (name, new) in done[0][0]:
+        r = interval(resample([d[0][name, new] for d in done], balance=not name.startswith("same side")))
+        res[f"{name} | {'new cards' if new else 'familiar cards'}"] = r
+    for name in dict.fromkeys(k[0] for k in done[0][0]):
+        cells = [res[f"{name} | {c} cards"] for c in ("familiar", "new")]
+        print(f"{name:34s}" + "   ".join(f"{100 * r['score']:3.0f}% [{100 * r['low']:.0f}, {100 * r['high']:.0f}]".ljust(16) for r in cells))
     (ROOT / "results/09_rehearse.json").write_text(json.dumps(res, indent=1))
     print(f"{time.time() - t:.0f}s")
 

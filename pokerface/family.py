@@ -30,6 +30,7 @@ class Family:
     prob: np.ndarray
     legal: np.ndarray
     hand: np.ndarray
+    strength: np.ndarray
     bluff: np.ndarray  # a raise here would be a bluff (definition B)
     strong: np.ndarray
     reach: np.ndarray
@@ -57,7 +58,7 @@ def build(ranks: int, stakes=STAKES) -> Family:
         x = leduc_inputs(g, k.node, k.hand)
         size = np.tile(np.float32([stake[0] / 3, stake[1] / 8]), (len(x), 1))
         b = classify(g, k)
-        cols.append((np.full(len(x), s), np.concatenate([x, size], 1), k.prob, k.legal, k.hand,
+        cols.append((np.full(len(x), s), np.concatenate([x, size], 1), k.prob, k.legal, k.hand, k.strength,
                      b.needs_fold, k.strength > STRONG_ABOVE, k.reach, s * len(g.nodes) + k.node, k.node))
         games.append(g)
         keys.append(k)

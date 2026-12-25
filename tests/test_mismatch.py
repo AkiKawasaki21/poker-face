@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 
-from pokerface.mismatch import base_weights, cross_validated, even_odds, fit, interval, make_pairs, resample, steps, tally
+from pokerface.mismatch import (Hands, base_weights, cross_validated, even_odds, fit, interval, make_pairs, odds_codes,
+                                random_folds, resample, steps, tally, without_odds)
 
 
 def world(kind, seed=0, spots=70, stakes=4, cards=8, n_u=80, d=48):
@@ -34,13 +35,16 @@ def world(kind, seed=0, spots=70, stakes=4, cards=8, n_u=80, d=48):
         X += np.outer(r * weak[row], B[14])
     if kind == "card by card":  # its own betting code for every card, no idea of weak or strong
         X += 2.0 * r[:, None] * B[15:23][card][row]
+    if kind == "stronger card, bigger bet":  # betting activity slides with the card: a dial
+        X += np.outer(r * card[row] / 4, B[14])
     share = np.bincount(row, r, n) / n_u
-    return steps(X, row, bet, n), make_pairs(weak, ~weak, card, table, spot, share)
+    h = Hands(share, table, spot, card, card / cards, weak, ~weak)
+    return steps(X, row, bet, n), h, make_pairs(h)
 
 
 def score(kind, new_cards, seed=0):
-    D, p = world(kind, seed)
-    r = cross_validated(D, p, new_cards, seed=seed)
+    D, h, p = world(kind, seed)
+    r = cross_validated(D, h, p, p, new_cards, random_folds(h, 5, seed))
     return interval(resample([tally(r, p, np.unique(p.spot))], reps=300))
 
 
@@ -63,21 +67,52 @@ def test_card_by_card_codes_pass_only_when_the_cards_are_familiar():
     assert np.mean([score("card by card", True, s)["score"] for s in range(6)]) < 0.55
 
 
+def test_a_strength_dial_also_passes():
+    """Not a bug but a limit, stated in PLAN.md: the weak hand nearly always has the lower
+    card, so activity that just slides with card strength counts as a yes too."""
+    assert score("stronger card, bigger bet", True)["score"] > 0.8
+
+
 def test_table_and_move_cancel_exactly():
-    _, p = world("dull")
-    n = max(p.up.max(), p.down.max()) + 1
-    table_of = np.zeros(n, int)
-    table_of[p.up], table_of[p.down] = p.table, p.table
-    D = np.eye(table_of.max() + 1)[table_of]  # any step that depends only on the table
+    _, h, p = world("dull")
+    D = np.eye(h.table.max() + 1)[h.table]  # any step that depends only on the table
     assert np.allclose(D[p.up] - D[p.down], 0)
-    assert np.all(cross_validated(D, p, False) == 0.5)
+    assert np.all(cross_validated(D, h, p, p, False, random_folds(h, 5, 0)) == 0.5)
 
 
-def test_betting_odds_alone_score_exactly_half():
-    _, p = world("dull")
+def test_betting_odds_are_removed_exactly():
+    _, h, p = world("dull")
+    rng = np.random.default_rng(0)
+    D = odds_codes(h.odds) @ rng.normal(size=(5, 20)) + rng.normal(size=(h.table.max() + 1, 20))[h.table]
+    S = without_odds(D, h, h.spot < 30)
+    assert np.abs(S[p.up] - S[p.down]).max() < 1e-6
+    for new in (False, True):
+        r = cross_validated(D, h, p, p, new, random_folds(h, 5, 0))
+        assert np.nanmin(r) == np.nanmax(r) == 0.5
+
+
+def test_one_sided_data_stops_loudly():
+    _, _, p = world("dull")
+    q = p.take(p.up_bets_more)
+    with pytest.raises(ValueError):
+        even_odds(q, base_weights(q))
+    with pytest.raises(ValueError):
+        resample([tally(np.ones(len(q)), q, np.unique(p.spot))], reps=10)
+
+
+def test_betting_odds_side_alone_scores_exactly_half():
+    _, _, p = world("dull")
     w = even_odds(p, base_weights(p))
     for says_up in (p.up_bets_more, ~p.up_bets_more):
         assert (w * says_up).sum() / w.sum() == pytest.approx(0.5)
+
+
+def test_same_side_pairs_put_the_weaker_hand_first():
+    _, h, _ = world("dull")
+    for kind, side in (("weak", h.weak), ("strong", h.strong)):
+        p = make_pairs(h, kind)
+        assert len(p) > 50 and side[p.up].all() and side[p.down].all()
+        assert (h.strength[p.up] < h.strength[p.down]).all() and (h.table[p.up] == h.table[p.down]).all()
 
 
 def test_steps_match_a_direct_sum():
@@ -89,7 +124,7 @@ def test_steps_match_a_direct_sum():
 
 
 def test_every_spot_has_the_same_say():
-    _, p = world("dull")
+    _, _, p = world("dull")
     assert np.allclose(np.bincount(np.unique(p.spot, return_inverse=True)[1], base_weights(p)), 1)
 
 

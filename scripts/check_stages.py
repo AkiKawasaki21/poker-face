@@ -63,9 +63,9 @@ def stage2():
     for name, g, file in solved_games():
         d, path = r["games"].get(name, {}), ROOT / "data" / file
         loss = cfr.exploitability(g, np.load(path)) if path.exists() else np.inf
-        check(f"{name}: exact loss recomputed", loss <= 5e-5, f"{loss:.2e}")
+        check(f"{name}: exact loss recomputed", loss <= 1e-5, f"{loss:.2e}")
         check(f"{name}: second method agrees ({d.get('second_method')})",
-              abs(d.get("loss_second", 9) - loss) < 1e-7 and abs(d.get("value_second", 9) - d.get("value", 0)) < 5e-5)
+              abs(d.get("loss_second", 9) - loss) < 1e-7 and abs(d.get("value_second", 9) - d.get("value", 0)) < 1e-5)
         check(f"{name}: slow card-by-card check", d.get("slow_rows", 0) >= 50 and d.get("slow_max_error", 1) < 1e-9)
         check(f"{name}: key saved", (ROOT / f"data/key_{name}.npz").exists())
 

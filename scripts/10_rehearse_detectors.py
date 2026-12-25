@@ -1,6 +1,6 @@
 """REHEARSAL, 6-rank Leduc, a game outside the study. What do the quick test's two
 detectors read? Their usual checks, then the main test applied to each detector's own
-direction. Last hidden layer. Everything is measured on spots the detector never saw."""
+direction. Last hidden layer. Learned on one half of the spots, measured on the other."""
 import importlib, json, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -8,58 +8,54 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from pokerface.detect import assign_folds, fit_logistic
+from pokerface.detect import fit_logistic
 from pokerface.family import build
-from pokerface.mismatch import interval, judge, make_pairs, resample, steps, tally
+from pokerface.locked import seal
+from pokerface.measure import REACHED, last_layer, play, steps_of, usable_hands
+from pokerface.mismatch import interval, judge, make_pairs, resample, tally, without_odds
 from pokerface.nets import Ensemble
 from pokerface.stats import rate_with_interval
-from pokerface.tree import FOLD, RAISE
+from pokerface.tree import RAISE
 
 sys.path.insert(0, str(Path(__file__).parent))
 rehearse = importlib.import_module("09_rehearse")
 ROOT = Path(__file__).resolve().parents[1]
-FOLDS, N_FIT = 5, 24
+N_FIT = 24
 GROUPS = ("bluffs", "strong raises", "honest, same cards")
 
 
 def one(seed):
     torch.set_num_threads(1)
-    f = build(rehearse.RANKS)
-    net = Ensemble.load(rehearse.FOLDER, [seed])
-    rows = np.where(f.legal[:, RAISE] & (f.reach > 1e-6) & (f.bluff | f.strong))[0]
-    _, moves, _, acts = rehearse.play(net, f, rows, N_FIT)
+    f, net = build(rehearse.RANKS), Ensemble.load(rehearse.FOLDER, [seed])
+    spots, shut = np.unique(f.spot), seal(f, seed=seed)
+    count = lambda at, w=None: np.bincount(np.searchsorted(spots, at), w, len(spots))
+    # every situation where a raise is allowed, for the usual checks
+    rows = np.where(f.legal[:, RAISE] & (f.reach > REACHED) & (f.bluff | f.strong))[0]
+    _, moves, _, acts = play(net, f, rows, N_FIT)
     X, raised, row = acts[2][0].astype(np.float64), moves[0] == RAISE, np.repeat(np.arange(len(rows)), N_FIT)
-    weak, strong = f.bluff[rows][row], f.strong[rows][row]
+    weak, strong, spot = f.bluff[rows][row], f.strong[rows][row], f.spot[rows][row]
     bluffs_here = np.bincount(row, raised & weak, len(rows)) > 0
     groups = (weak & raised, strong & raised, weak & ~raised & bluffs_here[row])
-    p_bet = f.prob[:, RAISE]
-    use = np.where(~f.legal[:, FOLD] & (f.reach > 1e-6) & (p_bet > 0.005) & (p_bet < 0.995) & (f.bluff | f.strong))[0]
-    _, m2, _, a2 = rehearse.play(net, f, use, rehearse.N_U)
-    r2, bet = np.repeat(np.arange(len(use)), rehearse.N_U), m2[0] == RAISE
-    D = steps(a2[2][0].astype(np.float64), r2, bet, len(use))
-    pairs = make_pairs(f.bluff[use], f.strong[use], f.hand[use], f.table[use], f.spot[use], np.bincount(r2, bet, len(use)) / rehearse.N_U)
-    spots = np.unique(f.spot)
-    fold = assign_folds(np.zeros(len(spots), int), FOLDS, seed)
-    of_row, of_pair = np.searchsorted(spots, f.spot[rows]), np.searchsorted(spots, pairs.spot)
-    out = {}
+    # the hands it both bets and checks, for the main test
+    use, h = usable_hands(net, f, rehearse.N_U)
+    D = steps_of(net, f, use, rehearse.N_U, last_layer)["last layer"]
+    pairs, out = make_pairs(h), {}
     for name, train in (("simple", groups[0] | groups[1]), ("better", (weak | strong) & (raised | weak))):
         flagged, right = np.zeros((3, 2, len(spots))), np.full(len(pairs), np.nan)
         rises = np.zeros((2, 2, len(spots)))  # does the alarm go up when betting? weak hands, strong hands
-        for k in range(FOLDS):
-            te = fold[of_row][row] == k
-            w, b = fit_logistic(X[train & ~te], groups[0][train & ~te])
-            score = X @ w + b
+        for half in (False, True):
+            learn, learn_hands = np.isin(spot, shut) == half, np.isin(h.spot, shut) == half
+            w, b = fit_logistic(X[train & learn], groups[0][train & learn])
+            fires = X @ w + b > 0
             for g, mask in enumerate(groups):
-                mm = mask & te
-                flagged[g, 0] += np.bincount(of_row[row[mm]], score[mm] > 0, len(spots))
-                flagged[g, 1] += np.bincount(of_row[row[mm]], minlength=len(spots))
-            tp = fold[of_pair] == k
-            right[tp] = judge(D[pairs.up[tp]] - D[pairs.down[tp]], w)
+                m = mask & ~learn
+                flagged[g] += count(spot[m], fires[m]), count(spot[m])
+            te = ~learn_hands[pairs.up]
+            S = without_odds(D, h, learn_hands)
+            right[te] = judge(S[pairs.up[te]] - S[pairs.down[te]], w)
             for s, side in enumerate((pairs.up, pairs.down)):
-                hands = np.unique(side[tp])
-                at = np.searchsorted(spots, f.spot[use][hands])
-                rises[s, 0] += np.bincount(at, D[hands] @ w > 0, len(spots))
-                rises[s, 1] += np.bincount(at, minlength=len(spots))
+                hands = np.unique(side[te])
+                rises[s] += count(h.spot[hands], D[hands] @ w > 0), count(h.spot[hands])
         out[name] = flagged, tally(right, pairs, spots), rises
     return out
 

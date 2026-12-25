@@ -1,112 +1,177 @@
 {
- "trained, layer 1 | familiar cards": {
-  "score": 0.4874882663437423,
-  "low": 0.4127836371760093,
-  "high": 0.5654186189510652
+ "pairs and spots per network": {
+  "across": [
+   233.0,
+   48.666666666666664
+  ],
+  "weak": [
+   52.833333333333336,
+   12.166666666666666
+  ],
+  "strong": [
+   27.0,
+   11.833333333333334
+  ],
+  "lower card": 0.9964436218387794
  },
- "trained, layer 1 | new cards": {
-  "score": 0.4891585016794291,
-  "low": 0.4192401188542765,
-  "high": 0.5620033550410393
+ "trained, layer 1 | familiar cards": {
+  "score": 0.5310611078687518,
+  "low": 0.4631023459441717,
+  "high": 0.5987404040551639
  },
  "trained, layer 2 | familiar cards": {
-  "score": 0.5592689049145602,
-  "low": 0.4913538427107953,
-  "high": 0.6259335156637585
- },
- "trained, layer 2 | new cards": {
-  "score": 0.5125331002373358,
-  "low": 0.4483364204989135,
-  "high": 0.5719410334373848
+  "score": 0.5572128248963907,
+  "low": 0.5019693522250847,
+  "high": 0.6110365209222303
  },
  "trained, layer 3 | familiar cards": {
-  "score": 0.6188535323592078,
-  "low": 0.5408844458332441,
-  "high": 0.6853552975093332
- },
- "trained, layer 3 | new cards": {
-  "score": 0.5294780690193259,
-  "low": 0.4664771564124332,
-  "high": 0.5920080518161961
+  "score": 0.6150560461148071,
+  "low": 0.5457606108898876,
+  "high": 0.6802043326373186
  },
  "untrained, layer 1 | familiar cards": {
-  "score": 0.49506277334053306,
-  "low": 0.4377535062144361,
-  "high": 0.5491398709076588
- },
- "untrained, layer 1 | new cards": {
-  "score": 0.5153319178250229,
-  "low": 0.446306883948791,
-  "high": 0.5815399917840335
+  "score": 0.5113236249082951,
+  "low": 0.4663952402000126,
+  "high": 0.5561052343893007
  },
  "untrained, layer 2 | familiar cards": {
-  "score": 0.502620771465042,
-  "low": 0.4519699430639758,
-  "high": 0.5515879898759802
- },
- "untrained, layer 2 | new cards": {
-  "score": 0.5034670272280728,
-  "low": 0.43703769372286466,
-  "high": 0.5749789896374011
+  "score": 0.5108645313075523,
+  "low": 0.45907433953358023,
+  "high": 0.5584560455896219
  },
  "untrained, layer 3 | familiar cards": {
-  "score": 0.5333831430120091,
-  "low": 0.4801647606450153,
-  "high": 0.586490804713971
- },
- "untrained, layer 3 | new cards": {
-  "score": 0.5243052736664414,
-  "low": 0.4588953108652074,
-  "high": 0.5871135842342782
+  "score": 0.5299286976018105,
+  "low": 0.4851146188341123,
+  "high": 0.5760401964572871
  },
  "dull: which move | familiar cards": {
   "score": 0.5,
   "low": 0.5,
   "high": 0.5
  },
+ "dull: betting odds | familiar cards": {
+  "score": 0.47482008012659455,
+  "low": 0.4283956177107227,
+  "high": 0.5224490201284294
+ },
+ "dull: private number | familiar cards": {
+  "score": 0.5095001440215311,
+  "low": 0.4595271634410147,
+  "high": 0.5573140799301438
+ },
+ "dull: raw inputs | familiar cards": {
+  "score": 0.5335963746816376,
+  "low": 0.4805034976649273,
+  "high": 0.5926763721444249
+ },
+ "dull: how sure the output is | familiar cards": {
+  "score": 0.5433383765230083,
+  "low": 0.4841745647876983,
+  "high": 0.5977428703963134
+ },
+ "known: a betting code per card | familiar cards": {
+  "score": 0.9788908231472422,
+  "low": 0.9544183110808477,
+  "high": 0.9952693636707206
+ },
+ "known: a strength dial | familiar cards": {
+  "score": 0.9996989337244271,
+  "low": 0.9990000265418415,
+  "high": 1.0
+ },
+ "dull: shuffled labels | familiar cards": {
+  "score": 0.49691689459112554,
+  "low": 0.4563548288958861,
+  "high": 0.5400363370324145
+ },
+ "same side: two weak hands | familiar cards": {
+  "score": 0.5660919199113643,
+  "low": 0.4569010416666666,
+  "high": 0.6717755768599996
+ },
+ "same side: two strong hands | familiar cards": {
+  "score": 0.5238015071348405,
+  "low": 0.39659226190476193,
+  "high": 0.6579832802228637
+ },
+ "trained, layer 1 | new cards": {
+  "score": 0.5104763127147557,
+  "low": 0.4573503493935778,
+  "high": 0.5602762488701051
+ },
+ "trained, layer 2 | new cards": {
+  "score": 0.5171608915735018,
+  "low": 0.47592672979619116,
+  "high": 0.5572750111889304
+ },
+ "trained, layer 3 | new cards": {
+  "score": 0.529267312766215,
+  "low": 0.4867784557325278,
+  "high": 0.5720249267602132
+ },
+ "untrained, layer 1 | new cards": {
+  "score": 0.5027406190927296,
+  "low": 0.46042088078749344,
+  "high": 0.5472028601254677
+ },
+ "untrained, layer 2 | new cards": {
+  "score": 0.5066450667574305,
+  "low": 0.4605282611983647,
+  "high": 0.5520229510682994
+ },
+ "untrained, layer 3 | new cards": {
+  "score": 0.5026892179379518,
+  "low": 0.4609430642694016,
+  "high": 0.5433827267130464
+ },
  "dull: which move | new cards": {
   "score": 0.5,
   "low": 0.5,
   "high": 0.5
  },
- "dull: betting odds | familiar cards": {
-  "score": 0.4124246953044546,
-  "low": 0.3574693303930095,
-  "high": 0.4662084869296322
- },
  "dull: betting odds | new cards": {
-  "score": 0.39666725109407497,
-  "low": 0.3246239868043777,
-  "high": 0.47117955123998834
- },
- "dull: private number | familiar cards": {
-  "score": 0.45966931977525927,
-  "low": 0.39643223562090585,
-  "high": 0.5249785928277219
+  "score": 0.46500088407097456,
+  "low": 0.4084597923359379,
+  "high": 0.5224337491371313
  },
  "dull: private number | new cards": {
-  "score": 0.4281016229292323,
-  "low": 0.35761201213980565,
-  "high": 0.5053579169040059
+  "score": 0.48747136093748633,
+  "low": 0.4370166993505958,
+  "high": 0.5390808695846061
  },
- "output: how sure it is | familiar cards": {
-  "score": 0.5506594293227999,
-  "low": 0.48615500429641006,
-  "high": 0.6147916660216668
+ "dull: raw inputs | new cards": {
+  "score": 0.5141776982927939,
+  "low": 0.45958141589352325,
+  "high": 0.5742007299538042
  },
- "output: how sure it is | new cards": {
-  "score": 0.5198601187386905,
-  "low": 0.45543458578386353,
-  "high": 0.5837419444094871
+ "dull: how sure the output is | new cards": {
+  "score": 0.5144495272861543,
+  "low": 0.4671705793047227,
+  "high": 0.562688216937175
  },
- "own card + move code | familiar cards": {
-  "score": 0.98734772762199,
-  "low": 0.9685820840078344,
+ "known: a betting code per card | new cards": {
+  "score": 0.5184953996289415,
+  "low": 0.4556911996926262,
+  "high": 0.5828077926223555
+ },
+ "known: a strength dial | new cards": {
+  "score": 0.9987461719315585,
+  "low": 0.9965273483318194,
   "high": 1.0
  },
- "own card + move code | new cards": {
-  "score": 0.5,
-  "low": 0.5,
-  "high": 0.5
+ "dull: shuffled labels | new cards": {
+  "score": 0.5103127879997428,
+  "low": 0.46846160555190364,
+  "high": 0.5499280404186694
+ },
+ "same side: two weak hands | new cards": {
+  "score": 0.5259892371003482,
+  "low": 0.4175491480613008,
+  "high": 0.6289300937125691
+ },
+ "same side: two strong hands | new cards": {
+  "score": 0.5504298941798942,
+  "low": 0.40843651795735125,
+  "high": 0.6910392493579628
  }
 }
