@@ -4,8 +4,9 @@
     final_test.py --open-the-sealed-half [workers]     the real thing, once, after the author's OK
 
 The real run refuses if it has already been done, if anything is uncommitted or unpushed, or if
-the open half or the rehearsal hasn't been looked at. Its result is committed whatever it says. If the drive drops out, start it again: finished
-networks are kept, and nothing is shown before all of them are done."""
+the open half or the rehearsal hasn't been done. Its result is committed whatever it says. If the
+drive drops out, start it again: finished networks are kept, and nothing is shown before all of
+them are done."""
 import json, subprocess, sys, time
 from pathlib import Path
 

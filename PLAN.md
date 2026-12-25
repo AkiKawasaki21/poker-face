@@ -227,7 +227,7 @@ The verdict for a setting is the outcome of at least 7 of 10 networks, otherwise
 
 Half of all spots in 5-rank Leduc, 8-rank Leduc and Liar's Dice, listed in `sealed.json`. Script 07 chose them from the
 solved games alone: spots are paired so both halves are equally useful, and a seeded coin seals one of each pair. A sealed
-spot is sealed at every stake. No network has been trained on these games yet.
+spot is sealed at every stake. The list was made and pushed before any network was trained on these games.
 
 Networks do train on every situation, because they have to know how to play. Sealed means no detector is trained, tuned or
 looked at there. One script, `scripts/final_test.py`, opens the sealed half. It learns from the open half only and gives the
@@ -299,3 +299,7 @@ chat. That review trained only 6-rank networks and never used the sealed half.
 11. **After the first full rehearsal of the final test** (6 ranks): the label "reads an extra signal" only asked for an
     interval above 50%, while a yes in section 7 must also beat every control. In type C networks a dull reader scored 66%,
     and three detectors at 61 to 70% got the label although the main test said no. Now the label has to clear the same bar.
+12. **The two-game networks were trained twice.** With 60,000 steps the median loss on 5-rank Leduc was 0.037, above the
+    target of 0.03. All ten were trained again from the same seeds with 100,000 steps (0.027), and the first ten are not
+    used. This was decided on the loss alone, before any detector had looked at them. They only serve the check on an unseen
+    game.

@@ -18,6 +18,7 @@ SIDE = ("layer 1", "layer 2", "definition A", "definition C", "2-then-4 stakes o
 TINY = ("2-then-4 stakes only", "two weak hands", "two strong hands")  # too few pairs to balance the betting odds
 VIEWS = ("raw inputs", "untrained", "shuffled")
 WAYS = ("learned Leduc, used on dice", "learned dice, used on Leduc")
+THIN = "networks where it had too little to learn from"
 USEFUL = 0.02  # "does it help?": at least this much fair score
 REPS = 4000
 
@@ -150,7 +151,7 @@ def detector_report(games: list) -> dict:
     for name, d in out.items():
         extra = draws_of(games, ("extra signal", name))[0]
         d["extra signal"], d["label"] = said(extra, LEVEL), label(d["checks"]["same cards"], extra, controls)
-    out["mismatch"]["networks where it had too little to learn from"] = sum(n["silent"] > 0 for networks in games for n in networks)
+    out["mismatch"][THIN] = sum(n["silent"] > 0 for networks in games for n in networks)
     return out
 
 
@@ -177,6 +178,7 @@ def other_game_report(networks: list, reps=REPS) -> dict:
         r = s[..., 0] / np.maximum(s[..., 1], 1e-9)
         each = [fair(r[:, 3 * i : 3 * i + 3]) for i in range(len(ways))]
         out[name] = interval(np.mean(each, 0), 95) | {w: interval(d, 95) for w, d in zip(ways, each)}
+    out["mismatch"][THIN] = sum(n.get("silent", 0) > 0 for n in networks)
     return out
 
 
@@ -216,6 +218,7 @@ def show(r: dict) -> None:
     for k, m in r["main"].items():
         print(f"\nType {k}: {m['verdict']}{'' if k in r['decides'] else '   (explains, never decides)'}   {play(*(f'{k}, {g}' for g in r['games']))}")
         print(f"  last layer, new cards {percent(m)}   familiar cards {percent(m['familiar cards'])}   judged at {m['spots']} spots"
+              + (f" ({', '.join(f'{n} in {g}' for g, n in m['spots per game'].items())})" if len(m["spots per game"]) > 1 else "")
               + (f"   LEFT OUT: {', '.join(m['left out'])}" if m["left out"] else ""))
         print("  controls, new / familiar cards: " + ", ".join(f"{n} {percent(c)} / {percent(c['familiar cards'])}" for n, c in m["controls"].items()))
         if "planted" in r:

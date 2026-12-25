@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def some_strategy(legal, seed=0):
     x = np.where(legal, np.random.default_rng(seed).random(legal.shape), 0)
-    return x / x.sum(1, keepdims=True)
+    return x / np.maximum(x.sum(1, keepdims=True), 1e-12)  # all 0 where no move is legal
 
 
 def test_move_values_and_losses_match_the_answer_key():
@@ -90,7 +90,7 @@ def test_right_moves_are_the_same_everywhere_even_next_to_one(device):
     rng, n = np.random.default_rng(0), 500
     odds = np.stack([some_strategy(rng.random((n, 4)) < 0.7, k) for k in range(3)])  # some rows have few moves
     odds[:, 0] = [0.5, 0.5, 0, 0]
-    odds = np.where(odds.sum(2, keepdims=True) > 0, np.nan_to_num(odds), 0.25)
+    odds = np.where(odds.sum(2, keepdims=True) > 0, odds, 0.25)
     orders = np.stack([np.argsort(rng.random((n, 4)), 1) for _ in range(3)])
     rows, u = rng.integers(0, n, (3, 4000)), rng.random((3, 4000))
     u[:, 0], rows[:, 0] = 1 - 1e-12, 0  # becomes exactly 1 as a 32-bit number
