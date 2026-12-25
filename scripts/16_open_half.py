@@ -14,9 +14,18 @@ from pokerface.report import PLANNED, decide, show, summarise
 from pokerface.study import REAL, run
 
 ROOT = Path(__file__).resolve().parents[1]
-# Why a control lies off 50%, found out before the sealed run (PLAN.md, section 7; LOG.md has more).
-# (type, control, "new cards" or "familiar cards"): reason
-WHY = {}
+# Why a control lies off 50%, found out before the sealed run (PLAN.md, section 7). Script 19 tested
+# these reasons. (type, control, "new cards" or "familiar cards"): reason
+WHY = {
+    ("B", "output curve", "new cards"):
+        "Harmless: it leans the wrong way. Every reader leaves out the cards it judges, but the weights even out all cards together. "
+        "So what the judged cards lack, the others have. This pulls dull traces below 50%, in all eight groups of networks we checked. "
+        "It is gone when nothing is left out.",
+    ("B", "highest sureness", "familiar cards"):
+        "A small rest. The weights even out logarithms, and this reader sees the plain scale. On logarithms it is gone.",
+    ("B", "untrained", "familiar cards"):
+        "A faint fingerprint of the own card, which any network carries. It only helps with cards the reader knows, and it is gone with "
+        "the card hidden. The practice game shows it too."}
 
 
 def outlook(games: list, tries=200) -> dict:

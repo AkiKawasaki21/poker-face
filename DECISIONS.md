@@ -1,6 +1,6 @@
 # DECISIONS
 
-Real choices only. I carry on with my pick until you write an answer. All nine below are answered.
+Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 9 are answered, **number 10 is open**.
 
 ---
 
@@ -148,3 +148,27 @@ have the quick test's code, so I can't tell why.
 **Your answer (25 December 2026):** a. Extra detail from the author: the quick test also fed the private number in as 15
 on/off inputs (above 1/16, above 2/16 and so on). Without them, its simple detector flags 87%, 5% and 86%. Not chased
 further.
+
+---
+
+## 10. A change to the main test, before the sealed half is opened
+
+The first look at the open half showed a hole in the test. Self-taught networks bet weak hands a little less firmly than
+strong ones. That is no bluff signal, but it leaves traces inside. We put invented activity that knows *nothing* of weak or
+strong on the same networks, and it still scored up to 63%. The dull readers kept this from becoming a false yes. But in 179
+of 320 such studies the test ended UNCLEAR instead of NO.
+
+- **a.** Weigh the comparisons so that weak and strong hands want to bet equally firmly on average (PLAN.md, section 7, step
+  8). The same invented activity then scores 49 to 52%, and the test says NO in all 320 studies.
+- **b.** Keep the scoring of STOP 1.
+- **c.** Count a yes only if both ways of scoring say yes. The strictest choice.
+
+**Know this before you choose: (a) makes a yes for the self-taught networks more likely.** If the sealed half is like the
+open half, "yes, but faint" comes out in about 92% of cases with (a), and in about 49% with (b) or (c). Otherwise the answer
+is "card by card". The score is the same 57% every time. The difference is the bar: a yes must also beat every dull reader,
+and with (b) one of them stands at 54%. For the networks that copy perfect play a yes is unlikely either way (1 to 2%).
+
+**My pick: a.** It repairs the test itself, and I chose it by invented networks where the right answer is known. But I made
+the change after seeing the open half, so it has to be your call. Both results will be reported whichever you pick.
+
+**Your answer:**

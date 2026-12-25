@@ -39,6 +39,8 @@ network "doesn't know". We checked this with networks that were taught to know (
 
 ## 3. What we already know (exploration only)
 
+These numbers were measured with the scoring of STOP 1, without step 8 of section 7, unless they say otherwise.
+
 - **Quick test (3 ranks):** pattern reproduced. The simple detector flags 89% of bluffs, but also 90% of honest moves made
   with the same cards. The better one, on the last layer, flags 81% and 6% (script 03).
 - **First pilot (3 ranks): withdrawn.** Its 65% was matched by a reader that sees only which move was made (LOG.md).
@@ -47,15 +49,18 @@ network "doesn't know". We checked this with networks that were taught to know (
   (script 09).
 - **Would it find a signal that is there?** We planted the easiest kind: the same small push whenever a weak hand is bet. At
   5% of the size of the usual betting step the rule below says yes in 62% of tries, at 10% in 86%, at 15% always (script 11).
-- **Would it invent one?** One false yes in 600 made-up studies with nothing to find. In 9,000 coin-flip studies the interval
-  lay above 50% in 0.7 to 1.6% of them (script 12).
+- **Would it invent one?** One false yes in 900 made-up studies with nothing to find, and in 9,000 coin-flip studies the
+  interval lay above 50% in 0.6 to 1.7% of them (script 12). With dull activity on the output curves of our real networks,
+  the answer was NO in all 320 studies (script 18).
 
-- **What does a no mean?** (script 13) We trained 6-rank networks with one extra output on the last hidden layer and threw it
-  away before the test. Asked "am I bluffing?", they were right 99.7% of the time, and the test still said NO: 55% [50, 60] on
-  new cards. With 5 times the weight on that question it said UNCLEAR: 62% [57, 69]. Asked "does my move misrepresent my
-  hand?" (weak and bet, or strong and check), they were right 98.9% of the time and the test said YES: 79% [74, 84]. The first
-  answer follows from adding up "weak" and "bet"; the second doesn't. So the test does see a real learned signal, and a no
-  only rules out an extra one.
+- **What does a no mean?** (script 13) We trained 6-rank networks with one extra output on the last hidden layer and threw
+  it away before the test. Asked "am I bluffing?", they were right 99.7% of the time, and the test still said NO: 55% [50,
+  60] on new cards. With 5 times the weight on that question it said UNCLEAR: 62% [57, 69]. Asked "does my move misrepresent
+  my hand?" (weak and bet, or strong and check), they were right 98.9% of the time and the test said YES: 79% [74, 84]. The
+  first answer follows from adding up "weak" and "bet"; the second doesn't. So the test does see a real learned signal, and
+  a no only rules out an extra one. With the weights of section 7, step 8, which came later, two of the three words stay the
+  same. "Am I bluffing?" now gets CARD BY CARD: 53% [47, 59] on new cards and 71% [65, 77] on familiar ones. So these
+  networks hold the answer in a separate code for every card.
 
 3-rank and 6-rank Leduc are used up. They never count towards a yes or no below.
 
@@ -321,10 +326,20 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     moments were wrong, and a safety check stopped the run on the open half. Now the gap is halved 16 times, asking the
     network itself each time. All 80 Leduc networks then make the expected move every time, within 1% of the wanted
     preference. Type A, C and D networks hardly change.
-14. **Same output curve** (section 7, step 8, and three more controls). This is the only change to how the answer is decided,
-    and it needs the author's yes (DECISIONS.md, 10). On the open half, some dull readers were off 50%, and the plan asks to
-    find out why. The reason: self-taught networks are less sure of betting weak hands, so the shape of the output gives
-    weak hands away. The plan had no control for that. Script 18 then showed that activity which knows nothing of weak or
-    strong can score up to 63% that way. The old rule never turned it into a false yes, but it couldn't say NO either. The
-    reader is unchanged, and so is the rule for a yes. Only the pairs count differently in the score. The old scoring is
-    still reported.
+14. **Same output curve** (section 7, step 8, and three more controls). This is the only change to how the answer is
+    decided, and it needs the author's yes (DECISIONS.md, 10). It was made after the first look at the open half; the sealed
+    half is untouched.
+    - **Why:** some dull readers were off 50%, and the plan asks to find out why. Self-taught networks are less sure of
+      betting weak hands, so the shape of the output gives weak hands away. The plan had no control for that. Activity which
+      knows nothing of weak or strong can score up to 63% that way (script 18). The old rule never turned it into a false
+      yes, but in more than half of such studies it couldn't say NO either.
+    - **What stays:** the reader, the rule for a yes and the line at 55%. Only the pairs count differently in the score. The
+      old scoring is still reported.
+    - **It makes a yes for type B more likely.** If the sealed half is like the open half, "yes, but faint" comes out in
+      about 92% of cases, against 49% with the old scoring. The score is the same, 57%. But the old scoring must also beat a
+      dull reader at 54%, which the weights bring down to 48%.
+    - **Type C's word changes** from NO to CARD BY CARD, on the open half and in the rehearsal. On new cards it is still at
+      52 to 54%.
+    - **Reviewed** by a separate Claude agent, which found a sixth fact we had missed, two invented worlds that get past the
+      weights, and a rare case in which the weights could silently turn into nothing. The fact and a control were added and
+      the case is ruled out. We also found that weighing fails if the curves are too different, so that now ends in UNCLEAR.

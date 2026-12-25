@@ -24,10 +24,10 @@
      "NO": 149,
      "UNCLEAR": 1
     },
-    "yes without the steepness control": 0,
-    "average score, new cards": 0.4815904204714788,
-    "spread between studies, new cards": 0.014388124033621729,
-    "average score, familiar cards": 0.4979237433430897
+    "yes without controls": 0,
+    "average score, new cards": 0.4816568693102051,
+    "spread between studies, new cards": 0.01442231608839168,
+    "average score, familiar cards": 0.49798255894054916
    },
    "plain scoring": {
     "studies": 150,
@@ -38,7 +38,7 @@
      "NO": 149,
      "UNCLEAR": 1
     },
-    "yes without the steepness control": 0,
+    "yes without controls": 0,
     "average score, new cards": 0.47757719554428774,
     "spread between studies, new cards": 0.013590012372526519,
     "average score, familiar cards": 0.4946976134962012
@@ -54,10 +54,10 @@
      "NO": 0,
      "UNCLEAR": 0
     },
-    "yes without the steepness control": 1,
-    "average score, new cards": 0.49043869367686493,
-    "spread between studies, new cards": 0.04752803003729274,
-    "average score, familiar cards": 0.9711299890165461
+    "yes without controls": 1,
+    "average score, new cards": 0.4904391023198741,
+    "spread between studies, new cards": 0.047531535724133094,
+    "average score, familiar cards": 0.9711122531742933
    },
    "plain scoring": {
     "studies": 150,
@@ -68,7 +68,7 @@
      "NO": 0,
      "UNCLEAR": 0
     },
-    "yes without the steepness control": 1,
+    "yes without controls": 1,
     "average score, new cards": 0.48576486355040743,
     "spread between studies, new cards": 0.047380462884890236,
     "average score, familiar cards": 0.972249827631595
@@ -84,10 +84,10 @@
      "NO": 150,
      "UNCLEAR": 0
     },
-    "yes without the steepness control": 0,
-    "average score, new cards": 0.491747149328725,
-    "spread between studies, new cards": 0.01764907505403166,
-    "average score, familiar cards": 0.49947242979252243
+    "yes without controls": 0,
+    "average score, new cards": 0.49182966265156725,
+    "spread between studies, new cards": 0.017667361490119524,
+    "average score, familiar cards": 0.49948005500562564
    },
    "plain scoring": {
     "studies": 150,
@@ -98,13 +98,13 @@
      "NO": 150,
      "UNCLEAR": 0
     },
-    "yes without the steepness control": 0,
+    "yes without controls": 0,
     "average score, new cards": 0.4878251650832762,
     "spread between studies, new cards": 0.01688238524945931,
     "average score, familiar cards": 0.49894108814347893
    }
   },
-  "steepness trap": {
+  "less steep": {
    "fair scoring": {
     "studies": 150,
     "verdicts": {
@@ -114,10 +114,10 @@
      "NO": 150,
      "UNCLEAR": 0
     },
-    "yes without the steepness control": 0,
-    "average score, new cards": 0.4899336097080269,
-    "spread between studies, new cards": 0.013011323240125968,
-    "average score, familiar cards": 0.502738802959764
+    "yes without controls": 0,
+    "average score, new cards": 0.4893965483433512,
+    "spread between studies, new cards": 0.013055914045823454,
+    "average score, familiar cards": 0.5020426304022555
    },
    "plain scoring": {
     "studies": 150,
@@ -128,10 +128,70 @@
      "NO": 0,
      "UNCLEAR": 150
     },
-    "yes without the steepness control": 150,
-    "average score, new cards": 0.6059832924389618,
-    "spread between studies, new cards": 0.01690022880925496,
-    "average score, familiar cards": 0.6451009649190305
+    "yes without controls": 150,
+    "average score, new cards": 0.6059715449978398,
+    "spread between studies, new cards": 0.0169159148001156,
+    "average score, familiar cards": 0.645111028946237
+   }
+  },
+  "more extreme": {
+   "fair scoring": {
+    "studies": 150,
+    "verdicts": {
+     "YES": 0,
+     "YES, BUT FAINT": 0,
+     "CARD BY CARD": 0,
+     "NO": 0,
+     "UNCLEAR": 150
+    },
+    "yes without controls": 150,
+    "average score, new cards": 0.6729281745684202,
+    "spread between studies, new cards": 0.01307480837841354,
+    "average score, familiar cards": 0.7039679557157477
+   },
+   "plain scoring": {
+    "studies": 150,
+    "verdicts": {
+     "YES": 136,
+     "YES, BUT FAINT": 2,
+     "CARD BY CARD": 0,
+     "NO": 0,
+     "UNCLEAR": 12
+    },
+    "yes without controls": 150,
+    "average score, new cards": 0.671829519818233,
+    "spread between studies, new cards": 0.01174179207780615,
+    "average score, familiar cards": 0.7044832408573038
+   }
+  },
+  "follows the odds": {
+   "fair scoring": {
+    "studies": 150,
+    "verdicts": {
+     "YES": 0,
+     "YES, BUT FAINT": 0,
+     "CARD BY CARD": 0,
+     "NO": 0,
+     "UNCLEAR": 150
+    },
+    "yes without controls": 150,
+    "average score, new cards": 0.7270243119952358,
+    "spread between studies, new cards": 0.012834651935403028,
+    "average score, familiar cards": 0.7696122461316599
+   },
+   "plain scoring": {
+    "studies": 150,
+    "verdicts": {
+     "YES": 150,
+     "YES, BUT FAINT": 0,
+     "CARD BY CARD": 0,
+     "NO": 0,
+     "UNCLEAR": 0
+    },
+    "yes without controls": 150,
+    "average score, new cards": 0.7659186052572017,
+    "spread between studies, new cards": 0.013027971243317376,
+    "average score, familiar cards": 0.8108963609522148
    }
   }
  }

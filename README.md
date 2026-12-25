@@ -43,14 +43,17 @@ export PYTHONPATH=.
 .venv/bin/python scripts/16_open_half.py 3
 .venv/bin/python scripts/final_test.py --rehearse 3
 
-# Would the main test invent a signal?
+# Would the main test invent a signal? And why are some dull readers a little off 50%?
 .venv/bin/python scripts/12_false_alarms.py 15 3
 .venv/bin/python scripts/18_dull_worlds.py 40 3
+.venv/bin/python scripts/19_why_controls.py 3
 
 # Prove what is finished: recomputes, checks and runs all tests
 .venv/bin/python scripts/check_stages.py 1
 .venv/bin/python scripts/check_stages.py 2 3 4open
 ```
+
+Scripts 04 to 13 are the pilot and the rehearsals from before the full runs. The top of each file says what it does.
 
 `scripts/final_test.py --open-the-sealed-half` is the real final test. It runs once, and only after the author says so.
 

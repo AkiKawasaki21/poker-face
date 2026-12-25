@@ -141,6 +141,8 @@ def main_tests(r):
         check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
               f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}] on {v['spots']} spots")
         check(f"controls, type {kind}", set(v["controls"]) >= CONTROLS and all(map(has_interval, v["controls"].values())))
+        check(f"weighing the pairs, type {kind}", set(v["kept after weighing"]) == set(r["games"]),
+              ", ".join(f"{100 * x:.0f}% of their worth kept in {g}" for g, x in v["kept after weighing"].items()))
         old = v["plain scoring"]
         check(f"main test, type {kind}, scored as planned at STOP 1", has_interval(old) and old["verdict"] in VERDICTS, old["verdict"])
     check("types C and D don't decide", r["decides"] == ["A", "B"])
@@ -156,6 +158,16 @@ def final(f):
     detectors(f, ("A", "B", "C", "D"))
 
 
+def false_alarms():
+    """Would the main test invent a signal? (scripts 12 and 18)"""
+    made_up, curves = load("12_false_alarms.json"), load("18_dull_worlds.json")
+    studies = [x["fair scoring"] for x in made_up["invented networks"].values()]
+    yes, n = sum(x["verdicts"]["YES"] + x["verdicts"]["YES, BUT FAINT"] for x in studies), sum(x["studies"] for x in studies)
+    check("invented networks: a false yes in at most 1% of studies", n >= 600 and yes <= 0.01 * n, f"{yes} in {n}")
+    words = [v for kind in curves["types"].values() for world in kind.values() for v in world["fair scoring"]["verdicts"]]
+    check("dull activity on real output curves never passes", len(curves["types"]) == 4 and set(words) <= {"NO", "UNCLEAR"}, ", ".join(sorted(set(words))))
+
+
 def stage4open():
     r, f = load("stage4_open.json"), load("final_rehearsal.json")
     check("stage4_open.json and final_rehearsal.json exist", r is not None and f is not None)
@@ -165,6 +177,8 @@ def stage4open():
     print("  open half of the study")
     check("both games, 10 networks each", r["games"] == ["leduc5", "leduc8"] and r["networks per game"] >= 10 and r["mode"] == "open")
     main_tests(r)
+    false_alarms()
+    check("the reasons for controls off 50% were tested (script 19)", load("19_why_controls.json") is not None)
     for control, why in r["controls off 50%"].items():
         check(f"control off 50% on the open half is explained: type {control}", bool(why), why)
     detectors(r, ("A", "B"))

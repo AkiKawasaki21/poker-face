@@ -371,7 +371,7 @@ steep the output is had 54.3%. The plan says to find out why a control is off be
   is right (58%).
 - **Can dull traces fool the test? Yes** (script 18). We kept the real output curves and replaced the activity inside with
   invented units that know nothing of weak or strong. With the scoring of STOP 1 they get up to 63%. The controls stopped
-  this from becoming a false yes, but 103 of 160 such studies ended UNCLEAR instead of NO.
+  this from becoming a false yes, but 179 of 320 such studies ended UNCLEAR instead of NO.
 
 **What we tried against it, and threw away:**
 
@@ -387,7 +387,80 @@ steep the output is had 54.3%. The plan says to find out why a control is off be
   fact.
 
 **What works: weigh the pairs so that weak and strong hands have the same output curve on average** (entropy balancing, a
-textbook method). Nothing has to be learned for it. The reader stays as it was; only the pairs count differently in the
-score. Every single dull fact falls to about 50% in all four network types. In dull worlds the answer is NO (script 18), and
-signals planted in the real networks are found as well as before. This is now step 8 of the main test (PLAN.md, section 7),
-and the author decides on it before the sealed half is opened (DECISIONS.md, 10). The old scoring is reported next to it.
+textbook method). The reader stays as it was; only the pairs count differently in the score. Dull facts fall to about 50% in
+all four network types, invented dull activity gets 49 to 52% on new cards and NO in all 320 studies (script 18), and
+signals planted in networks of types A and B are found as well as before. This is now step 8 of the main test (PLAN.md,
+section 7), and the author decides on it before the sealed half is opened (DECISIONS.md, 10). The old scoring is reported
+next to it.
+
+### A separate agent reviews the new scoring and finds real gaps
+
+The final test runs only once, so another Claude agent looked for holes in the new scoring before it was used. It found
+nothing that breaks the test. These gaps were real, and all were closed before the open half was measured again:
+
+- **A sixth fact was missing:** how steep the output is exactly where the network changes its mind. Even after weighing, it
+  still gave weak hands away in type C (57% on new cards, 60% on familiar ones). Now it is evened out too.
+- **The weights only work for traces that follow the facts in a straight line.** We built two invented worlds that get past
+  them: weak hands have more *extreme* output curves, or curves that follow the betting odds the other way round. There the
+  main reader gets 67 and 73%, and the scoring of STOP 1 with its steepness control says yes in 288 of 300 studies. A new
+  control that also sees squares and products catches both: UNCLEAR in 300 of 300 (script 12). In our real networks nothing
+  like that shows.
+- **A silent failure:** with extreme curves, all weights on one side could shrink to nothing, and that network's spots
+  vanished without an error. It never happened, but now it can't: the sums are done in logarithms, and a missing fact stops
+  the run.
+- **Script 18 could only find what we had thought of,** because its units knew only the facts on our list. Now half of its
+  studies use units that follow the whole output curve. The answer is still NO every time.
+- **The change moves the odds of the answer,** and the plan didn't say so. Now it does (section 13, item 14), and so does
+  DECISIONS.md, 10.
+
+**Found on the way: weighing fails if the output curves are too different.** The 6-rank networks taught "am I bluffing?"
+with 5 times the weight (script 13) suddenly got a YES. Their output is so much steeper for weak hands that their
+comparisons kept only 29% of their worth after weighing, and invented dull activity on the same curves averaged up to 61% (a
+one-off check, not kept as a script). So there is now no verdict if weighing costs more than half. Those networks are back
+at UNCLEAR. In the study, types A, B and D keep 93 to 100%, type C 67 to 72%.
+
+### Why three controls are still a little off 50% (script 19)
+
+All three are in type B, whose intervals are the narrowest (about 2 points either way). With 72 intervals, chance alone
+would put three or four outside. Two of them also show in the practice game, so we looked for reasons and tested them:
+
+- **Output curve, new cards: 48% [46, 50].** Harmless, it leans the wrong way. Every reader leaves out the cards it judges,
+  but the weights even out all cards together. So what the judged cards lack, the others have. In all eight groups of
+  networks (four types, two games) the score drops when cards are left out, and it is 50 to 56% when nothing is. This can
+  hide a dull trace, but not fake a signal.
+- **Highest sureness, familiar cards: 52% [50, 54].** A small rest: the weights even out logarithms, and this reader sees
+  the plain scale. On logarithms it is at 51% [49, 53].
+- **Untrained network, familiar cards: 53% [51, 54].** A faint fingerprint of the own card, which only helps with cards the
+  reader knows. With the card hidden it is at 51% [49, 53], with new cards at 50%. The practice game shows the same (54%,
+  49%, 49%).
+
+### The open half with the final scoring (script 16). Exploration, not the answer
+
+| Type | New cards | Familiar cards | Verdict | Same with the scoring of STOP 1 |
+|---|---|---|---|---|
+| A, copies perfect play | 55% [49, 61] | 57% [50, 63] | NO | NO, 54% [48, 61] |
+| B, taught itself | 57% [54, 60] | 69% [66, 71] | YES, BUT FAINT | YES, BUT FAINT, 57% [55, 60] |
+| C, plus "am I bluffing?" | 54% [46, 62] | 67% [60, 74] | CARD BY CARD | NO, 56% [50, 62] |
+| D, plus "does my move misrepresent my hand?" | 78% [72, 83] | 96% [93, 98] | YES | YES, 78% [72, 83] |
+
+- **Type B is close to the line.** A yes needs 55% and it has 57%. 19 of its 20 networks are above 50%. The signal grows
+  from layer to layer: 52, 54, 57%.
+- **What will the sealed half say?** We drew spots and networks again, 200 times, as if it were just like the open half.
+  Type B: "yes, but faint" in 92% with the final scoring and 49% with the old one, otherwise CARD BY CARD. The score is the
+  same. But the old scoring also has to beat a dull reader at 54%, which the weights bring down to 48%. Type A: a yes in 1
+  to 2%.
+- **Not simply a strength dial.** Asked to order two *weak* hands in type B, the reader gets it wrong more often than right:
+  44% [40, 49].
+- **Detectors.** The two simplest ones read the hand only: the simple one flags 94 to 95% of bluffs, but also 92 to 95% of
+  honest moves with the same cards. The others add up "weak hand" and "about to bet". One detector reads an extra signal,
+  the mismatch detector in type B (56% [54, 59]). But it is a poor bluff detector (fair score 63%, against 84% for the added
+  signals) and adds nothing to them (+0.3 points).
+- **A game never seen in training:** no detector carries over from poker to dice or back (48 to 50%). Only "belief vs move"
+  gets 59% [57, 63], and it is told the move.
+
+### The final test, rehearsed once more on 6 ranks
+
+The whole script ran from start to end in 3 minutes, with the final scoring: A NO (53%), B CARD BY CARD (56%, familiar cards
+71%), C CARD BY CARD (52%, 75%), D YES (72%). The words are the same as in the first rehearsal, except for type C, which was
+NO. The smallest planted signal found reliably was 15% of the usual betting step in types A and C and 5% in B and D. That is
+one small game with 24 to 32 spots; the real test has about twice as many.
