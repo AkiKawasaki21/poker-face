@@ -263,7 +263,9 @@ public card is nearly always in the open half.
 
 - Every interval resamples whole spots, with everything in them, and networks too. Never single moves. 4,000 resamples.
 - Sealed and usable for the main test: 18 spots in 5-rank and 33 in 8-rank Leduc (script 07). Judging by the rehearsal, the
-  pooled score will be good to about ±8 points at 97.5% (script 11), so a score under about 60% will rarely become a yes.
+  pooled score will be good to about ±8 points at 97.5% (script 11), so for type A a score under about 60% will rarely
+  become a yes. Self-taught networks mix more hands and give more comparisons. On the open half their score was good to
+  about ±3 points (script 16), so there 57% can be enough.
 - Only the two main tests decide the answer. Everything else is labelled secondary.
 - Every number in the README and the paper is written by a script.
 
