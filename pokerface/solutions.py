@@ -7,12 +7,10 @@ from pathlib import Path
 import numpy as np
 
 from . import cfr
-from .tree import leduc, liars_dice
+from .tree import STAKES, STANDARD, leduc, liars_dice
 
 PASSES = 20_000  # doubled until the strategy passes the mark; only two 3-rank games need it
 MAX_LOSS = 1e-5  # chips per hand lost to a perfect opponent (PLAN.md, section 4)
-STANDARD = (2, 4)  # the author's stakes: bets of 2, then 4
-STAKES = tuple((a, b) for a in (1, 2, 3) for b in (2, 4, 6, 8))  # includes the standard ones
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
@@ -44,7 +42,7 @@ def leduc_solution(ranks: int, stake: tuple = STANDARD):
     return g, _load_or_solve(g, leduc_name(ranks, stake))
 
 
-def dice_solution():
-    """(game, strategy) for Liar's Dice with one die each."""
-    g = liars_dice()
-    return g, _load_or_solve(g, "liars_dice")
+def dice_solution(sides: int = 6):
+    """(game, strategy) for Liar's Dice with one die each. 4-sided dice are for rehearsals."""
+    g = liars_dice(sides)
+    return g, _load_or_solve(g, "liars_dice" if sides == 6 else f"liars_dice{sides}")

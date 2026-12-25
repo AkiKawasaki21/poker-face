@@ -54,9 +54,10 @@ def usable_hands(net, f, n_u) -> tuple:
     return r, Hands(odds[keep], f.table[r], f.spot[r], f.hand[r], f.strength[r], f.bluff[r], f.strong[r], m[keep])
 
 
-def look_inside(net, f, rows, h: Hands, p: Pairs, readers) -> dict:
+def look_inside(net, f, rows, h: Hands, p: Pairs, readers, average=True) -> dict:
     """{reader: [pair, hand, move, feature]} average activity at the moments when the network
-    is equally sure of its move with both hands of a pair.
+    is equally sure of its move with both hands of a pair. Without averaging there is one more
+    axis, for the five moments: [pair, hand, move, moment, feature].
 
     `readers(who, x, bet, logits, acts)` names the things a reader could look at, one line
     per moment. `who` is the position in `rows`."""
@@ -68,7 +69,8 @@ def look_inside(net, f, rows, h: Hands, p: Pairs, readers) -> dict:
     if ((moves[0] == RAISE) != bet).mean() > 0.001:
         raise ValueError("the network doesn't make the expected move at these private numbers")
     seen = readers(who, x, bet, logits[0], [a[0] for a in acts])
-    return {k: X.astype(np.float64).reshape(*u.shape, -1).mean(3) for k, X in seen.items()}
+    seen = {k: X.astype(np.float64).reshape(*u.shape, -1) for k, X in seen.items()}
+    return {k: X.mean(3) for k, X in seen.items()} if average else seen
 
 
 def last_layer(who, x, bet, logits, acts) -> dict:

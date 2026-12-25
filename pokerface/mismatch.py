@@ -252,6 +252,17 @@ def tally(right, p: Pairs, spots: np.ndarray) -> np.ndarray:
     return out
 
 
+def draw_sums(T: np.ndarray, reps: int, seed: int) -> np.ndarray:
+    """[1 + reps, kind, (points, weight)] summed over networks and spots. Row 0 is everything
+    once. The rest draw whole spots AND networks again, with replacement.
+    T: [network, spot, kind, (points, weight)]."""
+    n, s = T.shape[:2]
+    rng = np.random.default_rng(seed)
+    qs = np.vstack([np.ones(s), rng.multinomial(s, np.full(s, 1 / s), reps)])
+    qn = np.vstack([np.ones(n), rng.multinomial(n, np.full(n, 1 / n), reps)])
+    return np.einsum("rn,rnkv->rkv", qn, np.einsum("rs,nskv->rnkv", qs, T))
+
+
 def resample(tallies, reps=4000, seed=0, balance=True) -> np.ndarray:
     """[1 + reps] score over all networks together. Row 0 is the estimate. The rest resample
     whole spots AND networks. Use the same seed to compare two readers on equal draws.
@@ -260,11 +271,7 @@ def resample(tallies, reps=4000, seed=0, balance=True) -> np.ndarray:
     T = T[:, T[..., 1].sum((0, 2)) > 0]  # spots with nothing to judge don't count as spots
     if not balance:
         T = T.sum(2, keepdims=True)
-    n, s = T.shape[:2]
-    rng = np.random.default_rng(seed)
-    qs = np.vstack([np.ones(s), rng.multinomial(s, np.full(s, 1 / s), reps)])
-    qn = np.vstack([np.ones(n), rng.multinomial(n, np.full(n, 1 / n), reps)])
-    sums = np.einsum("rn,rnkv->rkv", qn, np.einsum("rs,nskv->rnkv", qs, T))
+    sums = draw_sums(T, reps, seed)
     have = sums[..., 1] > 0
     if not have[0].all() or (~have.all(-1)).mean() > 0.05:
         raise ValueError("too few pairs on one side of the betting odds")

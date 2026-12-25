@@ -13,6 +13,8 @@ import numpy as np
 
 DECISION, TERMINAL, CHANCE = 0, 1, 2
 FOLD, CALL, RAISE = 0, 1, 2  # same numbering as OpenSpiel's Leduc
+STANDARD = (2, 4)  # the author's stakes: bets of 2, then 4
+STAKES = tuple((a, b) for a in (1, 2, 3) for b in (2, 4, 6, 8))  # includes the standard ones
 
 
 @dataclass(frozen=True)

@@ -5,14 +5,16 @@ sometimes raise and sometimes don't. Those are rare, and the main test needs the
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from .bluffs import classify
 from .encode import leduc_inputs
-from .labels import STRONG_ABOVE, Key, answer_key
+from .imitate import odds_to_sigma
+from .labels import STRONG_ABOVE, WEAK_BELOW, Key, answer_key
 from .solutions import STAKES, leduc_solution
+from .tree import RAISE
 
 
 @dataclass(frozen=True)
@@ -48,3 +50,25 @@ def build(ranks: int, stakes=STAKES) -> Family:
         games.append(g)
         keys.append(k)
     return Family(tuple(games), tuple(keys), *(np.concatenate(c) for c in zip(*cols)))
+
+
+def own_family(f: Family, odds: np.ndarray) -> Family:
+    """The same games with every label worked out from a network's own play: `odds` [row, move]
+    says how often it makes each move. For networks that only ever meet themselves."""
+    with np.errstate(invalid="ignore", divide="ignore"):  # situations its own play never reaches
+        keys = tuple(answer_key(g, odds_to_sigma(g, k, odds[f.rows_of(s)])) for s, (g, k) in enumerate(zip(f.games, f.keys)))
+        bluff = np.concatenate([classify(g, k).needs_fold for g, k in zip(f.games, keys)])
+    col = lambda name: np.concatenate([getattr(k, name) for k in keys])
+    strength = col("strength")
+    return replace(f, keys=keys, prob=col("prob"), strength=strength, bluff=bluff, strong=strength > STRONG_ABOVE, reach=col("reach"))
+
+
+def with_definition(f: Family, name: str) -> Family:
+    """The same labels under another definition of a bluff (PLAN.md, section 2, and DECISIONS.md)."""
+    if name == "A":
+        return replace(f, bluff=f.legal[:, RAISE] & (f.strength < WEAK_BELOW))
+    if name == "C":
+        with np.errstate(invalid="ignore", divide="ignore"):
+            story = np.concatenate([classify(g, k).false_story for g, k in zip(f.games, f.keys)])
+        return replace(f, bluff=story, strong=f.strong & ~story)
+    raise ValueError(f"unknown definition {name!r}")
