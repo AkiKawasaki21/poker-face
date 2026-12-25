@@ -252,8 +252,8 @@ it failed, and took three changes. Exact loss on 6 ranks unless noted:
 
 - **Why version 1 still failed: lag.** On a table, random misplays of up to 10% did little harm. But play that trails the aim by a
   few rounds made it circle, exactly as the network did (1.0 to 1.2). Hence version 2.
-- **What didn't help:** stronger or weaker pull towards even play, a higher learning rate, twice the rounds with half the training,
-  spending three quarters of the training on mistakes.
+- **What didn't help:** stronger or weaker pull towards even play, a higher learning rate, twice the rounds with half the
+  training, spending three quarters of the training on mistakes.
 - **Found by a test:** a seed's network depended on which other seed was trained next to it, because both used the first one's
   private numbers. Fixed.
 - **Found by a crash:** a private number just below 1 can round up to exactly 1. That happens about once per network. Fixed.
@@ -278,3 +278,19 @@ Timed before the full runs on the 6-rank practice networks, with other projects 
   On the processor, training still gives the same networks as before, bit for bit.
 - More training steps than in the first rehearsal (30,000 instead of 12,000) cut type A's loss on 6 ranks from 0.055 to 0.020.
   Type C reaches 0.027, type D 0.032 (just over the target of 0.03), type B 0.106.
+
+### Stage 4: a separate agent reviews the final test's code before it is ever run
+
+The final test can run only once, so a Claude agent that hadn't seen the code before went through it. It found no way for a sealed
+spot to reach anything that learns. It did find:
+
+- **A crash after all the measuring was done.** In a two-game network with too few clean comparisons, detector 7 is missing, and
+  the report didn't expect that. Fixed, with a test.
+- **A lean in detector 4's score.** Its main-test score sat below 50% with nothing to find: 46.9% in our own check with strong
+  noise. The cause is its curved response. Turning the extra part around instead of taking it out cancels that: 51.3%.
+- **A promise not kept.** The plan says the detectors' usual checks also cover Liar's Dice. The code left that out. Added.
+- **One thin game could void the whole verdict.** Now that game is left out and named.
+- Smaller things: partial results are now thrown away if a network, a solved game or the sealed list changes; controls that are
+  off with familiar cards must be explained too; how well the networks play is shown next to every result.
+- **Found by the new tests:** in a dice game, a strong hand hardly ever calls "liar", so detector 6 sometimes had nothing to
+  learn "strong" from and crashed. Now a reader with only one kind of example learns nothing.

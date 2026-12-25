@@ -160,8 +160,8 @@ above 0.
    pairs where the weak hand is bet more often than the strong one, half to pairs where it is bet less often.
 8. All 10 networks of a game count together, so a spot weighs more if more networks have something to judge there. Then the
    two games are averaged by their number of judged spots. If one game has nothing to judge, or too few pairs of one kind to
-   balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the weaker game: its readers learn from about 20 comparisons at 8 spots,
-   against 82 at 24 in the 8-rank game.
+   balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the
+   weaker game: its readers learn from about 20 comparisons at 8 spots, against 82 at 24 in the 8-rank game.
 
 Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%. Types C and D
 are scored in exactly the same way, next to them, to help read the answer. They never decide it. The rule
@@ -231,8 +231,9 @@ spot is sealed at every stake. No network has been trained on these games yet.
 Networks do train on every situation, because they have to know how to play. Sealed means no detector is trained, tuned or
 looked at there. One script, `scripts/final_test.py`, opens the sealed half. It learns from the open half only and gives the
 verdicts of section 7 and the labels and "does it help" answer of section 6. It runs once: it refuses if a result exists, if
-there are uncommitted changes, or if the open half or the rehearsal hasn't been done. Its output is committed whatever it says. Stages 5 and 6 come after it, so they may
-measure on the sealed half (never learn from it), and they can't change those verdicts.
+there are uncommitted changes, or if the open half or the rehearsal hasn't been done. Its output is committed whatever it
+says. Stages 5 and 6 come after it, so they may measure on the sealed half (never learn from it), and they can't change
+those verdicts.
 
 **One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game, with
 5-sided dice in the place of Liar's Dice. Both are outside the study. Then the work stops, and the sealed half stays shut
