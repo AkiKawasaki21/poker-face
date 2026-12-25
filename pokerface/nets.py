@@ -1,33 +1,49 @@
-"""Small ReLU networks, trained many seeds at a time with batched matrices."""
+"""Small ReLU networks, trained many seeds at a time with batched matrices.
+
+Networks in one Ensemble share nothing: each has its own weights and its own
+stream of training data, so a seed gives the same network whatever it is
+grouped with.
+"""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
 
+WIDTH, DEPTH = 128, 3
+ILLEGAL = -1e9
+
+
+def init_weights(seed: int, sizes: list) -> list:
+    """He-style uniform start, one (weights, bias) pair per layer."""
+    out = []
+    for k, (a, b) in enumerate(zip(sizes[:-1], sizes[1:])):
+        gen = torch.Generator().manual_seed(int(seed) * 1000 + k)
+        bound = ((1.0 if k == len(sizes) - 2 else 6.0) / a) ** 0.5
+        out.append(((torch.rand(a, b, generator=gen) * 2 - 1) * bound, torch.zeros(1, b)))
+    return out
+
 
 class Ensemble(nn.Module):
-    """`n` separate networks with the same shape. They share data but no weights."""
-
-    def __init__(self, seeds, n_in: int, n_out: int, width: int = 128, depth: int = 3):
+    def __init__(self, seeds, layers: list):
+        """layers: one list of (weights, bias) per network."""
         super().__init__()
+        self.seeds = tuple(int(s) for s in seeds)
+        depth = len(layers[0])
+        self.w = nn.ParameterList(nn.Parameter(torch.stack([l[k][0] for l in layers])) for k in range(depth))
+        self.b = nn.ParameterList(nn.Parameter(torch.stack([l[k][1] for l in layers])) for k in range(depth))
+
+    @classmethod
+    def fresh(cls, seeds, n_in: int, n_out: int, width: int = WIDTH, depth: int = DEPTH) -> "Ensemble":
         sizes = [n_in] + [width] * depth + [n_out]
-        ws, bs = [], []
-        for a, b in zip(sizes[:-1], sizes[1:]):
-            w, v = [], []
-            for s in seeds:
-                g = torch.Generator().manual_seed(int(s) * 1000 + len(ws))
-                bound = (6.0 / a) ** 0.5 if b != n_out else (1.0 / a) ** 0.5
-                w.append((torch.rand(a, b, generator=g) * 2 - 1) * bound)
-                v.append(torch.zeros(1, b))
-            ws.append(nn.Parameter(torch.stack(w)))
-            bs.append(nn.Parameter(torch.stack(v)))
-        self.w, self.b = nn.ParameterList(ws), nn.ParameterList(bs)
+        return cls(seeds, [init_weights(s, sizes) for s in seeds])
 
     @property
     def n(self) -> int:
-        return self.w[0].shape[0]
+        return len(self.seeds)
 
     def forward(self, x: torch.Tensor, layers: bool = False):
         """x: [batch, in] shared by all networks, or [n, batch, in]."""
@@ -40,13 +56,28 @@ class Ensemble(nn.Module):
                 acts.append(h)
         return (h, acts) if layers else h
 
+    def save(self, folder: Path) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        for i, s in enumerate(self.seeds):
+            arrays = {f"w{k}": w[i].detach().numpy() for k, w in enumerate(self.w)}
+            arrays |= {f"b{k}": b[i].detach().numpy() for k, b in enumerate(self.b)}
+            np.savez(folder / f"seed{s}.npz", **arrays)
+
+    @classmethod
+    def load(cls, folder: Path, seeds) -> "Ensemble":
+        layers = []
+        for s in seeds:
+            z = np.load(folder / f"seed{s}.npz")
+            layers.append([(torch.from_numpy(z[f"w{k}"]), torch.from_numpy(z[f"b{k}"])) for k in range(len(z.files) // 2)])
+        return cls(seeds, layers)
+
 
 def masked(logits: torch.Tensor, legal: torch.Tensor) -> torch.Tensor:
-    return logits.masked_fill(~legal, -1e9)
+    return logits.masked_fill(~legal, ILLEGAL)
 
 
 @torch.no_grad()
-def run(net: Ensemble, x: np.ndarray, legal: np.ndarray, chunk: int = 65536):
+def run(net: Ensemble, x: np.ndarray, legal: np.ndarray, chunk: int = 32768):
     """Returns (moves [n, N], logits [n, N, A], activations [layer][n, N, width])."""
     moves, logits, acts = [], [], []
     for i in range(0, len(x), chunk):
