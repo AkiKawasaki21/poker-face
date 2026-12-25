@@ -3,13 +3,14 @@ import numpy as np
 import pytest
 
 from pokerface.imitate import grid
-from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, equally_sure, even_odds, fit,
-                                held_out, interval, make_pairs, odds_gap, pooled, random_folds, resample, steepness, steps, tally, verdict)
+from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, dull_reader, equally_sure, even_odds,
+                                fair_say, fit, held_out, highest_sureness, interval, make_pairs, odds_gap, pooled, random_folds,
+                                resample, steepness, steps, tally, verdict)
 
 
-def hands(seed, spots=70, stakes=4, cards=8, n_u=200):
+def hands(seed, spots=70, stakes=4, cards=8, n_u=200, weak_keen=2.0):
     """Hands 0..7 at many tables. Which hands are weak depends on the table. Weak hands are
-    bet less often, and the network is surer of its move with them."""
+    bet less often, and the network is `weak_keen` times as sure of its move with them."""
     rng, rows = np.random.default_rng(seed), []
     for s in range(spots):
         cut = rng.integers(2, 6)
@@ -19,7 +20,7 @@ def hands(seed, spots=70, stakes=4, cards=8, n_u=200):
                     rows.append((s * stakes + k, s, c, c < cut, rng.beta(2, 4) if c < cut else rng.beta(3, 3)))
     table, spot, card, weak, odds = map(np.array, zip(*rows))
     weak = weak.astype(bool)
-    keen = np.where(weak, 2.0, 1.0) * rng.gamma(4, 0.25, len(odds))
+    keen = np.where(weak, weak_keen, 1.0) * rng.gamma(4, 0.25, len(odds))
     margin = 4 * keen[:, None] * (odds[:, None] - grid(n_u))
     return Hands((margin > 0).mean(1), table, spot, card, card / cards, weak, ~weak, margin), odds, keen
 
@@ -52,15 +53,17 @@ def world(kind, seed=0, matched=True, d=48, **size):
         X += (bet * h.weak[who])[:, None] * rng.normal(size=(h.spot.max() + 1, d))[h.spot[who]]
     if kind == "dial":  # betting activity slides with the card
         X += np.outer(bet * h.card[who] / 4, B[14])
+    if kind == "output curve":  # betting activity that shows how sure the network ever gets with this hand
+        X += (bet[:, None] * np.maximum(np.log(keen[who])[:, None] * rng.normal(size=8) + rng.normal(size=8), 0)) @ B[15:23]
     M = X.reshape(*u.shape, d).mean(3)
     return p, compare(M + 0.03 * rng.normal(size=M.shape))
 
 
-def score(kind, new_cards, seed=0, **kw):
+def score(kind, new_cards, seed=0, fair=True, **kw):
     p, E = world(kind, seed, **kw)
     fold = random_folds(p.spot, np.unique(p.spot), 5, seed)
     right = cross_validated(p, E, p, E, new_cards, fold, fold)
-    return interval(resample([tally(right, p, np.unique(p.spot))], reps=300), 95)
+    return interval(resample([tally(right if fair else right[:, 0], p, np.unique(p.spot))], reps=300), 95)
 
 
 def average(kind, new_cards, seeds, **kw):
@@ -72,9 +75,46 @@ def test_dull_network_scores_half(new_cards):
     assert average("dull", new_cards, 8) == pytest.approx(0.5, abs=0.04)
 
 
+@pytest.mark.parametrize("weak_keen", [0.7, 2.0])
+@pytest.mark.parametrize("new_cards", [False, True])
+def test_traces_of_the_output_curve_score_half(new_cards, weak_keen):
+    """The network gets surer (or less sure) with weak hands, and its activity shows how sure it
+    ever gets. That says nothing about bluffs. With plain scoring it looks like a signal."""
+    assert average("output curve", new_cards, 8, weak_keen=weak_keen, fair=False) > 0.6
+    assert average("output curve", new_cards, 8, weak_keen=weak_keen) == pytest.approx(0.5, abs=0.04)
+
+
+def test_fair_scoring_keeps_a_real_signal():
+    for weak_keen in (0.7, 2.0):
+        assert average("bluff", True, 3, weak_keen=weak_keen) > average("bluff", True, 3, weak_keen=weak_keen, fair=False) - 0.03 > 0.8
+
+
+def test_the_dull_reader_itself_scores_exactly_half():
+    p, E = world("dull")
+    fold = random_folds(p.spot, np.unique(p.spot), 5, 0)
+    right = cross_validated(p, E, p, E, True, fold, fold)
+    dull = np.column_stack([right[:, 1] > 0, right[:, 1]]).astype(float)
+    points = lambda r: tally(r, p, np.unique(p.spot)).sum(0)
+    plain, fair = points(dull[:, 0]), points(dull)
+    assert (plain[:, 0] / plain[:, 1]).mean() > 0.7  # weak hands are twice as steep in this world
+    assert (fair[:, 0] / fair[:, 1]).mean() == pytest.approx(0.5, abs=1e-6)
+    assert np.allclose(plain[:, 1].sum(), fair[:, 1].sum())  # a network keeps its weight
+
+
+def test_fair_say_leans_no_further_than_needed():
+    w, more = np.ones(200), np.arange(200) % 2 == 0
+    even = np.tile([1.0, 1.0, -1.0, -1.0], 50)  # already right half of the time: nothing to correct
+    assert np.allclose(fair_say(even, w, more), 1)
+    lucky = np.where(np.arange(200) % 10 < 8, 1.5, -1.5)
+    v = fair_say(lucky, w, more)
+    assert (v[lucky < 0] > v[lucky > 0].max()).all() and v[lucky > 0].sum() == pytest.approx(v[lucky < 0].sum())
+    assert np.isfinite(fair_say(np.ones(200), w, more)).all()  # always right: as fair as it gets, but no crash
+
+
 def test_the_dull_network_would_pass_if_sureness_were_not_matched():
-    """Shows that the test above has teeth."""
-    assert average("dull", False, 4, matched=False) > 0.6
+    """Shows that the tests above have teeth. Fair scoring catches this case too."""
+    assert average("dull", False, 4, matched=False, fair=False) > 0.6
+    assert average("dull", False, 4, matched=False) == pytest.approx(0.5, abs=0.04)
 
 
 @pytest.mark.parametrize("new_cards", [False, True])
@@ -127,6 +167,26 @@ def test_steepness_is_the_slope_of_the_margin():
     assert np.allclose(steepness(h, who, u) * np.median(np.abs(h.margin)), 4 * keen[who])
 
 
+def test_the_shape_of_the_output_curve():
+    h, odds, keen = hands(0)
+    p, usual = make_pairs(h), np.median(np.abs(h.margin))
+    top = highest_sureness(h) * usual
+    assert np.allclose(top[:, 0], h.margin.max(1)) and np.allclose(top[:, 1], -h.margin.min(1))
+    u = equally_sure(h, p)
+    for side, (who, facts) in enumerate(((p.up, p.curve_up), (p.down, p.curve_down))):
+        assert np.allclose(facts[:, :2], np.log(4 * keen[who] / usual)[:, None], atol=1e-2)  # straight lines: one slope everywhere
+        assert np.allclose(np.exp(facts[:, 2:4]), highest_sureness(h)[who])
+        assert np.allclose(np.exp(facts[:, 4]), np.abs(u[:, side, 0].mean(1) - u[:, side, 1].mean(1)))
+
+
+def test_the_dull_reader_learns_only_from_the_pairs_it_is_given():
+    p = world("dull")[0]
+    half = np.arange(len(p)) % 2 == 0
+    rest, lean = p.take(~half), dull_reader(p.take(half))
+    assert (lean(rest) > 0).mean() > 0.8  # weak hands are twice as steep in this world, so this gives them away
+    assert np.allclose(lean(rest.swap(np.ones(len(rest), bool))), -lean(rest))  # swapped hands turn the score around
+
+
 def test_table_and_move_cancel_exactly():
     p = world("dull")[0]
     rng = np.random.default_rng(0)
@@ -142,7 +202,7 @@ def test_a_cubic_curve_of_the_betting_odds_is_removed_exactly():
     fold = random_folds(p.spot, np.unique(p.spot), 5, 0)
     for new in (False, True):
         r = cross_validated(p, E, p, E, new, fold, fold)
-        assert np.nanmin(r) == np.nanmax(r) == 0.5
+        assert np.nanmin(r[:, 0]) == np.nanmax(r[:, 0]) == 0.5
 
 
 def test_new_cards_means_the_reader_never_saw_either_card():

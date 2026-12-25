@@ -17,7 +17,7 @@ lower card.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -27,7 +27,7 @@ LOW, HIGH = 0.02, 0.98  # a hand is usable if it is bet this often
 MAX_GAP = 0.25  # the two hands' betting odds may differ by this much
 MIN_STRENGTH_GAP = 0.03  # for two hands on the same side of the line
 SURE = (0.15, 0.35, 0.55, 0.75, 0.95)  # shares of the highest sureness that both hands reach
-ODDS_POWERS = (1, 2, 3)  # betting odds are removed as a cubic curve
+POWERS = (1, 2, 3)  # betting odds are removed as a cubic curve
 MIN_PAIRS, MIN_SPOTS = 10, 5  # a reader needs at least this much to learn from
 MIN_JUDGED = 10  # with fewer spots to judge, there is no verdict
 LEVEL = 97.5  # the main test runs twice (type A, type B), so each interval is a little wider
@@ -57,6 +57,8 @@ class Pairs:
     spot: np.ndarray
     odds_up: np.ndarray
     odds_down: np.ndarray
+    curve_up: np.ndarray  # [pair, 5] the shape of the output curve with this hand, see `curve_shape`
+    curve_down: np.ndarray
 
     def __len__(self) -> int:
         return len(self.up)
@@ -70,10 +72,11 @@ class Pairs:
 
     def swap(self, m: np.ndarray) -> "Pairs":
         """Exchange the two hands of the marked pairs: wrong labels on purpose."""
-        pick = lambda a, b: np.where(m, b, a)
+        pick = lambda a, b: np.where(m if a.ndim == 1 else m[:, None], b, a)
         return Pairs(pick(self.up, self.down), pick(self.down, self.up), pick(self.card_up, self.card_down),
                      pick(self.card_down, self.card_up), self.table, self.spot,
-                     pick(self.odds_up, self.odds_down), pick(self.odds_down, self.odds_up))
+                     pick(self.odds_up, self.odds_down), pick(self.odds_down, self.odds_up),
+                     pick(self.curve_up, self.curve_down), pick(self.curve_down, self.curve_up))
 
 
 def make_pairs(h: Hands, kind: str = "across") -> Pairs:
@@ -91,7 +94,9 @@ def make_pairs(h: Hands, kind: str = "across") -> Pairs:
                     a.append(u)
                     b.append(d)
     a, b = np.array(a, int), np.array(b, int)
-    return Pairs(a, b, h.card[a], h.card[b], h.table[a], h.spot[a], h.odds[a], h.odds[b])
+    p = Pairs(a, b, h.card[a], h.card[b], h.table[a], h.spot[a], h.odds[a], h.odds[b], *np.zeros((2, len(a), 5)))
+    shape = curve_shape(h, p)
+    return replace(p, curve_up=shape[:, 0], curve_down=shape[:, 1])
 
 
 def first_pass(margin: np.ndarray, want: float) -> int:
@@ -139,6 +144,25 @@ def steepness(h: Hands, who, u) -> np.ndarray:
     return np.abs(h.margin[who, j + 1] - h.margin[who, j]) * n / np.median(np.abs(h.margin))
 
 
+def highest_sureness(h: Hands) -> np.ndarray:
+    """[hand, 2] how sure the network ever gets of betting, and of checking, with each hand, in
+    units of the usual margin. A pair is compared at margins that both hands reach, so this can
+    still differ between the two."""
+    return np.stack([h.margin.max(1), -h.margin.min(1)], 1) / np.median(np.abs(h.margin))
+
+
+def curve_shape(h: Hands, p: Pairs) -> np.ndarray:
+    """[pair, hand, 5] dull facts about the output curve, which is the margin at every private
+    number. How steep it is at the betting moments, and at the checking moments; how sure the
+    network ever gets of betting, and of checking; how far the betting moments lie from the
+    checking moments. All as logarithms."""
+    who, (_, at) = np.stack([p.up, p.down], 1), targets(h, p)
+    rise = np.abs(h.margin[who[..., None, None], at + 1] - h.margin[who[..., None, None], at]) * h.margin.shape[1]
+    steep = np.log(rise / np.median(np.abs(h.margin)) + 1e-3).mean(3)
+    u = equally_sure(h, p).mean(3)
+    return np.concatenate([steep, np.log(highest_sureness(h)[who]), np.log(np.abs(u[..., :1] - u[..., 1:]))], 2)
+
+
 def steps(M: np.ndarray) -> np.ndarray:
     """[pair, hand, feature] activity when betting minus activity when checking.
     M: [pair, hand, move, feature]."""
@@ -153,7 +177,7 @@ def compare(M: np.ndarray) -> np.ndarray:
 
 def odds_gap(p: Pairs) -> np.ndarray:
     """[pair, 3] how far a cubic curve of the betting odds could tell the two hands apart."""
-    return np.stack([p.odds_up**k - p.odds_down**k for k in ODDS_POWERS], 1)
+    return np.stack([p.odds_up**k - p.odds_down**k for k in POWERS], 1)
 
 
 def base_weights(p: Pairs) -> np.ndarray:
@@ -218,6 +242,40 @@ def odds_curve(p: Pairs, E, w) -> np.ndarray:
     return np.linalg.lstsq(root * np.hstack([odds_gap(p), np.ones((len(p), 1))]), root * E, rcond=None)[0][:-1]
 
 
+def dull_reader(p: Pairs):
+    """A reader that never looks inside. From the pairs `p` it learns to tell the weak hand from
+    the strong one by the shape of the output curve alone, just as the main reader learns from
+    activity. It returns a function: pairs -> [pair] above 0 if it takes `up` for the weak one."""
+    w = even_odds(p, base_weights(p))
+    both = np.concatenate([p.curve_up, p.curve_down])
+    mean, sd = both.mean(0), both.std(0) + 1e-9
+
+    def gap(q: Pairs) -> np.ndarray:
+        up, down = (np.clip((c - mean) / sd, -3, 3) for c in (q.curve_up, q.curve_down))
+        return np.hstack([up**k - down**k for k in POWERS])
+
+    X = gap(p)
+    direction = fit(X - odds_gap(p) @ odds_curve(p, X, w), w, len(np.unique(p.spot)), 1.0)
+    return lambda q: gap(q) @ direction
+
+
+def fair_say(lean, w, more) -> np.ndarray:
+    """How much every judged pair counts, so that nothing can be gained by following the shape of
+    the output curve. Pairs where the dull reader leans the wrong way (lean < 0) count more, the
+    more it leans, and by exactly as much as it takes for the dull reader itself to score 50%.
+    w: how much they counted before. more: the weak hand is bet more often (both sides get equal
+    say in the score, so also here)."""
+    sides, hit = [m for m in (more, ~more) if m.any()], np.where(np.abs(lean) < 1e-9, 0.5, lean > 0)
+    say = lambda k: w * (1 + np.exp(-np.clip(k * lean, -5, 5)))
+    score = lambda v: np.mean([v[m] @ hit[m] / v[m].sum() for m in sides])
+    low, high = -4.0, 4.0  # the stronger the correction, the lower the dull reader's score
+    for _ in range(50):
+        k = (low + high) / 2
+        low, high = (k, high) if score(say(k)) > 0.5 else (low, k)
+    v = say((low + high) / 2)
+    return v * w.sum() / v.sum()
+
+
 def enough(p: Pairs) -> bool:
     """Can a reader learn from these pairs? It needs a few pairs and spots, and both kinds of
     pairs: the weak hand bet more often, and less often."""
@@ -229,10 +287,12 @@ def held_out(learn: Pairs, E, test: Pairs, F, new_cards: bool, alpha=1.0) -> np.
 
     With new_cards there is one reader for every pair of own cards, which has never seen
     either of the two. Before reading, what the betting odds explain is subtracted.
-    NaN where too little is left to learn from."""
+
+    [pair, 2]: 1 if the pair is ordered correctly, 0 if not; and which way the dull reader of the
+    output curve leans, which `tally` needs. NaN where too little is left to learn from."""
     if not (np.isfinite(E).all() and np.isfinite(F).all()):
         raise ValueError("the activity contains missing or infinite values")
-    right = np.full(len(test), np.nan)
+    right = np.full((len(test), 2), np.nan)
     for c in sorted(set(zip(test.card_up, test.card_down))) if new_cards else [()]:
         tr = ~np.isin(learn.card_up, c) & ~np.isin(learn.card_down, c)
         te = (test.card_up == c[0]) & (test.card_down == c[1]) if c else np.ones(len(test), bool)
@@ -242,7 +302,8 @@ def held_out(learn: Pairs, E, test: Pairs, F, new_cards: bool, alpha=1.0) -> np.
         w = even_odds(q, base_weights(q))
         curve = odds_curve(q, E[tr], w)
         direction = fit(E[tr] - odds_gap(q) @ curve, w, n_spots, alpha)
-        right[te] = judge(F[te] - odds_gap(test.take(te)) @ curve, direction)
+        right[te, 0] = judge(F[te] - odds_gap(test.take(te)) @ curve, direction)
+        right[te, 1] = dull_reader(q)(test.take(te))
     return right
 
 
@@ -254,7 +315,7 @@ def random_folds(spots, names, k: int, seed: int) -> np.ndarray:
 def cross_validated(learn: Pairs, E, test: Pairs, F, new_cards: bool, learn_fold, test_fold) -> np.ndarray:
     """For rehearsals only: judge each fold with readers fitted on the others. The final test
     learns from the open half and judges the sealed half, once."""
-    right = np.full(len(test), np.nan)
+    right = np.full((len(test), 2), np.nan)
     for f in np.unique(test_fold):
         tr, te = learn_fold != f, test_fold == f
         right[te] = held_out(learn.take(tr), E[tr], test.take(te), F[te], new_cards)
@@ -262,13 +323,18 @@ def cross_validated(learn: Pairs, E, test: Pairs, F, new_cards: bool, learn_fold
 
 
 def tally(right, p: Pairs, spots: np.ndarray) -> np.ndarray:
-    """[spot, side, (points, weight)] for one network. `spots` lists every spot by name."""
+    """[spot, side, (points, weight)] for one network, from what `held_out` returns. `spots`
+    lists every spot by name. Given only its first column, the scoring is plain: nothing is
+    done about the output curve."""
     out = np.zeros((len(spots), 2, 2))
+    right, lean = (right, None) if right.ndim == 1 else right.T
     ok = ~np.isnan(right)
     if not ok.any():
         raise ValueError("no pair could be judged for this network")
     q = p.take(ok)
     w, s = base_weights(q), np.searchsorted(spots, q.spot)
+    if lean is not None:
+        w = fair_say(lean[ok], w, q.up_bets_more)
     for side in (0, 1):
         m = q.up_bets_more == bool(side)
         out[:, side, 0] = np.bincount(s[m], (w * right[ok])[m], len(spots))

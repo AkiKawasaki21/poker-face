@@ -13,7 +13,8 @@ draws new networks. The average score with new cards must be 50%: less would hid
   code per card    plus a separate betting code for every card (right verdict: CARD BY CARD)
   code per spot    plus a separate bluff code at every spot, with nothing shared
   steepness trap   plus a betting code for how steeply the output changes, in a world where
-                   weak hands are 25% less steep. Only the steepness control can catch this.
+                   weak hands are 25% less steep. With plain scoring, as planned at STOP 1, only
+                   the steepness control can catch this. Fair scoring takes it out by itself.
     12_false_alarms.py [batches of 10 studies per kind] [workers]"""
 import json, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -84,20 +85,21 @@ def body(h0, seed, weak_steepness):
 
 
 def judge(nets, activity):
-    """({new cards?: draws pooled over both games}, spots judged). activity(game, network)
-    gives the compared steps."""
-    draws, judged = {False: [], True: []}, []
+    """({(fair scoring?, new cards?): draws pooled over both games}, spots judged).
+    activity(game, network) gives the compared steps."""
+    draws, judged = {(fair, new): [] for fair in (True, False) for new in (False, True)}, []
     for g, (name, _, spots, *_) in enumerate(games):
-        tallies = {False: [], True: []}
+        tallies = {k: [] for k in draws}
         for j, (pairs, *_) in enumerate(nets[g]):
             E, shut = activity(g, j), sealed_mask(name, pairs.spot)
-            for new in tallies:
+            for new in (False, True):
                 right = held_out(pairs.take(~shut), E[~shut], pairs.take(shut), E[shut], new)
-                tallies[new].append(tally(right, pairs.take(shut), spots))
-        judged.append(int((sum(t[..., 1].sum(1) for t in tallies[False]) > 0).sum()))
-        for new in tallies:
-            draws[new].append(resample(tallies[new], reps=2000, seed=g))
-    return {new: pooled(d, judged) for new, d in draws.items()}, sum(judged)
+                tallies[True, new].append(tally(right, pairs.take(shut), spots))
+                tallies[False, new].append(tally(right[:, 0], pairs.take(shut), spots))
+        judged.append(int((sum(t[..., 1].sum(1) for t in tallies[False, False]) > 0).sum()))
+        for k in draws:
+            draws[k].append(resample(tallies[k], reps=2000, seed=g))
+    return {k: pooled(d, judged) for k, d in draws.items()}, sum(judged)
 
 
 def batch(b):
@@ -123,8 +125,9 @@ def batch(b):
                     E += np.outer(steep[:, 1], rng.normal(size=WIDTH))
                 return E
             d, spots = judge(mine, activity)
-            out.append((kind, verdict(d[True], d[False], [control[world][True]], [control[world][False]], spots),
-                        verdict(d[True], d[False], [], [], spots), float(d[True][0]), float(d[False][0])))
+            say = lambda fair, dull: verdict(d[fair, True], d[fair, False], *([dull[fair, new]] if dull else [] for new in (True, False)), spots)
+            out.append({"kind": kind, **{fair: {"verdict": say(fair, control[world]), "without control": say(fair, None), "new cards": float(d[fair, True][0]),
+                                                "familiar cards": float(d[fair, False][0])} for fair in (True, False)}})
     return out
 
 
@@ -139,14 +142,16 @@ if __name__ == "__main__":
             print(f"coin flips, {k:26s} interval above 50% in {100 * np.mean(hits):.1f}% of {len(hits)} studies", flush=True)
         done = [d for b in pool.map(batch, range(n)) for d in b]
     for k in KINDS:
-        mine = [d for d in done if d[0] == k]
-        new = np.array([d[3] for d in mine])
-        r = {"studies": len(mine), "verdicts": {v: sum(d[1] == v for d in mine) for v in VERDICTS},
-             "yes without the steepness control": sum(d[2].startswith("YES") for d in mine),
-             "average score, new cards": float(new.mean()), "spread between studies, new cards": float(new.std()),
-             "average score, familiar cards": float(np.mean([d[4] for d in mine]))}
-        res["invented networks"][k] = r
-        print(f"{k:15s} new cards {100 * r['average score, new cards']:.1f}% (sd {100 * r['spread between studies, new cards']:.1f}), familiar "
-              f"{100 * r['average score, familiar cards']:.1f}%   {r['verdicts']}  yes without the steepness control: {r['yes without the steepness control']}")
+        res["invented networks"][k] = {}
+        for fair, name in ((True, "fair scoring"), (False, "plain scoring")):
+            mine = [d[fair] for d in done if d["kind"] == k]
+            new = np.array([d["new cards"] for d in mine])
+            r = {"studies": len(mine), "verdicts": {v: sum(d["verdict"] == v for d in mine) for v in VERDICTS},
+                 "yes without the steepness control": sum(d["without control"].startswith("YES") for d in mine),
+                 "average score, new cards": float(new.mean()), "spread between studies, new cards": float(new.std()),
+                 "average score, familiar cards": float(np.mean([d["familiar cards"] for d in mine]))}
+            res["invented networks"][k][name] = r
+            print(f"{k:15s} {name}: new cards {100 * r['average score, new cards']:.1f}% (sd {100 * r['spread between studies, new cards']:.1f}), familiar "
+                  f"{100 * r['average score, familiar cards']:.1f}%   {r['verdicts']}  yes without the steepness control: {r['yes without the steepness control']}")
     (ROOT / "results/12_false_alarms.json").write_text(json.dumps(res, indent=1))
     print(f"{time.time() - t:.0f}s")

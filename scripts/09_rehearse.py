@@ -3,7 +3,7 @@
     09_rehearse.py score [workers]
 Same split as the final test: learn on one half of the spots, judge the other half (here
 both ways round, and for 3 different splits). Dull readers must come out near 50%.
-Nothing here counts as evidence."""
+Nothing here counts as evidence. Scored the plain way, as the main test was at STOP 1."""
 import json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -72,7 +72,7 @@ def score_one(seed, folder=FOLDER):
     out = {}
 
     def judge(name, learn, X, test, F, new):
-        right = np.stack([cross_validated(learn, X, test, F, new, np.isin(learn.spot, half), np.isin(test.spot, half)) for half in halves])
+        right = np.stack([cross_validated(learn, X, test, F, new, np.isin(learn.spot, half), np.isin(test.spot, half))[:, 0] for half in halves])
         kept = ~np.isnan(right)
         out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots)
 

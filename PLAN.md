@@ -159,7 +159,13 @@ above 0.
    with it. A reader needs at least 10 pairs from 5 spots, with both kinds of step 7. Otherwise the pair isn't judged.
 7. Score: how often the reader picks out the weak hand. 50% is guessing. Each spot has equal say. Half the weight goes to
    pairs where the weak hand is bet more often than the strong one, half to pairs where it is bet less often.
-8. All 10 networks of a game count together, so a spot weighs more if more networks have something to judge there. Then the
+8. **Fair say.** The *output curve* shows how much the network wants to bet a hand at every private number. Its shape can
+   differ between weak and strong hands for dull reasons. Five facts describe it: how steep it is where the network bets and
+   where it checks, how sure the network ever gets of betting and of checking, and how far apart the betting and checking
+   moments lie. A dull reader learns from the same open pairs to tell weak from strong by these facts alone. In the score,
+   pairs where it leans the wrong way count more, by exactly as much as it takes for the dull reader itself to score 50% in
+   every network. So a reader that only follows the output curve gains nothing.
+9. All 10 networks of a game count together, so a spot weighs more if more networks have something to judge there. Then the
    two games are averaged by their number of judged spots. If one game has nothing to judge, or too few pairs of one kind to
    balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the
    weaker game: its readers learn from about 20 comparisons at 8 spots, against 82 at 24 in the 8-rank game.
@@ -175,10 +181,11 @@ below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and 
 | **NO:** no extra signal | Neither of the above, and the interval includes 50% and stays below 65%. |
 | **UNCLEAR** | Anything else, or fewer than 10 sealed spots to judge (self-taught networks may mix less). |
 
-**Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in bins),
-the private number, how steeply the output changes with the private number, the raw inputs, or shuffled labels. They should
-sit near 50%. They are tried on the open half first. If a 95% interval leaves out 50%, on either side, with new or familiar
-cards, we find out why and log it before the sealed run.
+**Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in
+bins), the private number, how steeply the output changes with the private number, how sure the network ever gets, the whole
+output curve (the five facts of step 8), the raw inputs, or shuffled labels. They should sit near 50%. They are tried on the
+open half first. If a 95% interval leaves out 50%, on either side, with new or familiar cards, we find out why and log it
+before the sealed run.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
 usual betting step in the same networks and repeats the test, 40 times each with a new random direction. A "no" is always
@@ -187,8 +194,8 @@ quoted with the smallest size found in at least 80% of tries.
 **Switch or dial?** The reader is also asked to order two weak hands, and two strong hands, at the same table. Clearly above
 50% points to a dial. There are too few such tables to settle it, so this is reported and never decides.
 
-**Reported, but never deciding:** definitions A and C, the other layers, each game and each seed alone, and the 2-then-4
-stakes alone.
+**Reported, but never deciding:** definitions A and C, the other layers, each game and each seed alone, the 2-then-4 stakes
+alone, and the same test with plain scoring: without step 8 and its two controls, as it stood at STOP 1.
 
 ## 8. Stage 5: switch it off
 
@@ -257,6 +264,8 @@ public card is nearly always in the open half.
 - Both hands are compared when the network is equally sure. A bluff signal that works by making the network more or less sure
   of its bet is removed on purpose, so the test can't see it.
 - The test only finds signals a straight-line reader can see. Detector 4 partly covers the rest.
+- Step 8 takes out what five facts say about the output curve. If its shape gives something away that they miss, a small
+  trace could remain. In script 18 nothing did.
 - It covers hands that are bet sometimes and checked sometimes. A hand that always bluffs gives no same-card comparison,
   and hands facing a bet are left out: there a weak hand folds and a strong one calls, which spoils the comparison.
 - Perfect play is not unique. Type A copies one version of it.
@@ -292,10 +301,10 @@ chat. That review trained only 6-rank networks and never used the sealed half.
 10. **After a review of the final test's code** by a separate Claude agent, which found no leak from the sealed half:
     - Detector 4's score on the main test leaned to one side even with nothing to find (46.9% instead of 50% in our own check).
       Now the extra part is turned around instead of taken out, which cancels that (section 6).
-    - A game that can't be balanced used to turn the whole verdict into UNCLEAR. Now it is left out and named (section 7, step 8).
+    - A game that can't be balanced used to turn the whole verdict into UNCLEAR. Now it is left out and named (section 7, step 9).
     - The usual checks in Liar's Dice were promised in section 6 but missing from the code. They are in now.
     - Controls that are off with familiar cards must be explained too (section 7).
-    - Some rules were only in the code. They are now also in section 7 (steps 6 and 8).
+    - Some rules were only in the code. They are now also in section 7 (steps 6 and 9).
 11. **After the first full rehearsal of the final test** (6 ranks): the label "reads an extra signal" only asked for an
     interval above 50%, while a yes in section 7 must also beat every control. In type C networks a dull reader scored 66%,
     and three detectors at 61 to 70% got the label although the main test said no. Now the label has to clear the same bar.
@@ -308,3 +317,10 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     moments were wrong, and a safety check stopped the run on the open half. Now the gap is halved 16 times, asking the
     network itself each time. All 80 Leduc networks then make the expected move every time, within 1% of the wanted
     preference. Type A, C and D networks hardly change.
+14. **Fair say for the output curve** (section 7, step 8, and two more controls). This is the only change to how the answer
+    is decided, and it needs the author's yes (DECISIONS.md, 10). On the open half, some dull readers were off 50%, and the
+    plan asks to find out why. The reason: self-taught networks are less sure of betting weak hands, so the shape of the
+    output gives weak hands away. The plan had no control for that. Script 18 then showed that activity which knows nothing
+    of weak or strong can score up to 63% that way. The old rule never turned it into a false yes, but it couldn't say NO
+    either. The reader is unchanged, and so is the rule for a yes. Only the score is weighted differently. The old scoring
+    is still reported.

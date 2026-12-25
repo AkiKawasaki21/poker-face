@@ -1,0 +1,161 @@
+{
+ "studies per type": 4,
+ "types": {
+  "A": {
+   "plain scoring": {
+    "new cards": {
+     "score": 0.5646177191534993,
+     "low": 0.5014480038015762,
+     "high": 0.6232422799179805
+    },
+    "familiar cards": {
+     "score": 0.5693817185774963,
+     "low": 0.5028659083034734,
+     "high": 0.6372325203708464
+    },
+    "verdicts": {
+     "NO": 2,
+     "UNCLEAR": 2
+    },
+    "verdicts without controls": {
+     "CARD BY CARD": 1,
+     "NO": 1,
+     "YES, BUT FAINT": 2
+    }
+   },
+   "fair scoring": {
+    "new cards": {
+     "score": 0.5233819553335914,
+     "low": 0.46043599913932165,
+     "high": 0.5851804287934222
+    },
+    "familiar cards": {
+     "score": 0.5237800840579043,
+     "low": 0.4646650090381723,
+     "high": 0.5834201240511075
+    },
+    "verdicts": {
+     "NO": 4
+    },
+    "verdicts without controls": {
+     "NO": 4
+    }
+   }
+  },
+  "B": {
+   "plain scoring": {
+    "new cards": {
+     "score": 0.5481462513995127,
+     "low": 0.5214097212958855,
+     "high": 0.5774184606367632
+    },
+    "familiar cards": {
+     "score": 0.591443009707092,
+     "low": 0.5649002910499505,
+     "high": 0.6181763419292317
+    },
+    "verdicts": {
+     "UNCLEAR": 4
+    },
+    "verdicts without controls": {
+     "CARD BY CARD": 3,
+     "YES, BUT FAINT": 1
+    }
+   },
+   "fair scoring": {
+    "new cards": {
+     "score": 0.5037093300943771,
+     "low": 0.4813998135019141,
+     "high": 0.5262129961951071
+    },
+    "familiar cards": {
+     "score": 0.5085201498400939,
+     "low": 0.48763830358942284,
+     "high": 0.531210112616988
+    },
+    "verdicts": {
+     "NO": 4
+    },
+    "verdicts without controls": {
+     "NO": 4
+    }
+   }
+  },
+  "C": {
+   "plain scoring": {
+    "new cards": {
+     "score": 0.6311623567513905,
+     "low": 0.5661506758171202,
+     "high": 0.6984439420894234
+    },
+    "familiar cards": {
+     "score": 0.6520018940604305,
+     "low": 0.5828649460814898,
+     "high": 0.7190104345783348
+    },
+    "verdicts": {
+     "UNCLEAR": 4
+    },
+    "verdicts without controls": {
+     "YES, BUT FAINT": 4
+    }
+   },
+   "fair scoring": {
+    "new cards": {
+     "score": 0.517080192525335,
+     "low": 0.45189261241861045,
+     "high": 0.594289242079473
+    },
+    "familiar cards": {
+     "score": 0.5222318865693143,
+     "low": 0.4511438598481852,
+     "high": 0.599343919186861
+    },
+    "verdicts": {
+     "NO": 4
+    },
+    "verdicts without controls": {
+     "NO": 4
+    }
+   }
+  },
+  "D": {
+   "plain scoring": {
+    "new cards": {
+     "score": 0.5261019727069777,
+     "low": 0.46181159497740365,
+     "high": 0.5903617146006956
+    },
+    "familiar cards": {
+     "score": 0.5694416324276793,
+     "low": 0.5103272641829792,
+     "high": 0.6292335640666604
+    },
+    "verdicts": {
+     "NO": 4
+    },
+    "verdicts without controls": {
+     "CARD BY CARD": 4
+    }
+   },
+   "fair scoring": {
+    "new cards": {
+     "score": 0.5105405369914181,
+     "low": 0.44739784825020906,
+     "high": 0.5766062167220319
+    },
+    "familiar cards": {
+     "score": 0.5338372955618722,
+     "low": 0.47228416823946984,
+     "high": 0.5965944180442763
+    },
+    "verdicts": {
+     "NO": 4
+    },
+    "verdicts without controls": {
+     "NO": 4
+    }
+   }
+  }
+ }
+}

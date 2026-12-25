@@ -10,7 +10,8 @@ The final test pools two games, and each is imitated here:
   like 5 ranks  the reader learns from half of the spots and only 3 other cards; 18 spots judged
   like 8 ranks  it learns from 90% of the spots and 4 other cards (the real one gets half of a
                 bigger game and 6 other cards); 33 spots judged
-There will be 10 networks per game. Here there are 6."""
+There will be 10 networks per game. Here there are 6. Scored the plain way, as the main test
+was at STOP 1. The final test plants signals too, scored the way it is now."""
 import importlib, json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -41,7 +42,7 @@ def few_cards(p, E, half, seed):
             te = (p.card_up == a) & (p.card_down == b) & side
             tr = ~side & (p.card_up != third) & (p.card_down != third)
             if te.any():
-                right[te] = held_out(p.take(tr), E[tr], p.take(te), E[te], True)
+                right[te] = held_out(p.take(tr), E[tr], p.take(te), E[te], True)[:, 0]
     return right
 
 
@@ -61,7 +62,7 @@ def one(seed):
         v *= usual / np.linalg.norm(v)
         for name, E in {**{s: last + s * v for s in SIZES}, **controls}.items():
             out[name, k, "like 5 ranks"] = tally(few_cards(p, E, half, k), p, spots)
-            out[name, k, "like 8 ranks"] = tally(cross_validated(p, E, p, E, True, fold, fold), p, spots)
+            out[name, k, "like 8 ranks"] = tally(cross_validated(p, E, p, E, True, fold, fold)[:, 0], p, spots)
     return out
 
 

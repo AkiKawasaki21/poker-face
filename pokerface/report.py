@@ -49,26 +49,42 @@ def said(draws, level) -> dict:
     return {"score": 0.5, "low": 0.0, "high": 1.0, "too little to judge": True} if draws is None else interval(draws, level)
 
 
-def dull_draws(games: list, new: bool, reps=REPS) -> list:
+def dull_draws(games: list, new: bool, reps=REPS, scoring=(), names=DULL) -> list:
     """What the dull readers score. A yes has to beat every one of them."""
-    return [x for x in (draws_of(games, (name, new), reps)[0] for name in DULL) if x is not None]
+    return [x for x in (draws_of(games, (*scoring, name, new), reps)[0] for name in names) if x is not None]
 
 
 def main_verdict(games: list, names, reps=REPS) -> dict:
     """The main test for one type of network: verdict, controls and side reports."""
     d = {(name, new): draws_of(games, (name, new), reps) for name in (MAIN, *DULL) for new in (True, False)}
     (draws, spots), familiar = d[MAIN, True], d[MAIN, False][0]
-    controls = {new: dull_draws(games, new, reps) for new in (True, False)}
-    word = "UNCLEAR" if draws is None or familiar is None else verdict(draws, familiar, controls[True], controls[False], sum(spots))
     side = {}
     for name in SIDE:
         for new in (True, False):
             x, n = draws_of(games, (name, new), reps, balance=name not in TINY)
             side[f"{name}, {'new' if new else 'familiar'} cards"] = said(x, 95) | {"spots": sum(n)}
-    return {"verdict": word, **said(draws, LEVEL), "spots": sum(spots), "spots per game": dict(zip(names, spots)),
+    return {"verdict": decide(games, reps), **said(draws, LEVEL), "spots": sum(spots), "spots per game": dict(zip(names, spots)),
             "left out": [n for n, s in zip(names, spots) if not s], "familiar cards": said(familiar, LEVEL),
             "each game": {n: each_network(networks) for n, networks in zip(names, games)},
-            "controls": {name: said(d[name, True][0], 95) | {"familiar cards": said(d[name, False][0], 95)} for name in DULL}, "side": side}
+            "controls": {name: said(d[name, True][0], 95) | {"familiar cards": said(d[name, False][0], 95)} for name in DULL},
+            "plain scoring": plain_scoring(games, reps), "side": side}
+
+
+def decide(games: list, reps=REPS, scoring=(), controls=DULL) -> str:
+    """The verdict by the rule of PLAN.md, section 7."""
+    draws, spots = draws_of(games, (*scoring, MAIN, True), reps)
+    familiar = draws_of(games, (*scoring, MAIN, False), reps)[0]
+    if draws is None or familiar is None:
+        return "UNCLEAR"
+    return verdict(draws, familiar, *(dull_draws(games, new, reps, scoring, controls) for new in (True, False)), sum(spots))
+
+
+def plain_scoring(games: list, reps=REPS) -> dict:
+    """The same test the way it was first planned: without fair say for the output curve, and
+    without the two controls that came with it."""
+    score = lambda name, new, level: said(draws_of(games, ("plain", name, new), reps)[0], level)
+    return {"verdict": decide(games, reps, ("plain",), [n for n in DULL if n not in ("highest sureness", "output curve")]), **score(MAIN, True, LEVEL), "familiar cards": score(MAIN, False, LEVEL),
+            "controls": {n: score(n, True, 95) | {"familiar cards": score(n, False, 95)} for n in DULL}}
 
 
 def each_network(networks: list) -> dict:
@@ -221,6 +237,9 @@ def show(r: dict) -> None:
               + (f" ({', '.join(f'{n} in {g}' for g, n in m['spots per game'].items())})" if len(m["spots per game"]) > 1 else "")
               + (f"   LEFT OUT: {', '.join(m['left out'])}" if m["left out"] else ""))
         print("  controls, new / familiar cards: " + ", ".join(f"{n} {percent(c)} / {percent(c['familiar cards'])}" for n, c in m["controls"].items()))
+        q = m["plain scoring"]
+        print(f"  with plain scoring: {q['verdict']}, {percent(q)} / {percent(q['familiar cards'])}   dull readers: " + ", ".join(
+            f"{n} {percent(q['controls'][n])} / {percent(q['controls'][n]['familiar cards'])}" for n in ("steepness", "highest sureness", "output curve")))
         if "planted" in r:
             print("  planted signals: " + ", ".join(f"{s} found in {100 * p['found']:.0f}% of tries" for s, p in r["planted"][k].items())
                   + f"   smallest size found reliably: {r['smallest signal found'][k]}")

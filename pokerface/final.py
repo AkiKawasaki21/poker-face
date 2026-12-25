@@ -14,14 +14,15 @@ import torch
 from .detectors import HELPED, NAMES, added_signals, extra_part, fit_readers, learn, silent, small_networks
 from .family import with_definition
 from .measure import look_inside, usable_hands
-from .mismatch import (base_weights, compare, enough, even_odds, held_out, judge, make_pairs, odds_curve, odds_gap, steepness,
-                       steps, tally)
+from .mismatch import (base_weights, compare, dull_reader, enough, even_odds, held_out, highest_sureness, judge, make_pairs,
+                       odds_curve, odds_gap, steepness, steps, tally)
 from .moments import dice_moments, leduc_moments
 from .tree import CALL, RAISE
 
 N_U = 400  # private numbers at which a network's own odds are measured
 MAIN = "last layer"
-DULL = ("which move", "betting odds", "private number", "steepness", "raw inputs", "shuffled labels", "untrained")
+DULL = ("which move", "betting odds", "private number", "steepness", "highest sureness", "output curve", "raw inputs",
+        "shuffled labels", "untrained")
 SIZES = (0.05, 0.10, 0.15, 0.20)  # planted signals, as shares of the usual betting step
 GROUPS = ("bluffs", "strong raises", "honest, same cards")
 
@@ -35,6 +36,8 @@ class Fold:
 
 def readers_for(h, blank):
     """What a reader of the main test may look at: the layers, or one of the dull facts."""
+    sure = highest_sureness(h)
+
     def readers(who, x, bet, logits, acts):
         o, b, k = h.odds[who], bet[:, None].astype(float), steepness(h, who, x[:, -1])
         steep, bins = np.stack([k, np.log(k + 1e-3)], 1), np.eye(5)[np.digitize(o, [0.1, 0.25, 0.5, 0.75])]
@@ -45,13 +48,15 @@ def readers_for(h, blank):
                 "betting odds": b * np.hstack([np.stack([o, o**2, o**3], 1), bins]),
                 "private number": np.eye(10)[np.minimum((x[:, -1] * 10).astype(int), 9)],
                 "steepness": np.hstack([b * steep, (1 - b) * steep]),
+                "highest sureness": np.hstack([b * sure[who, :1], (1 - b) * sure[who, 1:]]),
                 "raw inputs": x, "untrained": empty[-1][0].numpy()}
     return readers
 
 
 def judged(p, E, q, F, folds, new_cards) -> np.ndarray:
-    """[pair of q] 1 if ordered correctly, by readers that learned from other spots of p."""
-    right = np.full(len(q), np.nan)
+    """What `held_out` says about the pairs q: ordered correctly or not, by readers that learned
+    from other spots of p."""
+    right = np.full((len(q), 2), np.nan)
     for f in folds:
         tr, te = np.isin(p.spot, f.learn), np.isin(q.spot, f.judge)
         if tr.any() and te.any():
@@ -65,29 +70,29 @@ def points(right, p, spots) -> np.ndarray:
 
 
 def main_test(net, f, blank, folds, spots, seed) -> dict:
-    """{(reader, with new cards): points} for the main test, its controls and the side reports."""
+    """{(reader, with new cards): points} for the main test, its controls and the side reports.
+    Under ("plain", reader, with new cards) is the score without fair say for the output curve."""
     rows, h = usable_hands(net, f, N_U)
-    p, out = make_pairs(h), {}
+    p, out, nothing = make_pairs(h), {}, np.array([np.nan])
     if not len(p):
         names = [MAIN, "layer 1", "layer 2", *DULL, "two weak hands", "two strong hands", "2-then-4 stakes only"]
-        return {(n, new): points(np.array([np.nan]), p, spots) for n in names for new in (False, True)}
+        names = [(n,) for n in names] + [("plain", n) for n in (MAIN, *DULL)]
+        return {(*n, new): points(nothing, p, spots) for n in names for new in (False, True)}
     M = look_inside(net, f, rows, h, p, readers_for(h, blank))
-    E = {name: compare(m) for name, m in M.items()}
+    E = {name: compare(m) for name, m in M.items()} | {"output curve": p.curve_up - p.curve_down}
     coin = np.random.default_rng([seed, 5]).random(len(p)) < 0.5
     last, standard = E[MAIN], p.table // len(f.games[0].nodes) == [g.meta["bets"] for g in f.games].index((2, 4))
     for new in (False, True):
-        for name, X in E.items():
-            right = judged(p, X, p, X, folds, new)
-            out[name, new] = points(right, p, spots)
-            if name == MAIN:
-                out["2-then-4 stakes only", new] = points(np.where(standard, right, np.nan), p, spots)
-        wrong = judged(p.swap(coin), np.where(coin[:, None], -last, last), p, last, folds, new)
-        out["shuffled labels", new] = points(wrong, p, spots)
+        right = {name: judged(p, X, p, X, folds, new) for name, X in E.items()}
+        right["shuffled labels"] = judged(p.swap(coin), np.where(coin[:, None], -last, last), p, last, folds, new)
+        out |= {(name, new): points(r, p, spots) for name, r in right.items()}
+        out |= {("plain", name, new): points(right[name][:, 0], p, spots) for name in (MAIN, *DULL)}
+        out["2-then-4 stakes only", new] = points(np.where(standard[:, None], right[MAIN], np.nan), p, spots)
     for kind in ("weak", "strong"):
         q = make_pairs(h, kind)
         F = compare(look_inside(net, f, rows, h, q, readers_for(h, blank))[MAIN]) if len(q) else last[:0]
         for new in (False, True):
-            out[f"two {kind} hands", new] = points(judged(p, last, q, F, folds, new) if len(q) else np.array([np.nan]), q, spots)
+            out[f"two {kind} hands", new] = points(judged(p, last, q, F, folds, new) if len(q) else nothing, q, spots)
     return out
 
 
@@ -221,18 +226,18 @@ def detector_test(net, f, blank, folds, spots, seed) -> dict:
         s, c = swap[keep], cells[MAIN][keep]
         return q.swap(s), np.where(s[:, None, None, None, None], c[:, ::-1], c)
 
-    out, right = checks(m, seen, folds, spots, seed, pairs_for), {name: np.full(len(p), np.nan) for name in NAMES}
+    out, right = checks(m, seen, folds, spots, seed, pairs_for), {name: np.full((len(p), 2), np.nan) for name in NAMES}
     for fold in folds:
         ptr, pte = np.isin(p.spot, fold.learn), np.isin(p.spot, fold.judge)
         for name, r in extra_signal(m.take(np.isin(m.spot, fold.learn)), p, cells.get(MAIN), ptr, pte, seed).items():
-            right[name] = np.where(pte, r, right[name])
+            right[name][pte] = r[pte]
     return out | {("extra signal", name): points(r, p, spots) for name, r in right.items()}
 
 
 def extra_signal(m, p, cells, ptr, pte, seed) -> dict:
-    """{detector: [pair]} the main test along every detector's own direction: 1 if right. For
-    each pair of own cards, all detectors are trained again without those two cards."""
-    right, q = {name: np.full(len(p), np.nan) for name in NAMES}, p.take(ptr)
+    """{detector: what `held_out` says about every pair} in the main test along the detectors' own
+    directions. For each pair of own cards, all of them are trained again without those cards."""
+    right, q = {name: np.full((len(p), 2), np.nan) for name in NAMES}, p.take(ptr)
     without = lambda c, x: ~np.isin(x.card_up, c) & ~np.isin(x.card_down, c)
     known = {c: ~np.isin(m.card, c) for c in sorted(set(zip(p.card_up[pte], p.card_down[pte])))}
     cards = [c for c, keep in known.items() if enough(q.take(without(c, q))) and all(g[keep].any() for g in m.groups)]
@@ -243,9 +248,11 @@ def extra_signal(m, p, cells, ptr, pte, seed) -> dict:
         read = fit_readers(mine, k, seen) | {"small network": net}
         read["added signals"] = added_signals(mine, read, seed)
         te, w = pte & (p.card_up == c[0]) & (p.card_down == c[1]), even_odds(k, base_weights(k))
+        lean = dull_reader(k)(p.take(te))
         for name in NAMES:
             curve = odds_curve(k, extra_part(read[name], seen)[:, None], w)
-            right[name][te] = judge(extra_part(read[name], cells[te])[:, None] - odds_gap(p.take(te)) @ curve, np.ones(1))
+            ok = judge(extra_part(read[name], cells[te])[:, None] - odds_gap(p.take(te)) @ curve, np.ones(1))
+            right[name][te] = np.stack([ok, lean], 1)
     return right
 
 
