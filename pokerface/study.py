@@ -34,7 +34,7 @@ from .stage3 import folder, ranks_of, sides_of, situations
 RUNS = Path(__file__).resolve().parents[1] / "runs"
 KINDS = ("A", "B", "C", "D")
 TRIES = 40  # different planted signals per size
-OPEN_FOLDS = 3  # for the detectors on the open half
+OPEN_FOLDS = 5  # for the detectors on the open half
 
 
 @dataclass(frozen=True)
@@ -166,9 +166,11 @@ def _job(args) -> tuple:
 
 
 def version() -> str:
-    """Changes with any change to the code, the solved games or the sealed list."""
+    """Changes with any change to the solved games, the sealed list or the code, except for
+    report.py: that only adds up finished measurements."""
     root = Path(__file__).resolve().parents[1]
-    return fingerprint(*sorted((root / "pokerface").glob("*.py")), *sorted((root / "data").glob("*_sigma.npy")), root / "sealed.json")
+    code = [p for p in sorted((root / "pokerface").glob("*.py")) if p.name != "report.py"]
+    return fingerprint(*code, *sorted((root / "data").glob("*_sigma.npy")), root / "sealed.json")
 
 
 def run(study: Study, mode: str, workers: int, progress=print) -> dict:

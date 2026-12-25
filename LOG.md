@@ -294,3 +294,22 @@ spot to reach anything that learns. It did find:
   off with familiar cards must be explained too; how well the networks play is shown next to every result.
 - **Found by the new tests:** in a dice game, a strong hand hardly ever calls "liar", so detector 6 sometimes had nothing to
   learn "strong" from and crashed. Now a reader with only one kind of example learns nothing.
+
+### First full rehearsal of the final test (6 ranks, exploratory)
+
+It ran from start to finish in 25 minutes: 6 networks of each type, learning on one half of the spots, judged on the other.
+
+| Type | Verdict | New cards | Familiar cards | Best dull reader, new cards |
+|---|---|---|---|---|
+| A, copies perfect play | NO | 53% [42, 63] | 57% [46, 68] | untrained 54% |
+| B, taught itself | CARD BY CARD | 56% [51, 62] | 71% [68, 75] | steepness 55% |
+| C, trained to know that it bluffs | NO | 51% [42, 61] | 77% [68, 86] | steepness 66% |
+| D, trained to know that it misrepresents | YES | 72% [60, 82] | 97% [92, 100] | betting odds and others, up to 52% |
+
+- **A flaw in our own rule.** The label "reads an extra signal" asked for less than the main verdict does. Three detectors got it in
+  type C networks, where a dull reader did as well. Fixed: both now use the same bar (PLAN.md, section 13).
+- **Detector 6 breaks in type D.** It learns what "weak" looks like from quiet moves, then suspects raises that look weak. In
+  networks that hold "I'm misrepresenting", it flags 78% of the honest strong raises. That is how lie detectors for language
+  models often work, so it is worth a closer look.
+- **No detector carries over to another game:** 46 to 51%, where 50% is guessing. Detector 6 gets 67%, less than the 75% it gets just
+  for being told the move.

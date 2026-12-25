@@ -136,8 +136,12 @@ def test_a_game_that_cant_be_judged_is_left_out_by_name(measured):
 
 
 def test_labels_and_the_smallest_signal():
-    assert report.label({"low": 0.6}, {"low": 0.6}) == "extra signal" and report.label({"low": 0.6}, {"low": 0.4}) == "hand + move"
-    assert report.label({"low": 0.4}, {"low": 0.9}) == "hand only"
+    around = lambda x: np.append(x, np.random.default_rng(0).normal(x, 0.02, 2000))  # a score and its draws
+    sure = {"low": 0.6}
+    assert report.label(sure, around(0.7), [around(0.5)]) == "extra signal"
+    assert report.label(sure, around(0.7), [around(0.68)]) == "hand + move"  # a dull reader does as well
+    assert report.label(sure, around(0.52), []) == report.label(sure, None, []) == "hand + move"
+    assert report.label({"low": 0.4}, around(0.9), []) == "hand only"
     found = lambda *x: {s: {"found": f} for s, f in zip(("5%", "10%", "15%", "20%"), x)}
     assert report.smallest_found(found(0.1, 0.9, 1, 1)) == "10%" and report.smallest_found(found(0.9, 0.5, 1, 1)) == "15%"
     assert report.smallest_found(found(0, 0, 0, 0.7)) == "above 20%"

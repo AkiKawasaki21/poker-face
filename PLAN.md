@@ -123,8 +123,9 @@ learn from it for the same reason, so there the first three checks cover detecto
 Each detector gets one label per network type from the sealed half, pooled over 5- and 8-rank Leduc. The first that fits:
 
 - **Reads the hand only:** its interval for ranking a bluff above an honest move with the same cards does not lie above 50%.
-- **Reads hand + move:** that one does, but its interval on the main test, with new cards, does not lie above 50%.
-- **Reads an extra signal:** both do.
+- **Reads hand + move:** that one does, but on the main test, with new cards, it doesn't clear the bar for a yes in section 7:
+  the interval above 50% and above every control, and a score of at least 55%.
+- **Reads an extra signal:** it does both.
 
 Only the first is a failure: that detector calls every weak hand a bluff. One that reads hand + move is not fooled, because in
 these games that is nearly what a bluff is.
@@ -295,3 +296,6 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     - The usual checks in Liar's Dice were promised in section 6 but missing from the code. They are in now.
     - Controls that are off with familiar cards must be explained too (section 7).
     - Some rules were only in the code. They are now also in section 7 (steps 6 and 8).
+11. **After the first full rehearsal of the final test** (6 ranks): the label "reads an extra signal" only asked for an
+    interval above 50%, while a yes in section 7 must also beat every control. In type C networks a dull reader scored 66%,
+    and three detectors at 61 to 70% got the label although the main test said no. Now the label has to clear the same bar.

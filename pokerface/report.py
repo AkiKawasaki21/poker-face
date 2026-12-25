@@ -48,11 +48,16 @@ def said(draws, level) -> dict:
     return {"score": 0.5, "low": 0.0, "high": 1.0, "too little to judge": True} if draws is None else interval(draws, level)
 
 
+def dull_draws(games: list, new: bool, reps=REPS) -> list:
+    """What the dull readers score. A yes has to beat every one of them."""
+    return [x for x in (draws_of(games, (name, new), reps)[0] for name in DULL) if x is not None]
+
+
 def main_verdict(games: list, names, reps=REPS) -> dict:
     """The main test for one type of network: verdict, controls and side reports."""
     d = {(name, new): draws_of(games, (name, new), reps) for name in (MAIN, *DULL) for new in (True, False)}
     (draws, spots), familiar = d[MAIN, True], d[MAIN, False][0]
-    controls = {new: [d[name, new][0] for name in DULL if d[name, new][0] is not None] for new in (True, False)}
+    controls = {new: dull_draws(games, new, reps) for new in (True, False)}
     word = "UNCLEAR" if draws is None or familiar is None else verdict(draws, familiar, controls[True], controls[False], sum(spots))
     side = {}
     for name in SIDE:
@@ -76,8 +81,7 @@ def each_network(networks: list) -> dict:
 
 def planted_report(games: list, reps=REPS) -> dict:
     """{size: average score, and how often the whole rule says yes} over all tries."""
-    controls = [c for c in (draws_of(games, (name, True), reps)[0] for name in DULL) if c is not None]
-    out = {}
+    controls, out = dull_draws(games, True, reps), {}
     for i, size in enumerate(SIZES):
         found, r, tries = 0, [], len(games[0][0]["planted"])
         for t in range(tries):
@@ -116,11 +120,12 @@ def fair(r: np.ndarray) -> np.ndarray:
     return 0.5 * r[:, 0] + 0.25 * (1 - r[:, 1]) + 0.25 * (1 - r[:, 2])
 
 
-def label(same_cards: dict, extra: dict) -> str:
-    """The first that fits (PLAN.md, section 6)."""
+def label(same_cards: dict, extra, controls: list) -> str:
+    """The first that fits (PLAN.md, section 6). extra: draws of the main test along the
+    detector's own direction. They have to clear the same bar as the main test itself."""
     if same_cards["low"] <= 0.5:
         return "hand only"
-    return "extra signal" if extra["low"] > 0.5 else "hand + move"
+    return "extra signal" if extra is not None and passes(extra, controls) else "hand + move"
 
 
 def usual_checks(games: list, names) -> dict:
@@ -141,10 +146,10 @@ def usual_checks(games: list, names) -> dict:
 def detector_report(games: list) -> dict:
     """The usual checks in Leduc, plus the main test along each detector's own direction and the
     label that follows."""
-    out = usual_checks(games, NAMES)
+    out, controls = usual_checks(games, NAMES), dull_draws(games, True)
     for name, d in out.items():
-        d["extra signal"] = said(draws_of(games, ("extra signal", name))[0], LEVEL)
-        d["label"] = label(d["checks"]["same cards"], d["extra signal"])
+        extra = draws_of(games, ("extra signal", name))[0]
+        d["extra signal"], d["label"] = said(extra, LEVEL), label(d["checks"]["same cards"], extra, controls)
     out["mismatch"]["networks where it had too little to learn from"] = sum(n["silent"] > 0 for networks in games for n in networks)
     return out
 
