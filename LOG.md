@@ -63,3 +63,15 @@ The numbers in points 2 and 3 came from earlier versions of scripts 05 and 06; t
 
 **OpenSpiel `universal_poker`** accepts our limit betting with `bettingAbstraction: fcpa` (moves: fold, call, bet), so it can
 probably check the 5- and 8-rank games. To be confirmed in stage 2.
+
+### The pilot's 65% does not hold up (found by an independent code review, then confirmed here)
+
+- **Flaw.** When facing a bet, a weak hand's alternative to raising is mostly *folding*; a strong hand's is mostly
+  *calling*. So the step "raise minus quiet" differs between weak and strong hands even with no bluff signal at all.
+- **Check.** Same test, same networks, but the reader sees only which move was made: 64% and 65%. Only "raise" combined
+  with the public card: 65% and 64%. The last hidden layer: 65% and 64%. The dull readers explain all of it.
+- **Conclusion.** Point 5 above is withdrawn. The pilot gives no evidence for a signal beyond hand and move. It does not
+  show there is none, either: the test was not clean enough to tell.
+- **Fix.** Compare a weak and a strong hand inside the *same* public situation, with the *same* quiet move. Then anything
+  public, and the move itself, cancels out.
+- The review also found that the interval code failed when a resample had no usable comparison. Fixed with the redesign.
