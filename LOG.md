@@ -231,3 +231,9 @@ solution changed.
 
 **The quick test's missing detail.** It also fed the private number in as 15 on/off inputs. Without them the author gets 87%, 5%
 and 86% for the simple detector, close to our 89%, 3% and 90%. Not chased further.
+
+**Stage 2, the answer key** (script 14, 14 seconds). All 26 games pass every mark in PLAN.md.
+- Worst exact loss: 0.0000071 chips per hand. OpenSpiel scores every one of our strategies the same, to about 16 decimals.
+- A linear program that shares only the rules with our solver finds the same game values within 0.000002 chips. It also solves
+  Liar's Dice, which the plan had not asked for.
+- 1,373 random situations recomputed card by card, with real suits: largest error 0.00000000000002, no label differs.

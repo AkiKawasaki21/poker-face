@@ -96,8 +96,11 @@ def stage2():
         check(f"{name}: exact loss recomputed", loss <= 1e-5, f"{loss:.2e}")
         check(f"{name}: second method agrees ({d.get('second_method')})",
               abs(d.get("loss_second", 9) - loss) < 1e-7 and abs(d.get("value_second", 9) - d.get("value", 0)) < 1e-5)
-        check(f"{name}: slow card-by-card check", d.get("slow_rows", 0) >= 50 and d.get("slow_max_error", 1) < 1e-9)
-        check(f"{name}: key saved", (ROOT / f"data/key_{name}.npz").exists())
+        check(f"{name}: slow card-by-card check", d.get("slow_rows", 0) >= 50 and d.get("slow_max_error", 1) < 1e-9
+              and d.get("slow_labels_wrong", 1) == 0, f"{d.get('slow_rows')} situations")
+        key = ROOT / f"data/key_{name}.npz"
+        need = {"true", "odds", "bluff"} if name == "liars_dice" else {"strength", "prob", "value", "A_weak_raise", "B_needs_a_fold", "C_false_story"}
+        check(f"{name}: key saved", key.exists() and need <= set(np.load(key).files))
 
 
 def stage3():

@@ -1,113 +1,76 @@
-"""The answer key, checked against a slow, separate card-by-card calculation."""
-from collections import defaultdict
-
+"""The answer key, checked against a slow, separate card-by-card calculation, OpenSpiel and
+a linear program."""
 import numpy as np
 import pytest
 
-from pokerface import cfr
+from pokerface import cfr, openspiel_bridge as osb
+from pokerface.bluffs import classify
+from pokerface.dice_key import bid_key
 from pokerface.encode import move_from_private
 from pokerface.labels import answer_key
-from pokerface.tree import CALL, DECISION, FOLD, RAISE, leduc
+from pokerface.lp import solve_value
+from pokerface.slow_check import dice_situation, leduc_labels, leduc_situation
+from pokerface.tree import RAISE, leduc, liars_dice
 
 
-@pytest.fixture(scope="module", params=[3, 5])
+@pytest.fixture(scope="module", params=[(3, (2, 4)), (5, (3, 2))])
 def solved(request):
-    g = leduc(request.param)
+    g = leduc(*request.param)
     sigma = cfr.solve(g, 1500)
     return g, sigma, answer_key(g, sigma)
 
 
-def brute(g, sigma, target_node, no_fold=False):
-    """Walk every real deal, suits included. Returns, for each hand at target_node:
-    probability, win share at showdown, and the value of raising."""
-    R = g.meta["ranks"]
-    index = {(n.board, n.history): i for i, n in enumerate(g.nodes) if n.kind == DECISION}
-    cards = [(r, s) for r in range(R) for s in range(2)]
-    n = g.nodes[target_node]
-    me = n.player
-    raise_child = n.children[n.actions.index(RAISE)] if RAISE in n.actions else None
-
-    def rank_score(card, board):
-        return R + card[0] if card[0] == board[0] else card[0]
-
-    def play(hist, pot, player, c, board):
-        """Expected chips for `me` from here on, both playing sigma."""
-        i = index[(board[0] if len(hist) == 2 else -1, hist)]
-        node = g.nodes[i]
-        total = 0.0
-        for s, a in enumerate(node.actions):
-            p = sigma[i, c[player][0], s]
-            if no_fold and i == raise_child:
-                p = 0.0 if a == FOLD else p + (sigma[i, c[player][0], node.actions.index(FOLD)] if a == CALL else 0)
-            if p > 0:
-                total += p * act(hist, pot, player, c, board, a)
-        return total
-
-    def act(hist, pot, player, c, board, a):
-        opp = 1 - player
-        rnd = len(hist) - 1
-        new = hist[:-1] + (hist[-1] + (a,),)
-        if a == FOLD:
-            return pot[opp if me == opp else me] * 0 + (pot[player] if me == opp else -pot[player])
-        if a == RAISE:
-            pot2 = list(pot); pot2[player] = pot[opp] + (2, 4)[rnd]
-            return play(new, tuple(pot2), opp, c, board)
-        over = len(hist[-1]) > 0
-        pot2 = list(pot); pot2[player] = pot[opp]
-        if not over:
-            return play(new, tuple(pot2), opp, c, board)
-        if rnd == 0:
-            left = [x for x in cards if x not in c] if board is None else [board]
-            return np.mean([play(new + ((),), tuple(pot2), 0, c, b) for b in left])
-        a_, b_ = rank_score(c[me], board), rank_score(c[1 - me], board)
-        return pot2[0] * np.sign(a_ - b_)
-
-    prob, win, val = defaultdict(float), defaultdict(float), defaultdict(float)
-    for c0 in cards:
-        for c1 in cards:
-            if c0 == c1:
-                continue
-            c = (c0, c1)
-            left = [x for x in cards if x not in c]
-            boards = [None] if n.board < 0 else [b for b in left if b[0] == n.board]
-            for board in boards:
-                p = 1 / (len(cards) * (len(cards) - 1)) * (1 if board is None else 1 / len(left))
-                hist, pot, player = ((),), (1, 1), 0
-                for r, acts in enumerate(n.history):
-                    if r == 1:
-                        hist, player = hist + ((),), 0
-                    for a in acts:
-                        i = index[(n.board if r == 1 else -1, hist)]
-                        if player != me:
-                            p *= sigma[i, c[player][0], g.nodes[i].actions.index(a)]
-                        pot = list(pot)
-                        pot[player] = pot[1 - player] + ((2, 4)[r] if a == RAISE else 0)
-                        pot, hist, player = tuple(pot), hist[:-1] + (hist[-1] + (a,),), 1 - player
-                h = c[me][0]
-                share = np.mean([
-                    0.5 * (1 + np.sign(rank_score(c[me], b) - rank_score(c[1 - me], b)))
-                    for b in (left if board is None else [board])])
-                prob[h] += p
-                win[h] += p * share
-                if raise_child is not None:
-                    val[h] += p * act(hist, pot, me, c, board, RAISE)
-    return {h: (prob[h], win[h] / prob[h], val[h] / prob[h]) for h in prob if prob[h] > 1e-9}
-
-
-def test_strength_probability_and_raise_value_match_card_by_card(solved):
+def test_strength_values_and_labels_match_card_by_card(solved):
     g, sigma, key = solved
-    rng = np.random.default_rng(1)
+    labels, rng = classify(g, key), np.random.default_rng(1)
     first = [i for i in g.decision_ids if g.nodes[i].board < 0][:3]
     later = rng.choice([i for i in g.decision_ids if g.nodes[i].board >= 0 and RAISE in g.nodes[i].actions], 8, replace=False)
+    seen = 0
     for node in [*first, *later]:
-        slow, slow_nf = brute(g, sigma, node), brute(g, sigma, node, no_fold=True)
-        for h, (p, win, val) in slow.items():
-            r = np.where((key.node == node) & (key.hand == h))[0][0]
-            assert key.opp_reach[r] == pytest.approx(p, abs=1e-12)
-            assert key.strength[r] == pytest.approx(win, abs=1e-9)
-            if RAISE in g.nodes[node].actions:
-                assert key.value[r, RAISE] == pytest.approx(val, abs=1e-9)
-                assert key.value_no_fold[r] == pytest.approx(slow_nf[h][2], abs=1e-9)
+        slow = leduc_situation(g, sigma, node)
+        for h, truth in leduc_labels(g, sigma, node, slow).items():
+            r, v = np.where((key.node == node) & (key.hand == h))[0][0], slow[h]
+            assert key.opp_reach[r] == pytest.approx(v["opp_reach"], abs=1e-12)
+            assert key.reach[r] == pytest.approx(v["reach"], abs=1e-12)
+            assert key.strength[r] == pytest.approx(v["win"], abs=1e-9)
+            for a in g.nodes[node].actions:
+                assert key.value[r, a] == pytest.approx(v["value", a], abs=1e-9)
+            assert key.value_no_fold[r] == pytest.approx(v["no fold"], abs=1e-9) if "no fold" in v else True
+            assert (labels.weak_raise[r], labels.needs_fold[r], labels.false_story[r]) == truth
+            seen += truth[1]
+    assert seen > 3  # some of them are bluffs
+
+
+def test_dice_strengths_and_bluffs_match_die_by_die():
+    g = liars_dice()
+    sigma = cfr.solve(g, 300)
+    key, rng = bid_key(g, sigma, 1e-6), np.random.default_rng(0)
+    bluffs = 0
+    for node, die in rng.choice(np.unique(np.stack([key.node, key.hand], 1), axis=0), 12, replace=False):
+        slow = dice_situation(g, sigma, node, die)
+        for r in np.where((key.node == node) & (key.hand == die))[0]:
+            assert key.true[r] == pytest.approx(slow["true"][key.bid[r]], abs=1e-9)
+            assert key.reach[r] == pytest.approx(slow["reach"], abs=1e-12)
+            assert key.bluff[r] == slow["bluff"][key.bid[r]]
+            bluffs += key.bluff[r]
+    assert bluffs > 3
+
+
+def test_openspiel_scores_an_arbitrary_strategy_the_same_in_every_game():
+    rng = np.random.default_rng(0)
+    for g, table in ((leduc(5, (1, 8)), osb.leduc_table), (liars_dice(), osb.dice_table)):
+        s = cfr.uniform(g)
+        sigma = np.where(s > 0, rng.random(s.shape), 0)
+        total = sigma.sum(-1, keepdims=True)
+        sigma = sigma / np.where(total > 0, total, 1)
+        loss, value = osb.score(*table(g, sigma))
+        assert loss == pytest.approx(cfr.exploitability(g, sigma), abs=1e-9)
+        assert value == pytest.approx(cfr.game_value(g, sigma), abs=1e-9)
+
+
+def test_the_linear_program_finds_the_same_value():
+    for g in (leduc(3), leduc(5, (3, 6))):
+        assert solve_value(g) == pytest.approx(cfr.game_value(g, cfr.solve(g, 20_000)), abs=1e-5)
 
 
 def test_moves_that_perfect_play_mixes_are_worth_the_same():
