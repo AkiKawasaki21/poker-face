@@ -7,9 +7,9 @@ import numpy as np
 from . import cfr
 from .encode import with_private
 from .imitate import grid, odds_to_sigma
-from .mismatch import HIGH, LOW, Hands, steps
+from .mismatch import HIGH, LOW, Hands, Pairs, equally_sure
 from .nets import run
-from .tree import FOLD, RAISE
+from .tree import CALL, FOLD, RAISE
 
 CHUNK = 128  # situations at a time, to save memory
 REACHED = 1e-6  # a situation counts if perfect play gets there this often
@@ -38,27 +38,37 @@ def exact_losses(net, f, n_u=200) -> np.ndarray:
                       for s, (g, k) in enumerate(zip(f.games, f.keys))] for o in odds])
 
 
+def margins(net, f, rows, n_u) -> np.ndarray:
+    """[row, private number] how much more one network wants to bet than to check."""
+    parts = [play(net, f, rows[i : i + CHUNK], n_u)[2][0] for i in range(0, len(rows), CHUNK)]
+    return np.concatenate([(p[:, RAISE] - p[:, CALL]).reshape(-1, n_u) for p in parts]).astype(np.float64)
+
+
 def usable_hands(net, f, n_u) -> tuple:
-    """Rows and Hands that one network both bets and checks, where nobody has bet yet.
-    Middling hands are included: they help to learn what the betting odds explain."""
+    """Rows and Hands that one network both bets and checks, where nobody has bet yet."""
     rows = np.where(~f.legal[:, FOLD] & f.legal[:, RAISE] & (f.reach > REACHED))[0]
-    odds = own_odds(net, f, rows, n_u)[0, :, RAISE]
+    m = margins(net, f, rows, n_u)
+    odds = (m > 0).mean(1)
     keep = (odds > LOW) & (odds < HIGH)
     r = rows[keep]
-    return r, Hands(odds[keep], f.table[r], f.spot[r], f.hand[r], f.strength[r], f.bluff[r], f.strong[r])
+    return r, Hands(odds[keep], f.table[r], f.spot[r], f.hand[r], f.strength[r], f.bluff[r], f.strong[r], m[keep])
 
 
-def steps_of(net, f, rows, n_u, readers) -> dict:
-    """{reader: [hand, feature]}. `readers(who, x, bet, logits, acts)` names the things a
-    reader could look at, one line per move. `who` is the position in `rows`."""
-    parts = []
-    for i in range(0, len(rows), CHUNK):
-        here = rows[i : i + CHUNK]
-        x, moves, logits, acts = play(net, f, here, n_u)
-        at, bet = np.repeat(np.arange(len(here)), n_u), moves[0] == RAISE
-        seen = readers(at + i, x, bet, logits[0], [a[0] for a in acts])
-        parts.append({k: steps(X.astype(np.float64), at, bet, len(here)) for k, X in seen.items()})
-    return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+def look_inside(net, f, rows, h: Hands, p: Pairs, readers) -> dict:
+    """{reader: [pair, hand, move, feature]} average activity at the moments when the network
+    is equally sure of its move with both hands of a pair.
+
+    `readers(who, x, bet, logits, acts)` names the things a reader could look at, one line
+    per moment. `who` is the position in `rows`."""
+    u = equally_sure(h, p)
+    who = np.broadcast_to(np.stack([p.up, p.down], 1)[:, :, None, None], u.shape).ravel()
+    bet = np.broadcast_to(np.array([True, False])[None, None, :, None], u.shape).ravel()
+    x = with_private(f.base[rows[who]], u.ravel())
+    moves, logits, acts = run(net, x, f.legal[rows[who]])
+    if ((moves[0] == RAISE) != bet).mean() > 0.001:
+        raise ValueError("the network doesn't make the expected move at these private numbers")
+    seen = readers(who, x, bet, logits[0], [a[0] for a in acts])
+    return {k: X.astype(np.float64).reshape(*u.shape, -1).mean(3) for k, X in seen.items()}
 
 
 def last_layer(who, x, bet, logits, acts) -> dict:

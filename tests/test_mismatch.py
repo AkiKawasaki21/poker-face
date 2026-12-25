@@ -1,19 +1,16 @@
-"""Made-up networks where the right answer is known. Dull ones must score 50%."""
+"""Invented networks where the right answer is known. Dull ones must score 50%."""
 import numpy as np
 import pytest
 
-from pokerface.mismatch import (Hands, base_weights, cross_validated, even_odds, fit, interval, make_pairs, odds_codes,
-                                random_folds, resample, steps, tally, without_odds)
+from pokerface.imitate import grid
+from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, equally_sure, even_odds, fit,
+                                held_out, interval, make_pairs, odds_gap, pooled, random_folds, resample, steps, tally, verdict)
 
 
-def world(kind, seed=0, spots=70, stakes=4, cards=8, n_u=80, d=48):
-    """Hands 0..7 at many tables; which hands are weak depends on the table, and weak hands
-    bet less often. Every world is full of dull signals: the hand, the bet, a betting code
-    that depends on the table, four different codes for how often this hand is bet, and how
-    sure the network is."""
-    rng = np.random.default_rng(seed)
-    B = np.linalg.qr(rng.normal(size=(d, d)))[0]
-    rows = []
+def hands(seed, spots=70, stakes=4, cards=8, n_u=200):
+    """Hands 0..7 at many tables. Which hands are weak depends on the table. Weak hands are
+    bet less often, and the network is surer of its move with them."""
+    rng, rows = np.random.default_rng(seed), []
     for s in range(spots):
         cut = rng.integers(2, 6)
         for k in range(stakes):
@@ -21,37 +18,63 @@ def world(kind, seed=0, spots=70, stakes=4, cards=8, n_u=80, d=48):
                 if rng.random() < 0.7 and c != cut:
                     rows.append((s * stakes + k, s, c, c < cut, rng.beta(2, 4) if c < cut else rng.beta(3, 3)))
     table, spot, card, weak, odds = map(np.array, zip(*rows))
-    weak, n = weak.astype(bool), len(table)
-    row, u = np.repeat(np.arange(n), n_u), rng.random(n * n_u)
-    bet = u < odds[row]
-    r, o = bet.astype(float), odds[row]
-    sure = np.tanh(4 * np.abs(u - o))
-    X = 0.2 * rng.normal(size=(n * n_u, d))
-    X += 2 * np.outer(weak[row], B[0]) + 3 * np.outer(r, B[1]) + np.outer(sure, B[2]) + np.outer(sure * r, B[3])
-    X += (r[:, None] * rng.normal(size=(spots, 6))[spot][row]) @ B[4:10]
+    weak = weak.astype(bool)
+    keen = np.where(weak, 2.0, 1.0) * rng.gamma(4, 0.25, len(odds))
+    margin = 4 * keen[:, None] * (odds[:, None] - grid(n_u))
+    return Hands((margin > 0).mean(1), table, spot, card, card / cards, weak, ~weak, margin), odds, keen
+
+
+def world(kind, seed=0, matched=True, d=48, **size):
+    """(pairs, compared steps) for a network full of dull signals: the hand, the bet, a
+    betting code that depends on the spot, four codes for how often this hand is bet, and
+    eight units that respond to how sure the network is.
+    matched=False compares each hand at its own most and least sure moments instead."""
+    h, odds, keen = hands(seed, **size)
+    p, rng = make_pairs(h), np.random.default_rng([seed, 1])
+    B = np.linalg.qr(rng.normal(size=(d, d)))[0]
+    u = equally_sure(h, p)
+    if not matched:
+        own = np.array([[[crossing(m, s * end) for s in SURE] for end in (m.max(), m.min())] for m in h.margin])
+        u = own[np.stack([p.up, p.down], 1)]
+    who = np.broadcast_to(np.stack([p.up, p.down], 1)[:, :, None, None], u.shape).ravel()
+    bet = np.broadcast_to(np.array([1.0, 0.0])[None, None, :, None], u.shape).ravel()
+    margin, o = 4 * keen[who] * (odds[who] - u.ravel()), h.odds[who]
+    X = 2 * np.outer(h.weak[who], B[0]) + 3 * np.outer(bet, B[1])
+    X += np.maximum(margin[:, None] * rng.normal(size=8) + 0.5 * rng.normal(size=8), 0) @ B[23:31]
+    X += (bet[:, None] * rng.normal(size=(h.spot.max() + 1, 6))[h.spot[who]]) @ B[4:10]
     for i, code in enumerate((o, (o - 0.5) ** 2 * 3, np.exp(-6 * o), (o > 0.3) * 1.0)):
-        X += np.outer(r * code, B[10 + i])
+        X += np.outer(bet * code, B[10 + i])
     if kind == "bluff":
-        X += np.outer(r * weak[row], B[14])
-    if kind == "card by card":  # its own betting code for every card, no idea of weak or strong
-        X += 2.0 * r[:, None] * B[15:23][card][row]
-    if kind == "stronger card, bigger bet":  # betting activity slides with the card: a dial
-        X += np.outer(r * card[row] / 4, B[14])
-    share = np.bincount(row, r, n) / n_u
-    h = Hands(share, table, spot, card, card / cards, weak, ~weak)
-    return steps(X, row, bet, n), h, make_pairs(h)
+        X += np.outer(bet * h.weak[who], B[14])
+    if kind == "code per card":  # its own betting code for every card, no idea of weak or strong
+        X += 2.0 * bet[:, None] * B[15:23][h.card[who]]
+    if kind == "code per spot":  # its own bluff code at every spot, nothing shared
+        X += (bet * h.weak[who])[:, None] * rng.normal(size=(h.spot.max() + 1, d))[h.spot[who]]
+    if kind == "dial":  # betting activity slides with the card
+        X += np.outer(bet * h.card[who] / 4, B[14])
+    M = X.reshape(*u.shape, d).mean(3)
+    return p, compare(M + 0.03 * rng.normal(size=M.shape))
 
 
-def score(kind, new_cards, seed=0):
-    D, h, p = world(kind, seed)
-    r = cross_validated(D, h, p, p, new_cards, random_folds(h, 5, seed))
-    return interval(resample([tally(r, p, np.unique(p.spot))], reps=300))
+def score(kind, new_cards, seed=0, **kw):
+    p, E = world(kind, seed, **kw)
+    fold = random_folds(p.spot, np.unique(p.spot), 5, seed)
+    right = cross_validated(p, E, p, E, new_cards, fold, fold)
+    return interval(resample([tally(right, p, np.unique(p.spot))], reps=300), 95)
+
+
+def average(kind, new_cards, seeds, **kw):
+    return np.mean([score(kind, new_cards, s, **kw)["score"] for s in range(seeds)])
 
 
 @pytest.mark.parametrize("new_cards", [False, True])
 def test_dull_network_scores_half(new_cards):
-    got = [score("dull", new_cards, s)["score"] for s in range(8)]
-    assert np.mean(got) == pytest.approx(0.5, abs=0.04)
+    assert average("dull", new_cards, 8) == pytest.approx(0.5, abs=0.04)
+
+
+def test_the_dull_network_would_pass_if_sureness_were_not_matched():
+    """Shows that the test above has teeth."""
+    assert average("dull", False, 4, matched=False) > 0.6
 
 
 @pytest.mark.parametrize("new_cards", [False, True])
@@ -60,39 +83,84 @@ def test_real_bluff_signal_is_found(new_cards):
     assert r["score"] > 0.8 and r["low"] > 0.7
 
 
-def test_card_by_card_codes_pass_only_when_the_cards_are_familiar():
-    assert np.mean([score("card by card", False, s)["score"] for s in range(4)]) > 0.65
-    # One such network is erratic on new cards (only 8 cards, so few independent tries),
-    # but on average it gains nothing. This is why intervals also resample networks.
-    assert np.mean([score("card by card", True, s)["score"] for s in range(6)]) < 0.55
+def test_a_code_per_card_passes_only_when_the_cards_are_familiar():
+    assert average("code per card", False, 4) > 0.65
+    # One such network is erratic on new cards (only 8 cards, so few independent tries), but
+    # the average must be half: not above, and not below either, or real signals would hide.
+    # One network varies by 14 points, so 24 of them pin the average down to about 3.
+    assert average("code per card", True, 24) == pytest.approx(0.5, abs=0.08)
+
+
+@pytest.mark.parametrize("new_cards", [False, True])
+def test_a_separate_code_at_every_spot_scores_half(new_cards):
+    assert average("code per spot", new_cards, 24) == pytest.approx(0.5, abs=0.04)
 
 
 def test_a_strength_dial_also_passes():
     """Not a bug but a limit, stated in PLAN.md: the weak hand nearly always has the lower
     card, so activity that just slides with card strength counts as a yes too."""
-    assert score("stronger card, bigger bet", True)["score"] > 0.8
+    assert score("dial", True)["score"] > 0.8
+
+
+def test_crossing_is_exact_even_when_sureness_goes_up_and_down():
+    u = grid(400)
+    wiggly = np.sin(9 * u) + 0.3 * np.sin(31 * u)
+    for want in (-0.8, -0.1, 0.02, 0.5, 1.0):
+        x = crossing(wiggly, want)
+        assert np.sin(9 * x) + 0.3 * np.sin(31 * x) == pytest.approx(want, abs=2e-3)
+
+
+def test_both_hands_are_equally_sure_at_the_chosen_moments():
+    h, odds, keen = hands(0)
+    p = make_pairs(h)
+    u = equally_sure(h, p)
+    m = np.stack([4 * keen[k][:, None, None] * (odds[k][:, None, None] - u[:, j]) for j, k in enumerate((p.up, p.down))], 1)
+    assert np.allclose(m[:, 0], m[:, 1], atol=1e-9)
+    assert (m[:, :, 0] > 0).all() and (m[:, :, 1] < 0).all()  # it bets, then it checks
+    for k, i in ((p.up, 0), (p.down, 1)):  # never surer than the hand ever gets
+        assert (m[:, i, 0].max(1) < h.margin[k].max(1)).all() and (m[:, i, 1].min(1) > h.margin[k].min(1)).all()
 
 
 def test_table_and_move_cancel_exactly():
-    _, h, p = world("dull")
-    D = np.eye(h.table.max() + 1)[h.table]  # any step that depends only on the table
-    assert np.allclose(D[p.up] - D[p.down], 0)
-    assert np.all(cross_validated(D, h, p, p, False, random_folds(h, 5, 0)) == 0.5)
-
-
-def test_betting_odds_are_removed_exactly():
-    _, h, p = world("dull")
+    p = world("dull")[0]
     rng = np.random.default_rng(0)
-    D = odds_codes(h.odds) @ rng.normal(size=(5, 20)) + rng.normal(size=(h.table.max() + 1, 20))[h.table]
-    S = without_odds(D, h, h.spot < 30)
-    assert np.abs(S[p.up] - S[p.down]).max() < 1e-6
+    M = np.zeros((len(p), 2, 2, 20)) + rng.normal(size=(p.table.max() + 1, 20))[p.table][:, None, None]
+    M += np.array([1.0, 0.0])[None, None, :, None] * rng.normal(size=(p.table.max() + 1, 20))[p.table][:, None, None]
+    assert np.allclose(compare(M), 0)
+    assert np.allclose(steps(M)[:, 0], steps(M)[:, 1])
+
+
+def test_a_cubic_curve_of_the_betting_odds_is_removed_exactly():
+    p = world("dull")[0]
+    E = odds_gap(p) @ np.random.default_rng(0).normal(size=(3, 20))
+    fold = random_folds(p.spot, np.unique(p.spot), 5, 0)
     for new in (False, True):
-        r = cross_validated(D, h, p, p, new, random_folds(h, 5, 0))
+        r = cross_validated(p, E, p, E, new, fold, fold)
         assert np.nanmin(r) == np.nanmax(r) == 0.5
 
 
+def test_new_cards_means_the_reader_never_saw_either_card():
+    p, E = world("dull")
+    rng, seen, test = np.random.default_rng(0), np.arange(len(p)) % 2 == 0, np.arange(len(p)) % 2 == 1
+    first = held_out(p.take(seen), E[seen], p.take(test), E[test], True)
+    q = p.take(test)
+    pair = (q.card_up[0], q.card_down[0])
+    touched = np.isin(p.card_up, pair) | np.isin(p.card_down, pair)  # scramble all it must not see
+    E2 = np.where(touched[:, None], rng.normal(size=E.shape), E)
+    again = held_out(p.take(seen), E2[seen], q, E[test], True)
+    mine = (q.card_up == pair[0]) & (q.card_down == pair[1])
+    assert np.array_equal(first[mine], again[mine]) and not np.array_equal(first[~mine], again[~mine])
+
+
+def test_missing_values_stop_loudly():
+    p, E = world("dull", spots=20)
+    E[3, 2] = np.nan
+    with pytest.raises(ValueError):
+        held_out(p, E, p, E, False)
+
+
 def test_one_sided_data_stops_loudly():
-    _, _, p = world("dull")
+    p = world("dull")[0]
     q = p.take(p.up_bets_more)
     with pytest.raises(ValueError):
         even_odds(q, base_weights(q))
@@ -101,30 +169,28 @@ def test_one_sided_data_stops_loudly():
 
 
 def test_betting_odds_side_alone_scores_exactly_half():
-    _, _, p = world("dull")
+    p = world("dull")[0]
     w = even_odds(p, base_weights(p))
     for says_up in (p.up_bets_more, ~p.up_bets_more):
         assert (w * says_up).sum() / w.sum() == pytest.approx(0.5)
 
 
+def test_swapping_labels_exchanges_the_two_hands():
+    p = world("dull")[0]
+    q = p.swap(np.ones(len(p), bool))
+    assert (q.up == p.down).all() and (q.card_down == p.card_up).all() and (q.up_bets_more == (p.odds_down > p.odds_up)).all()
+
+
 def test_same_side_pairs_put_the_weaker_hand_first():
-    _, h, _ = world("dull")
+    h = hands(0)[0]
     for kind, side in (("weak", h.weak), ("strong", h.strong)):
         p = make_pairs(h, kind)
         assert len(p) > 50 and side[p.up].all() and side[p.down].all()
         assert (h.strength[p.up] < h.strength[p.down]).all() and (h.table[p.up] == h.table[p.down]).all()
 
 
-def test_steps_match_a_direct_sum():
-    rng = np.random.default_rng(0)
-    X, row, bet = rng.normal(size=(300, 4)), np.repeat(np.arange(3), 100), rng.random(300) < 0.4
-    D = steps(X, row, bet, 3)
-    for i in range(3):
-        assert np.allclose(D[i], X[(row == i) & bet].mean(0) - X[(row == i) & ~bet].mean(0))
-
-
 def test_every_spot_has_the_same_say():
-    _, _, p = world("dull")
+    p = world("dull")[0]
     assert np.allclose(np.bincount(np.unique(p.spot, return_inverse=True)[1], base_weights(p)), 1)
 
 
@@ -136,3 +202,32 @@ def test_solver_agrees_with_a_standard_library():
     m = LogisticRegression(alpha=1.0, fit_intercept=False, tol=1e-10, max_iter=5000)
     m.fit(np.vstack([E, -E]) / sd, np.repeat([1, 0], 200), sample_weight=np.tile(w * 25 / w.sum(), 2))
     assert np.allclose(fit(E, w, 50, 1.0), m.coef_[0] / sd, atol=1e-4)
+
+
+def test_spots_with_nothing_to_judge_do_not_count_as_spots():
+    p = world("dull", spots=20)[0]
+    right = (np.arange(len(p)) % 3 > 0).astype(float)
+    few = resample([tally(right, p, np.unique(p.spot))], reps=200)
+    many = resample([tally(right, p, np.arange(500))], reps=200)
+    assert np.allclose(few, many)
+
+
+def test_pooling_games_gives_every_spot_equal_say():
+    assert pooled([np.array([0.5, 0.6]), np.array([0.8, 0.9])], [10, 30]) == pytest.approx([0.725, 0.825])
+
+
+def test_verdict_follows_the_rule_in_the_plan():
+    noise = np.random.default_rng(0).normal(size=(3, 4000))
+    draws = lambda score, sd, k=0: np.concatenate([[score], score + sd * noise[k]])
+    half = draws(0.5, 0.02, 1)
+    assert verdict(draws(0.70, 0.02), half) == "YES"
+    assert verdict(draws(0.60, 0.02), half) == "YES, BUT FAINT"
+    assert verdict(draws(0.52, 0.03), draws(0.70, 0.02)) == "CARD BY CARD"
+    assert verdict(draws(0.52, 0.03), half) == "NO"
+    assert verdict(draws(0.54, 0.01), half) == "UNCLEAR"  # clearly above 50%, but tiny
+    assert verdict(draws(0.52, 0.10), half) == "UNCLEAR"  # could still be large
+    assert verdict(draws(0.44, 0.01), half) == "UNCLEAR"  # clearly below 50%: something is off
+    # a control that is itself above 50% has to be beaten
+    assert verdict(draws(0.60, 0.02), half, [draws(0.58, 0.02, 2)]) != "YES, BUT FAINT"
+    assert verdict(draws(0.75, 0.02), half, [draws(0.58, 0.02, 2)]) == "YES"
+    assert verdict(draws(0.60, 0.02), half, [draws(0.52, 0.02, 2)]) == "YES, BUT FAINT"

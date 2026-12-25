@@ -21,7 +21,7 @@ for name, ranks in (("leduc5", 5), ("leduc8", 8)):
     p = make_pairs(h)
     sealed[name] = seal(f)
     shut = np.isin(p.spot, sealed[name])
-    right = held_out(np.zeros((len(h.odds), 1)), h, p, p.take(shut), ~np.isin(h.spot, sealed[name]), new_cards=True)
+    right = held_out(p.take(~shut), np.zeros(((~shut).sum(), 1)), p.take(shut), np.zeros((shut.sum(), 1)), new_cards=True)
     weak_raise = f.legal[:, RAISE] & (f.reach > 1e-6) & (f.prob[:, RAISE] > 0.01) & (f.strength < 0.45)
     mass = f.reach * f.prob[:, RAISE]
     report[name] = {

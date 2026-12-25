@@ -1,0 +1,54 @@
+{
+ "dull": {
+  "studies": 200,
+  "verdicts": {
+   "YES": 0,
+   "YES, BUT FAINT": 0,
+   "CARD BY CARD": 0,
+   "NO": 200,
+   "UNCLEAR": 0
+  },
+  "average score, new cards": 0.4788979320495412,
+  "spread between studies, new cards": 0.011159836237672494,
+  "average score, familiar cards": 0.4864936527342962
+ },
+ "code per card": {
+  "studies": 200,
+  "verdicts": {
+   "YES": 0,
+   "YES, BUT FAINT": 0,
+   "CARD BY CARD": 200,
+   "NO": 0,
+   "UNCLEAR": 0
+  },
+  "average score, new cards": 0.48129959413904627,
+  "spread between studies, new cards": 0.04353295541233243,
+  "average score, familiar cards": 0.96246140273433
+ },
+ "code per spot": {
+  "studies": 200,
+  "verdicts": {
+   "YES": 0,
+   "YES, BUT FAINT": 0,
+   "CARD BY CARD": 0,
+   "NO": 200,
+   "UNCLEAR": 0
+  },
+  "average score, new cards": 0.494079553169512,
+  "spread between studies, new cards": 0.01755090283846479,
+  "average score, familiar cards": 0.49598557314509184
+ },
+ "dull, stress test": {
+  "studies": 200,
+  "verdicts": {
+   "YES": 0,
+   "YES, BUT FAINT": 0,
+   "CARD BY CARD": 0,
+   "NO": 200,
+   "UNCLEAR": 0
+  },
+  "average score, new cards": 0.4819185582945439,
+  "spread between studies, new cards": 0.011343155608702459,
+  "average score, familiar cards": 0.4877001847069117
+ }
+}

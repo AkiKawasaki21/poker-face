@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .imitate import grid
 from .mismatch import Hands, make_pairs
 from .tree import FOLD, RAISE
 
@@ -21,10 +22,12 @@ SEED = 2026
 FILE = Path(__file__).resolve().parents[1] / "sealed.json"
 
 
-def solved_hands(f) -> Hands:
-    """The hands perfect play itself both bets and checks, where nobody has bet yet."""
+def solved_hands(f, n_u=100) -> Hands:
+    """The hands perfect play itself could bet where nobody has bet yet. It bets when the
+    private number is below the betting odds, so that distance serves as its margin."""
     r = np.where(~f.legal[:, FOLD] & (f.reach > 1e-6))[0]
-    return Hands(f.prob[r, RAISE], f.table[r], f.spot[r], f.hand[r], f.strength[r], f.bluff[r], f.strong[r])
+    odds = f.prob[r, RAISE]
+    return Hands(odds, f.table[r], f.spot[r], f.hand[r], f.strength[r], f.bluff[r], f.strong[r], odds[:, None] - grid(n_u))
 
 
 def seal(f, seed: int = SEED) -> list:

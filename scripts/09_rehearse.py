@@ -15,8 +15,8 @@ from pokerface.encode import move_orders
 from pokerface.family import build
 from pokerface.imitate import train_moves
 from pokerface.locked import seal
-from pokerface.measure import exact_losses, steps_of, usable_hands
-from pokerface.mismatch import cross_validated, interval, make_pairs, resample, tally
+from pokerface.measure import exact_losses, last_layer, look_inside, usable_hands
+from pokerface.mismatch import compare, cross_validated, interval, make_pairs, resample, tally
 from pokerface.nets import Ensemble
 from pokerface.tree import CALL, RAISE
 
@@ -42,7 +42,6 @@ def readers_for(h, blank):
     and two codes we know the answer for."""
     def readers(who, x, bet, logits, acts):
         o, b = h.odds[who], bet[:, None].astype(float)
-        margin = logits[:, RAISE] - logits[:, CALL]
         with torch.no_grad():
             empty = blank(torch.from_numpy(x), layers=True)[1]
         return ({f"trained, layer {i + 1}": a for i, a in enumerate(acts)}
@@ -51,9 +50,9 @@ def readers_for(h, blank):
                    "dull: betting odds": b * np.hstack([np.stack([o, o**2, o**3], 1), np.eye(5)[np.digitize(o, [0.1, 0.25, 0.5, 0.75])]]),
                    "dull: private number": np.eye(10)[np.minimum((x[:, -1] * 10).astype(int), 9)],
                    "dull: raw inputs": x,
-                   "dull: how sure the output is": np.stack([margin, np.abs(margin), np.tanh(margin / 3), np.tanh(np.abs(margin) / 3)], 1),
                    "known: a betting code per card": b * np.eye(RANKS)[h.card[who]],
-                   "known: a strength dial": b * h.strength[who][:, None]})
+                   "known: a strength dial": b * h.strength[who][:, None],
+                   "how sure": (logits[:, RAISE] - logits[:, CALL])[:, None]})
     return readers
 
 
@@ -61,28 +60,32 @@ def score_one(seed):
     torch.set_num_threads(1)
     f, net = build(RANKS), Ensemble.load(FOLDER, [seed])
     rows, h = usable_hands(net, f, N_U)
-    D = steps_of(net, f, rows, N_U, readers_for(h, Ensemble.fresh([seed + 500], f.base.shape[1] + 1, 3)))
-    pairs, spots = make_pairs(h), np.unique(f.spot)
-    folds = [np.isin(h.spot, seal(f, seed=s)) for s in range(SPLITS)]
-    sides = {k: make_pairs(h, k) for k in ("weak", "strong")}
-    coin = np.random.default_rng(seed).random(len(pairs)) < 0.5
+    p, spots = make_pairs(h), np.unique(f.spot)
+    M = look_inside(net, f, rows, h, p, readers_for(h, Ensemble.fresh([seed + 500], f.base.shape[1] + 1, 3)))
+    sure = M.pop("how sure")
+    E = {k: compare(m) for k, m in M.items()}
+    halves = [seal(f, seed=s) for s in range(SPLITS)]
+    coin = np.random.default_rng(seed).random(len(p)) < 0.5
     out = {}
 
-    def judge(name, X, learn, test, new):
-        right = np.stack([cross_validated(X, h, learn, test, new, fold) for fold in folds])
+    def judge(name, learn, X, test, F, new):
+        right = np.stack([cross_validated(learn, X, test, F, new, np.isin(learn.spot, half), np.isin(test.spot, half)) for half in halves])
         kept = ~np.isnan(right)
         out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots)
 
-    last = D["trained, layer 3"]
+    last, size = E["trained, layer 3"], lambda q: (len(q), len(np.unique(q.spot)))
+    counts = {"across": size(p), "lower card": float((p.card_up < p.card_down).mean()),
+              "largest gap in sureness": float(np.abs(sure[:, 0] - sure[:, 1]).max() / np.median(np.abs(h.margin)))}
     for new in (False, True):
-        for name, X in D.items():
-            judge(name, X, pairs, pairs, new)
-        judge("dull: shuffled labels", last, pairs.swap(coin), pairs, new)
-        for k, p in sides.items():
-            judge(f"same side: two {k} hands", last, pairs, p, new)
-    size = lambda p: (len(p), len(np.unique(p.spot)))
-    lower = float((pairs.card_up < pairs.card_down).mean())
-    return out, {"across": size(pairs), **{k: size(p) for k, p in sides.items()}, "lower card": lower}
+        for name, X in E.items():
+            judge(name, p, X, p, X, new)
+        judge("dull: shuffled labels", p.swap(coin), np.where(coin[:, None], -last, last), p, last, new)
+    for k in ("weak", "strong"):
+        q = make_pairs(h, k)
+        F, counts[k] = compare(look_inside(net, f, rows, h, q, last_layer)["last layer"]), size(q)
+        for new in (False, True):
+            judge(f"same side: two {k} hands", p, last, q, F, new)
+    return out, counts
 
 
 def score(workers):
@@ -92,9 +95,9 @@ def score(workers):
     res = {"pairs and spots per network": {k: np.mean([d[1][k] for d in done], 0).tolist() for k in done[0][1]}}
     print(json.dumps(res))
     for (name, new) in done[0][0]:
-        r = interval(resample([d[0][name, new] for d in done], balance=not name.startswith("same side")))
+        r = interval(resample([d[0][name, new] for d in done], balance=not name.startswith("same side")), 95)
         res[f"{name} | {'new cards' if new else 'familiar cards'}"] = r
-    for name in dict.fromkeys(k[0] for k in done[0][0]):
+    for name in dict.fromkeys(k[0] for k in done[0][0]):  # familiar cards, then new cards
         cells = [res[f"{name} | {c} cards"] for c in ("familiar", "new")]
         print(f"{name:34s}" + "   ".join(f"{100 * r['score']:3.0f}% [{100 * r['low']:.0f}, {100 * r['high']:.0f}]".ljust(16) for r in cells))
     (ROOT / "results/09_rehearse.json").write_text(json.dumps(res, indent=1))
