@@ -334,3 +334,19 @@ play does, the self-taught Leduc networks 4 to 5%.
   but not used.
 - **C and D on 8 ranks were not trained longer.** They are meant to get exactly type A's training plus the question.
 - All of it took about two hours on the graphics chip.
+
+### Stage 4, open half: the first run crashed, rightly
+
+The first look at the open half stopped after 38 of 110 networks: a safety check found a self-taught network that didn't
+make the move it should make at the chosen private numbers. The main test compares two hands at moments when the network is
+equally sure of its move with both. Those moments were found on a straight line between 400 grid points. Copies of perfect
+play are smooth enough for that (at most 3% off). Self-taught networks on 8 ranks have sharp spikes, and there up to 0.3% of
+the moments were wrong, some of them by far. Now the exact number is found by halving the gap and asking the network itself.
+
+- With that, no network makes a single wrong move, and all are within 1% of the wanted preference (80 networks, open half).
+- A test builds a network with sudden steps narrower than the grid. The old way misses by more than 100% there, the new one by
+  less than 1%.
+- Everything measured so far with the old way is measured again: the rehearsals (scripts 09, 10, 11 and 13 and the final test's)
+  and the open half.
+- **Checked on the way:** self-taught networks give about ten times as many comparisons, because they mix many more hands. They
+  don't reach any table that the seal forgot: it covers half of *all* public situations, not only those perfect play gets to.

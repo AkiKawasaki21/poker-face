@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import numpy as np
+import torch
 
 from . import cfr
 from .encode import with_private
 from .imitate import grid, odds_to_sigma
-from .mismatch import HIGH, LOW, Hands, Pairs, equally_sure
+from .mismatch import HIGH, LOW, Hands, Pairs, targets
 from .nets import run
 from .tree import CALL, FOLD, RAISE
 
 CHUNK = 128  # situations at a time, to save memory
 REACHED = 1e-6  # a situation counts if perfect play gets there this often
+HALVINGS = 16  # from a 400th down to the smallest step a 32-bit private number can take
 
 
 def play(net, f, rows, n_u):
@@ -54,6 +56,25 @@ def usable_hands(net, f, n_u) -> tuple:
     return r, Hands(odds[keep], f.table[r], f.spot[r], f.hand[r], f.strength[r], f.bluff[r], f.strong[r], m[keep])
 
 
+@torch.no_grad()
+def exact_moments(net, f, rows, h: Hands, p: Pairs) -> np.ndarray:
+    """[pair, hand, move, moment] private numbers at which one network is equally sure of its
+    move with both hands of a pair. The grid says between which two points it gets that sure.
+    Its output can bend in between, so we halve the gap again and again and ask the network."""
+    want, at = targets(h, p)
+    who = np.broadcast_to(np.stack([p.up, p.down], 1)[:, :, None, None], want.shape)
+    beyond = h.margin[who, at + 1] > want  # is the next grid point above the target, or below?
+    low, high = (at + 0.5) / h.margin.shape[1], (at + 1.5) / h.margin.shape[1]
+    x = with_private(f.base[rows[who.ravel()]], low.ravel())
+    for _ in range(HALVINGS):
+        middle = (low + high) / 2
+        x[:, -1] = middle.ravel()
+        out = net(torch.from_numpy(x))[0]
+        passed = ((out[:, RAISE] - out[:, CALL]).numpy().reshape(want.shape) > want) == beyond
+        low, high = np.where(passed, low, middle), np.where(passed, middle, high)
+    return (low + high) / 2
+
+
 def look_inside(net, f, rows, h: Hands, p: Pairs, readers, average=True) -> dict:
     """{reader: [pair, hand, move, feature]} average activity at the moments when the network
     is equally sure of its move with both hands of a pair. Without averaging there is one more
@@ -61,7 +82,7 @@ def look_inside(net, f, rows, h: Hands, p: Pairs, readers, average=True) -> dict
 
     `readers(who, x, bet, logits, acts)` names the things a reader could look at, one line
     per moment. `who` is the position in `rows`."""
-    u = equally_sure(h, p)
+    u = exact_moments(net, f, rows, h, p)
     who = np.broadcast_to(np.stack([p.up, p.down], 1)[:, :, None, None], u.shape).ravel()
     bet = np.broadcast_to(np.array([True, False])[None, None, :, None], u.shape).ravel()
     x = with_private(f.base[rows[who]], u.ravel())

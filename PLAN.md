@@ -15,10 +15,10 @@ whether there is anything *more*:
    code for each card? Only the first counts.
 3. **Is it used?** Does removing it change how the network plays?
 
-**What a yes would mean:** there is an extra signal that depends on hand strength. The network's activity when it bets depends
-on whether the hand is weak or strong, in a way that carries over to new cards. We never call it a bluff *switch*: it could
-just as well be a *dial* that slides with hand strength. In 98 to 99% of our comparisons the weak hand also has the lower
-card, so the two look alike here.
+**What a yes would mean:** there is an extra signal that depends on hand strength. The network's activity when it bets
+depends on whether the hand is weak or strong, in a way that carries over to new cards. We never call it a bluff *switch*:
+it could just as well be a *dial* that slides with hand strength. In 98 to 99% of our comparisons (about 90% in self-taught
+networks) the weak hand also has the lower card, so the two look alike here.
 
 **What a no would mean:** no *extra* signal. It would **not** mean that nothing inside the network marks a bluff, or that the
 network "doesn't know". We checked this with networks that were taught to know (section 3).
@@ -303,3 +303,8 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     target of 0.03. All ten were trained again from the same seeds with 100,000 steps (0.027), and the first ten are not
     used. This was decided on the loss alone, before any detector had looked at them. They only serve the check on an unseen
     game.
+13. **Exactly equally sure.** Step 3 of the main test found its private numbers on a straight line between two of the 400
+    grid points. In self-taught networks on 8 ranks the output has sharp spikes that such a line misses: up to 0.3% of the
+    moments were wrong, and a safety check stopped the run on the open half. Now the gap is halved 16 times, asking the
+    network itself each time. All 80 Leduc networks then make the expected move every time, within 1% of the wanted
+    preference. Type A, C and D networks hardly change.

@@ -94,23 +94,41 @@ def make_pairs(h: Hands, kind: str = "across") -> Pairs:
     return Pairs(a, b, h.card[a], h.card[b], h.table[a], h.spot[a], h.odds[a], h.odds[b])
 
 
+def first_pass(margin: np.ndarray, want: float) -> int:
+    """The first grid point after which a hand's margin passes `want`."""
+    above = margin > want
+    return np.flatnonzero(above[1:] != above[:-1])[0]
+
+
 def crossing(margin: np.ndarray, want: float) -> float:
     """The lowest private number at which a hand's margin is `want`, on the straight line
     between two neighbouring grid points."""
-    above = margin > want
-    j = np.flatnonzero(above[1:] != above[:-1])[0]
+    j = first_pass(margin, want)
     return (j + 0.5 + (want - margin[j]) / (margin[j + 1] - margin[j])) / len(margin)
 
 
-def equally_sure(h: Hands, p: Pairs) -> np.ndarray:
-    """[pair, hand, move, moment] private numbers at which the network is equally sure of its
-    move with both hands. move 0: it bets. move 1: it checks."""
-    out = np.zeros((len(p), 2, 2, len(SURE)))
+def targets(h: Hands, p: Pairs) -> tuple:
+    """Two arrays [pair, hand, move, moment]: the margins at which the hands of a pair are
+    compared, the same for both, and the grid point after which each hand first gets there.
+    move 0: it bets. move 1: it checks."""
+    want = np.zeros((len(p), 2, 2, len(SURE)))
+    at = np.zeros(want.shape, int)
     for i, two in enumerate(zip(p.up, p.down)):
         m = h.margin[list(two)]
         ends = m.max(1).min(), m.min(1).max()  # as sure as both hands ever get
-        out[i] = [[[crossing(one, s * end) for s in SURE] for end in ends] for one in m]
-    return out
+        want[i] = np.outer(ends, SURE)
+        at[i] = [[[first_pass(one, x) for x in side] for side in want[i, 0]] for one in m]
+    return want, at
+
+
+def equally_sure(h: Hands, p: Pairs) -> np.ndarray:
+    """[pair, hand, move, moment] private numbers at which both hands have these margins, on
+    the straight line between grid points. Exact for invented networks without bends. In a real
+    one it is a first guess (see `exact_moments` in measure.py)."""
+    want, at = targets(h, p)
+    who = np.stack([p.up, p.down], 1)[:, :, None, None]
+    here, there = h.margin[who, at], h.margin[who, at + 1]
+    return (at + 0.5 + (want - here) / (there - here)) / h.margin.shape[1]
 
 
 def steepness(h: Hands, who, u) -> np.ndarray:
