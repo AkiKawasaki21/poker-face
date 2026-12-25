@@ -1859,7 +1859,7 @@
      "low": 0.5068328539744003,
      "high": 0.6157766981393228
     },
-    "label": "extra signal",
+    "label": "hand + move",
     "networks where it had too little to learn from": 0
    }
   },
@@ -1990,7 +1990,7 @@
      "low": 0.5570986392192671,
      "high": 0.7723065551993484
     },
-    "label": "extra signal"
+    "label": "hand + move"
    },
    "average difference": {
     "checks": {
@@ -2118,7 +2118,7 @@
      "low": 0.5780710044828439,
      "high": 0.8172964367772222
     },
-    "label": "extra signal"
+    "label": "hand + move"
    },
    "added signals": {
     "checks": {
@@ -2182,7 +2182,7 @@
      "low": 0.528489560233777,
      "high": 0.6968965930099588
     },
-    "label": "extra signal"
+    "label": "hand + move"
    },
    "belief vs move": {
     "checks": {
@@ -3596,7 +3596,7 @@
    }
   }
  },
- "started": 1798203422.7004328,
- "commit": "386d1eac661850d803b4672ac511ac7a3300e759",
- "minutes": 24.675822254021963
+ "started": 1798205067.185704,
+ "commit": "e448435466c36aae3d7ad015a7e1583d85c97227",
+ "minutes": 15.3431170185407
 }

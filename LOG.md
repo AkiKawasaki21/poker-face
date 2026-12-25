@@ -304,7 +304,7 @@ It ran from start to finish in 25 minutes: 6 networks of each type, learning on 
 | A, copies perfect play | NO | 53% [42, 63] | 57% [46, 68] | untrained 54% |
 | B, taught itself | CARD BY CARD | 56% [51, 62] | 71% [68, 75] | steepness 55% |
 | C, trained to know that it bluffs | NO | 51% [42, 61] | 77% [68, 86] | steepness 66% |
-| D, trained to know that it misrepresents | YES | 72% [60, 82] | 97% [92, 100] | betting odds and others, up to 52% |
+| D, trained to know that it misrepresents | YES | 72% [60, 82] | 97% [92, 100] | untrained 52% |
 
 - **A flaw in our own rule.** The label "reads an extra signal" asked for less than the main verdict does. Three detectors got it in
   type C networks, where a dull reader did as well. Fixed: both now use the same bar (PLAN.md, section 13).
