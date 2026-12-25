@@ -1,0 +1,23 @@
+[project]
+name = "poker-face"
+version = "0.1.0"
+description = "Is there a bluff signal inside a small poker network?"
+requires-python = "==3.12.*"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "numpy>=2.5.5",
+    "open-spiel>=2.0.2",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "torch>=2.16.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

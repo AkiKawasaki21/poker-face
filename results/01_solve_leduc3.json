@@ -1,0 +1,10 @@
+{
+ "game": "leduc3",
+ "iterations": 20000,
+ "seconds": 1.2,
+ "information_sets": 288,
+ "game_value_player1": -0.08560640329611646,
+ "exploitability_ours": 3.983415388958411e-06,
+ "exploitability_openspiel": 3.983415388847389e-06,
+ "random_play_openspiel": 2.373611111111111
+}
