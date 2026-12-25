@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from pokerface.beyond import held_out_sign, matched_draws, odds_bin, steps, summary, tipping_steps
+from pokerface.old_pilot import held_out_sign, matched_draws, odds_bin, steps, summary, tipping_steps
 
 
 def fake_world(plant, seed=0, n=240, n_u=100, d=20):

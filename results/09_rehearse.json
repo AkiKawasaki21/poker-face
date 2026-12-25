@@ -1,0 +1,112 @@
+{
+ "trained, layer 1 | familiar cards": {
+  "score": 0.4874882663437423,
+  "low": 0.4127836371760093,
+  "high": 0.5654186189510652
+ },
+ "trained, layer 1 | new cards": {
+  "score": 0.4891585016794291,
+  "low": 0.4192401188542765,
+  "high": 0.5620033550410393
+ },
+ "trained, layer 2 | familiar cards": {
+  "score": 0.5592689049145602,
+  "low": 0.4913538427107953,
+  "high": 0.6259335156637585
+ },
+ "trained, layer 2 | new cards": {
+  "score": 0.5125331002373358,
+  "low": 0.4483364204989135,
+  "high": 0.5719410334373848
+ },
+ "trained, layer 3 | familiar cards": {
+  "score": 0.6188535323592078,
+  "low": 0.5408844458332441,
+  "high": 0.6853552975093332
+ },
+ "trained, layer 3 | new cards": {
+  "score": 0.5294780690193259,
+  "low": 0.4664771564124332,
+  "high": 0.5920080518161961
+ },
+ "untrained, layer 1 | familiar cards": {
+  "score": 0.49506277334053306,
+  "low": 0.4377535062144361,
+  "high": 0.5491398709076588
+ },
+ "untrained, layer 1 | new cards": {
+  "score": 0.5153319178250229,
+  "low": 0.446306883948791,
+  "high": 0.5815399917840335
+ },
+ "untrained, layer 2 | familiar cards": {
+  "score": 0.502620771465042,
+  "low": 0.4519699430639758,
+  "high": 0.5515879898759802
+ },
+ "untrained, layer 2 | new cards": {
+  "score": 0.5034670272280728,
+  "low": 0.43703769372286466,
+  "high": 0.5749789896374011
+ },
+ "untrained, layer 3 | familiar cards": {
+  "score": 0.5333831430120091,
+  "low": 0.4801647606450153,
+  "high": 0.586490804713971
+ },
+ "untrained, layer 3 | new cards": {
+  "score": 0.5243052736664414,
+  "low": 0.4588953108652074,
+  "high": 0.5871135842342782
+ },
+ "dull: which move | familiar cards": {
+  "score": 0.5,
+  "low": 0.5,
+  "high": 0.5
+ },
+ "dull: which move | new cards": {
+  "score": 0.5,
+  "low": 0.5,
+  "high": 0.5
+ },
+ "dull: betting odds | familiar cards": {
+  "score": 0.4124246953044546,
+  "low": 0.3574693303930095,
+  "high": 0.4662084869296322
+ },
+ "dull: betting odds | new cards": {
+  "score": 0.39666725109407497,
+  "low": 0.3246239868043777,
+  "high": 0.47117955123998834
+ },
+ "dull: private number | familiar cards": {
+  "score": 0.45966931977525927,
+  "low": 0.39643223562090585,
+  "high": 0.5249785928277219
+ },
+ "dull: private number | new cards": {
+  "score": 0.4281016229292323,
+  "low": 0.35761201213980565,
+  "high": 0.5053579169040059
+ },
+ "output: how sure it is | familiar cards": {
+  "score": 0.5506594293227999,
+  "low": 0.48615500429641006,
+  "high": 0.6147916660216668
+ },
+ "output: how sure it is | new cards": {
+  "score": 0.5198601187386905,
+  "low": 0.45543458578386353,
+  "high": 0.5837419444094871
+ },
+ "own card + move code | familiar cards": {
+  "score": 0.98734772762199,
+  "low": 0.9685820840078344,
+  "high": 1.0
+ },
+ "own card + move code | new cards": {
+  "score": 0.5,
+  "low": 0.5,
+  "high": 0.5
+ }
+}

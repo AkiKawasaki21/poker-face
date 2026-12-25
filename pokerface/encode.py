@@ -40,7 +40,7 @@ def move_from_private(prob: np.ndarray, u: np.ndarray, order: np.ndarray | None 
     return slot if order is None else np.take_along_axis(order, slot[:, None], 1)[:, 0]
 
 
-def move_orders(key, seed: int, how: str) -> np.ndarray:
+def move_orders(prob, seed: int, how: str, strength=None) -> np.ndarray:
     """[situation, move] how each situation lays its moves along the private number.
 
     fixed     low folds, high raises, everywhere (the quick test)
@@ -49,14 +49,14 @@ def move_orders(key, seed: int, how: str) -> np.ndarray:
 
     With "fixed", the number alone gives away part of the answer, because bluffs are
     rarer than value raises and so always sit at the very top of the line."""
-    n, k = key.prob.shape
+    n, k = prob.shape
     order = np.tile(np.arange(k), (n, 1))
     rng = np.random.default_rng([int(seed), 2])
     if how == "shuffled":
         return np.argsort(rng.random((n, k)), 1)
     if how == "coin":
-        p = key.prob[:, RAISE]
-        kind = np.digitize(key.strength, [0.45, 0.55]) * 4 + (p > 0.5) * 2 + ((p > 0.02) & (p < 0.98))
+        p = prob[:, RAISE]
+        kind = np.digitize(strength, [0.45, 0.55]) * 4 + (p > 0.5) * 2 + ((p > 0.02) & (p < 0.98))
         for v in np.unique(kind):
             idx = rng.permutation(np.where(kind == v)[0])
             order[idx[: (len(idx) + rng.integers(2)) // 2]] = np.arange(k)[::-1]

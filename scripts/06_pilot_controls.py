@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import torch
-from pokerface.beyond import held_out_sign, matched_draws, odds_bin, steps, summary, tipping_steps
+from pokerface.old_pilot import held_out_sign, matched_draws, odds_bin, steps, summary, tipping_steps
 from pokerface.bluffs import classify
 from pokerface.imitate import every_u
 from pokerface.labels import STRONG_ABOVE, answer_key

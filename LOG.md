@@ -75,3 +75,23 @@ probably check the 5- and 8-rank games. To be confirmed in stage 2.
 - **Fix.** Compare a weak and a strong hand inside the *same* public situation, with the *same* quiet move. Then anything
   public, and the move itself, cancels out.
 - The review also found that the interval code failed when a resample had no usable comparison. Fixed with the redesign.
+
+### Main test redesigned, then rehearsed on a game outside the study
+
+- **Too few clean comparisons at one stake.** Same public situation, same quiet move, a weak and a strong hand that both
+  mix: 18 spots in the 5-rank game, 26 in the 8-rank game, 4 in all of Liar's Dice. At 12 stakes: 52 and 90. More raises
+  per round or a 13-rank deck added little.
+- **Second leak, caught by our own tests.** A made-up network with only dull signals still scored about 60%, because weak
+  hands sometimes fold, so "how often does it raise" can be counted two ways. Fix: only use tables where nobody has bet
+  yet. The network can then only check or bet, and folding doesn't exist. Also, the two hands' betting odds must be within
+  25 points of each other.
+- **The made-up dull network** (hand, bet, table, four odds codes, confidence) now scores 52 to 53%. A planted bluff signal
+  scores 100%.
+- **New rule: new cards.** A network with a separate betting code for each card would pass on cards the reader has seen
+  (99%) and fail on cards it hasn't (50%). Only the second counts as "a bluff signal".
+- **Rehearsal** (script 09): six type A networks on 6-rank Leduc at 12 stakes, exact loss 0.05 to 0.06 chips per hand.
+  Last layer: 62% [54, 69] on familiar cards, 53% [47, 59] on new cards. Untrained 50 to 53%. Dull readers at or below
+  50%. If the real study looks like this, the answer will be close to "no".
+- **Slow runs.** The test suite once hung for over a minute using 10 seconds of CPU: other jobs had pushed the machine's
+  load to about 300. Since then our jobs run at low priority with 3 processes. A library solver was also replaced by our
+  own (checked against the library), because the test needs thousands of tiny fits.

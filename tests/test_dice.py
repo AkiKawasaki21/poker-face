@@ -31,10 +31,13 @@ def test_opening_bids_have_the_right_chance_of_being_true(dice):
 
 def test_sealing_is_half_even_and_repeatable():
     rng = np.random.default_rng(0)
-    nodes, weak, strong = np.arange(200), rng.integers(0, 4, 200), rng.integers(0, 3, 200)
-    a = choose(nodes, weak, strong)
-    assert a == choose(nodes, weak, strong) and len(a) == 100
+    nodes, pairs, tables = np.arange(201), rng.integers(0, 9, 201), rng.integers(0, 3, 201)
+    a = choose(nodes, pairs, tables)
+    assert a == choose(nodes, pairs, tables) and len(a) == 100
     shut = np.isin(nodes, a)
-    assert abs(weak[shut].sum() - weak[~shut].sum()) <= 6
-    assert abs(strong[shut].sum() - strong[~shut].sum()) <= 12
+    assert abs(pairs[shut].sum() - pairs[~shut].sum()) <= 12
     assert set(json.loads(FILE.read_text())) == {"leduc5", "leduc8", "liars_dice"}
+
+
+def test_an_odd_one_out_is_the_least_useful():
+    assert choose(np.array([10, 11, 12]), np.array([5, 0, 5])) in ([10], [12])

@@ -15,31 +15,41 @@ from .tree import Game
 BLOCK = 100  # training steps' worth of data drawn at a time
 
 
-def train_copy(game: Game, key: Key, seeds, steps=8_000, batch=2048, lr=3e-3, order="fixed") -> Ensemble:
-    base = torch.from_numpy(leduc_inputs(game, key.node, key.hand))
-    legal = torch.from_numpy(key.legal)
-    net = Ensemble.fresh(seeds, base.shape[1] + 1, game.n_actions)
+def train_moves(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, focus=0.0) -> Ensemble:
+    """Teach networks to make the move their private number picks.
+
+    base [situation, input], prob and legal [situation, move], orders [net, situation, move].
+    focus: share of training drawn only from situations where perfect play mixes."""
+    n, k = len(base), prob.shape[1]
+    x0, ok = torch.from_numpy(base), torch.from_numpy(legal)
+    mixed = np.where((prob.max(1) < 0.995))[0]
+    net = Ensemble.fresh(seeds, base.shape[1] + 1, k)
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     rngs = [np.random.default_rng([int(s), 1]) for s in seeds]
-    orders = np.stack([move_orders(key, s, order) for s in seeds])
     for t in range(steps):
         if t % BLOCK == 0:
-            rows = np.stack([r.integers(0, len(base), (BLOCK, batch)) for r in rngs], 1)
+            rows = np.stack([r.integers(0, n, (BLOCK, batch)) for r in rngs], 1)
             us = np.stack([r.random((BLOCK, batch)) for r in rngs], 1)
+            if focus:
+                m = int(batch * focus)
+                rows[:, :, :m] = np.stack([mixed[r.integers(0, len(mixed), (BLOCK, m))] for r in rngs], 1)
             own = orders[np.arange(len(seeds))[None, :, None], rows]
-            want = move_from_private(
-                key.prob[rows.ravel()], us.ravel(), own.reshape(-1, game.n_actions)).reshape(rows.shape)
+            want = move_from_private(prob[rows.ravel()], us.ravel(), own.reshape(-1, k)).reshape(rows.shape)
             rows, us, want = map(torch.from_numpy, (rows, us.astype(np.float32), want))
-        k = t % BLOCK
+        j = t % BLOCK
         for g in opt.param_groups:
             g["lr"] = lr * 0.5 * (1 + np.cos(np.pi * t / steps)) + 1e-6
-        x = torch.cat([base[rows[k]], us[k][..., None]], -1)
-        out = masked(net(x), legal[rows[k]])
-        loss = F.cross_entropy(out.flatten(0, 1), want[k].flatten(), reduction="sum") / batch
+        out = masked(net(torch.cat([x0[rows[j]], us[j][..., None]], -1)), ok[rows[j]])
+        loss = F.cross_entropy(out.flatten(0, 1), want[j].flatten(), reduction="sum") / batch
         opt.zero_grad()
         loss.backward()
         opt.step()
     return net
+
+
+def train_copy(game: Game, key: Key, seeds, steps=8_000, order="fixed", **kw) -> Ensemble:
+    orders = np.stack([move_orders(key.prob, s, order, key.strength) for s in seeds])
+    return train_moves(leduc_inputs(game, key.node, key.hand), key.prob, key.legal, orders, seeds, steps, **kw)
 
 
 def grid(n: int) -> np.ndarray:

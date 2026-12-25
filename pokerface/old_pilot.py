@@ -1,4 +1,10 @@
-"""Is there a signal beyond "weak hand" + "about to raise"?
+"""FLAWED, kept for the record. Used only by the pilot, scripts 05 and 06.
+
+This version compares weak and strong hands from different public situations, and its
+quiet moves differ (weak hands fold, strong hands call), so a reader that sees only
+which move was made scores 65%. See LOG.md. The replacement is mismatch.py.
+
+Is there a signal beyond "weak hand" + "about to raise"?
 
 Take a situation where the network sometimes raises and sometimes does not. Same
 cards, same betting; only its private number differs. The *step* is its average

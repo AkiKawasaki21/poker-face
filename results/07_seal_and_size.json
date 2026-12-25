@@ -1,58 +1,67 @@
 {
- "leduc3 (exploration only)": {
-  "weak": 30,
-  "strong": 26,
-  "matched pairs": 10.6
- },
  "leduc5": {
+  "situations at 12 stakes": 9360,
+  "at 2-then-4 only": {
+   "spots": 13,
+   "pairs": 16
+  },
+  "at 12 stakes": {
+   "spots": 37,
+   "pairs": 147
+  },
   "open": {
-   "weak": 28,
-   "strong": 24,
-   "public situations": 31,
-   "matched pairs": 9.1
+   "spots": 19,
+   "pairs": 76
   },
   "sealed": {
-   "weak": 28,
-   "strong": 21,
-   "public situations": 31,
-   "matched pairs": 9.7
+   "spots": 18,
+   "pairs": 71
   },
-  "expected 95% interval, plus or minus points": 6.6
+  "share of weak raises that need a fold": 0.962,
+  "expected 95% interval, new cards, plus or minus points": 10.0,
+  "expected 95% interval, familiar cards, plus or minus points": 11.5
  },
  "leduc8": {
+  "situations at 12 stakes": 23616,
+  "at 2-then-4 only": {
+   "spots": 14,
+   "pairs": 25
+  },
+  "at 12 stakes": {
+   "spots": 66,
+   "pairs": 377
+  },
   "open": {
-   "weak": 49,
-   "strong": 32,
-   "public situations": 38,
-   "matched pairs": 13.0
+   "spots": 33,
+   "pairs": 180
   },
   "sealed": {
-   "weak": 47,
-   "strong": 35,
-   "public situations": 38,
-   "matched pairs": 18.1
+   "spots": 33,
+   "pairs": 197
   },
-  "expected 95% interval, plus or minus points": 4.8
+  "share of weak raises that need a fold": 1.0,
+  "expected 95% interval, new cards, plus or minus points": 7.4,
+  "expected 95% interval, familiar cards, plus or minus points": 8.5
+ },
+ "both games, new cards": {
+  "95% interval, plus or minus points": 6.2,
+  "97.5% interval, plus or minus points": 7.1
+ },
+ "both games, familiar cards": {
+  "95% interval, plus or minus points": 7.2,
+  "97.5% interval, plus or minus points": 8.2
  },
  "liars_dice": {
-  "bids that are bluffs, per 100 bids": 16.235598441084278,
-  "weak bids that are not bluffs by definition B": 190,
-  "open": {
-   "weak": 41,
-   "strong": 22,
-   "public situations": 12,
-   "matched pairs": 5.4
-  },
-  "sealed": {
-   "weak": 40,
-   "strong": 26,
-   "public situations": 13,
-   "matched pairs": 5.7
-  },
-  "expected 95% interval, plus or minus points": 8.6
- },
- "pooled over three games": {
-  "expected 95% interval, plus or minus points": 4.0,
-  "expected 97.5% interval, plus or minus points": 4.5
+  "biddings in play": 147,
+  "sealed": 81,
+  "mixed bluffing bids, open and sealed": [
+   41,
+   40
+  ],
+  "mixed honest bids, open and sealed": [
+   22,
+   26
+  ],
+  "bids that are bluffs, per 100 bids": 16.2
  }
 }
