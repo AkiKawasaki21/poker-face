@@ -72,9 +72,9 @@ def score_one(seed, folder=FOLDER):
     out = {}
 
     def judge(name, learn, X, test, F, new):
-        right = np.stack([cross_validated(learn, X, test, F, new, np.isin(learn.spot, half), np.isin(test.spot, half))[:, 0] for half in halves])
+        right = np.stack([cross_validated(learn, X, test, F, new, np.isin(learn.spot, half), np.isin(test.spot, half)) for half in halves])
         kept = ~np.isnan(right)
-        out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots)
+        out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots, fair=False)
 
     last, size = E["trained, layer 3"], lambda q: (len(q), len(np.unique(q.spot)))
     counts = {"across": size(p), "lower card": float((p.card_up < p.card_down).mean()),

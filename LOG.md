@@ -350,3 +350,44 @@ the moments were wrong, some of them by far. Now the exact number is found by ha
   and the open half.
 - **Checked on the way:** self-taught networks give about ten times as many comparisons, because they mix many more hands. They
   don't reach any table that the seal forgot: it covers half of *all* public situations, not only those perfect play gets to.
+
+### Stage 4, open half: some controls were off 50%. Why, and what came of it
+
+First results on the open half, scored as planned at STOP 1: type A NO, 54% [48, 61]; type B YES, BUT FAINT, 57% [55, 60];
+type C NO; type D YES. But type B passed by 0.3 points: its interval began at 54.6%, and a dull reader that only sees how
+steep the output is had 54.3%. The plan says to find out why a control is off before the sealed run.
+
+- **Type C (steepness 67 to 70%):** the output is about a third steeper for weak hands, in all networks. For a weak hand the
+  answer to "am I bluffing?" flips exactly where the move flips, so that training sharpens this point. For a strong hand the
+  answer is always no. Type D's question flips for both, and there the difference is gone.
+- **Type B (steepness 54 to 57%, and smaller traces in two other controls):** self-taught networks bet weak hands less
+  firmly. The highest preference for betting that they reach is about 15% lower, and on 8 ranks the output is 13% less
+  steep, in all ten networks. We don't know why training does that. Two guesses were tested and fell: how often a hand comes
+  up (no relation), and how much its target odds moved during practice (they move 60% more for weak hands, but hands that
+  moved more don't peak lower).
+- **A control was missing.** How sure the network ever gets with a hand tells weak from strong in 57.5% [54.5, 60.2] of new
+  cases in type B. That is as good as the main reader.
+- **Does the main reader just repeat it? No.** It is right about as often where that dull reader is wrong (56%) as where it
+  is right (58%).
+- **Can dull traces fool the test? Yes** (script 18). We kept the real output curves and replaced the activity inside with
+  invented units that know nothing of weak or strong. With the scoring of STOP 1 they get up to 63%. The controls stopped
+  this from becoming a false yes, but 103 of 160 such studies ended UNCLEAR instead of NO.
+
+**What we tried against it, and threw away:**
+
+- Score the main reader where the dull reader is right and where it is wrong, and average the two. Not enough: the dull
+  reader is surer where it is right, so a reader that follows it still gains. In dull worlds this said "card by card", and
+  with stronger dull readers even yes.
+- Subtract what the dull facts explain before the reader learns. Fifteen facts wipe out real signals in type A, whose
+  readers learn from few comparisons. A single summary leaks instead: 54 to 61% in networks without any trace at all.
+- Weigh the comparisons by how strongly the dull reader leans, at face value. It is too confident about new cards, so this
+  overshoots: 45% in dull worlds, which would hide small real signals.
+- The same, but only as strongly as it takes for the dull reader itself to score 50%. This passed every test on dull worlds.
+  But single dull facts still leaked: steepness kept 57% in type C, because the dull reader isn't the best reader of every
+  fact.
+
+**What works: weigh the pairs so that weak and strong hands have the same output curve on average** (entropy balancing, a
+textbook method). Nothing has to be learned for it. The reader stays as it was; only the pairs count differently in the
+score. Every single dull fact falls to about 50% in all four network types. In dull worlds the answer is NO (script 18), and
+signals planted in the real networks are found as well as before. This is now step 8 of the main test (PLAN.md, section 7),
+and the author decides on it before the sealed half is opened (DECISIONS.md, 10). The old scoring is reported next to it.

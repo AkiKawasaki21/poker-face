@@ -242,38 +242,46 @@ def odds_curve(p: Pairs, E, w) -> np.ndarray:
     return np.linalg.lstsq(root * np.hstack([odds_gap(p), np.ones((len(p), 1))]), root * E, rcond=None)[0][:-1]
 
 
-def dull_reader(p: Pairs):
-    """A reader that never looks inside. From the pairs `p` it learns to tell the weak hand from
-    the strong one by the shape of the output curve alone, just as the main reader learns from
-    activity. It returns a function: pairs -> [pair] above 0 if it takes `up` for the weak one."""
-    w = even_odds(p, base_weights(p))
-    both = np.concatenate([p.curve_up, p.curve_down])
-    mean, sd = both.mean(0), both.std(0) + 1e-9
+def same_curves(p: Pairs, w) -> np.ndarray:
+    """How much every judged pair counts, so that weak and strong hands have the same output curve
+    on average: equally steep, equally high and low, equally far apart. Then nothing can be
+    gained by following it. w: how much the pairs counted before.
 
-    def gap(q: Pairs) -> np.ndarray:
-        up, down = (np.clip((c - mean) / sd, -3, 3) for c in (q.curve_up, q.curve_down))
-        return np.hstack([up**k - down**k for k in POWERS])
+    Entropy balancing: of all weights that make the five facts of `curve_shape` equal, the ones
+    closest to w. They have the form w * exp(-gap @ pull), and the right `pull` is the bottom of
+    a smooth bowl, found by Newton's method. A small penalty (1, with weights adding up to the
+    number of spots) keeps it sane in networks with few pairs. The two sides of the betting odds
+    have equal say in the score, so also here, and each keeps its total."""
+    gap = p.curve_up - p.curve_down
+    gap = np.clip(gap / np.maximum(np.sqrt(np.average(gap**2, axis=0, weights=w)), 1e-9), -3, 3)
+    sides = [m for m in (p.up_bets_more, ~p.up_bets_more) if m.any()]
+    pull, penalty = np.zeros(gap.shape[1]), 1 / len(np.unique(p.spot))
 
-    X = gap(p)
-    direction = fit(X - odds_gap(p) @ odds_curve(p, X, w), w, len(np.unique(p.spot)), 1.0)
-    return lambda q: gap(q) @ direction
+    def tilted(m, pull):
+        v = w[m] / w[m].sum() * np.exp(-gap[m] @ pull)
+        return v, v.sum()
 
+    def height(pull):
+        return np.mean([np.log(tilted(m, pull)[1]) for m in sides]) + penalty / 2 * pull @ pull
 
-def fair_say(lean, w, more) -> np.ndarray:
-    """How much every judged pair counts, so that nothing can be gained by following the shape of
-    the output curve. Pairs where the dull reader leans the wrong way (lean < 0) count more, the
-    more it leans, and by exactly as much as it takes for the dull reader itself to score 50%.
-    w: how much they counted before. more: the weak hand is bet more often (both sides get equal
-    say in the score, so also here)."""
-    sides, hit = [m for m in (more, ~more) if m.any()], np.where(np.abs(lean) < 1e-9, 0.5, lean > 0)
-    say = lambda k: w * (1 + np.exp(-np.clip(k * lean, -5, 5)))
-    score = lambda v: np.mean([v[m] @ hit[m] / v[m].sum() for m in sides])
-    low, high = -4.0, 4.0  # the stronger the correction, the lower the dull reader's score
     for _ in range(50):
-        k = (low + high) / 2
-        low, high = (k, high) if score(say(k)) > 0.5 else (low, k)
-    v = say((low + high) / 2)
-    return v * w.sum() / v.sum()
+        slope, bend = penalty * pull, penalty * np.eye(len(pull))
+        for m in sides:
+            v, total = tilted(m, pull)
+            mean = v @ gap[m] / total
+            slope = slope - mean / len(sides)
+            bend = bend + ((gap[m].T * v) @ gap[m] / total - np.outer(mean, mean)) / len(sides)
+        move, size = np.linalg.solve(bend, slope), 1.0
+        while height(pull - size * move) > height(pull) + 1e-12 and size > 1e-6:
+            size /= 2
+        pull = pull - size * move
+        if np.abs(size * move).max() < 1e-9:
+            break
+    out = np.zeros(len(p))
+    for m in sides:
+        v, total = tilted(m, pull)
+        out[m] = v / total * w[m].sum()
+    return out
 
 
 def enough(p: Pairs) -> bool:
@@ -287,12 +295,10 @@ def held_out(learn: Pairs, E, test: Pairs, F, new_cards: bool, alpha=1.0) -> np.
 
     With new_cards there is one reader for every pair of own cards, which has never seen
     either of the two. Before reading, what the betting odds explain is subtracted.
-
-    [pair, 2]: 1 if the pair is ordered correctly, 0 if not; and which way the dull reader of the
-    output curve leans, which `tally` needs. NaN where too little is left to learn from."""
+    NaN where too little is left to learn from."""
     if not (np.isfinite(E).all() and np.isfinite(F).all()):
         raise ValueError("the activity contains missing or infinite values")
-    right = np.full((len(test), 2), np.nan)
+    right = np.full(len(test), np.nan)
     for c in sorted(set(zip(test.card_up, test.card_down))) if new_cards else [()]:
         tr = ~np.isin(learn.card_up, c) & ~np.isin(learn.card_down, c)
         te = (test.card_up == c[0]) & (test.card_down == c[1]) if c else np.ones(len(test), bool)
@@ -302,8 +308,7 @@ def held_out(learn: Pairs, E, test: Pairs, F, new_cards: bool, alpha=1.0) -> np.
         w = even_odds(q, base_weights(q))
         curve = odds_curve(q, E[tr], w)
         direction = fit(E[tr] - odds_gap(q) @ curve, w, n_spots, alpha)
-        right[te, 0] = judge(F[te] - odds_gap(test.take(te)) @ curve, direction)
-        right[te, 1] = dull_reader(q)(test.take(te))
+        right[te] = judge(F[te] - odds_gap(test.take(te)) @ curve, direction)
     return right
 
 
@@ -315,26 +320,25 @@ def random_folds(spots, names, k: int, seed: int) -> np.ndarray:
 def cross_validated(learn: Pairs, E, test: Pairs, F, new_cards: bool, learn_fold, test_fold) -> np.ndarray:
     """For rehearsals only: judge each fold with readers fitted on the others. The final test
     learns from the open half and judges the sealed half, once."""
-    right = np.full((len(test), 2), np.nan)
+    right = np.full(len(test), np.nan)
     for f in np.unique(test_fold):
         tr, te = learn_fold != f, test_fold == f
         right[te] = held_out(learn.take(tr), E[tr], test.take(te), F[te], new_cards)
     return right
 
 
-def tally(right, p: Pairs, spots: np.ndarray) -> np.ndarray:
-    """[spot, side, (points, weight)] for one network, from what `held_out` returns. `spots`
-    lists every spot by name. Given only its first column, the scoring is plain: nothing is
-    done about the output curve."""
+def tally(right, p: Pairs, spots: np.ndarray, fair=True) -> np.ndarray:
+    """[spot, side, (points, weight)] for one network. `spots` lists every spot by name.
+    fair: count the pairs so that weak and strong hands have the same output curve on average
+    (`same_curves`). Without it, the scoring is plain, as it was planned at STOP 1."""
     out = np.zeros((len(spots), 2, 2))
-    right, lean = (right, None) if right.ndim == 1 else right.T
     ok = ~np.isnan(right)
     if not ok.any():
         raise ValueError("no pair could be judged for this network")
     q = p.take(ok)
     w, s = base_weights(q), np.searchsorted(spots, q.spot)
-    if lean is not None:
-        w = fair_say(lean[ok], w, q.up_bets_more)
+    if fair:
+        w = same_curves(q, w)
     for side in (0, 1):
         m = q.up_bets_more == bool(side)
         out[:, side, 0] = np.bincount(s[m], (w * right[ok])[m], len(spots))

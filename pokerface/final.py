@@ -14,8 +14,8 @@ import torch
 from .detectors import HELPED, NAMES, added_signals, extra_part, fit_readers, learn, silent, small_networks
 from .family import with_definition
 from .measure import look_inside, usable_hands
-from .mismatch import (base_weights, compare, dull_reader, enough, even_odds, held_out, highest_sureness, judge, make_pairs,
-                       odds_curve, odds_gap, steepness, steps, tally)
+from .mismatch import (base_weights, compare, enough, even_odds, held_out, highest_sureness, judge, make_pairs, odds_curve,
+                       odds_gap, steepness, steps, tally)
 from .moments import dice_moments, leduc_moments
 from .tree import CALL, RAISE
 
@@ -54,9 +54,8 @@ def readers_for(h, blank):
 
 
 def judged(p, E, q, F, folds, new_cards) -> np.ndarray:
-    """What `held_out` says about the pairs q: ordered correctly or not, by readers that learned
-    from other spots of p."""
-    right = np.full((len(q), 2), np.nan)
+    """[pair of q] 1 if ordered correctly, by readers that learned from other spots of p."""
+    right = np.full(len(q), np.nan)
     for f in folds:
         tr, te = np.isin(p.spot, f.learn), np.isin(q.spot, f.judge)
         if tr.any() and te.any():
@@ -64,14 +63,14 @@ def judged(p, E, q, F, folds, new_cards) -> np.ndarray:
     return right
 
 
-def points(right, p, spots) -> np.ndarray:
+def points(right, p, spots, fair=True) -> np.ndarray:
     """`tally`, or all zeros for a network that offers nothing to judge (some self-taught ones)."""
-    return np.zeros((len(spots), 2, 2)) if np.isnan(right).all() else tally(right, p, spots)
+    return np.zeros((len(spots), 2, 2)) if np.isnan(right).all() else tally(right, p, spots, fair)
 
 
 def main_test(net, f, blank, folds, spots, seed) -> dict:
     """{(reader, with new cards): points} for the main test, its controls and the side reports.
-    Under ("plain", reader, with new cards) is the score without fair say for the output curve."""
+    Under ("plain", reader, with new cards) are the points of plain scoring (see `tally`)."""
     rows, h = usable_hands(net, f, N_U)
     p, out, nothing = make_pairs(h), {}, np.array([np.nan])
     if not len(p):
@@ -86,8 +85,8 @@ def main_test(net, f, blank, folds, spots, seed) -> dict:
         right = {name: judged(p, X, p, X, folds, new) for name, X in E.items()}
         right["shuffled labels"] = judged(p.swap(coin), np.where(coin[:, None], -last, last), p, last, folds, new)
         out |= {(name, new): points(r, p, spots) for name, r in right.items()}
-        out |= {("plain", name, new): points(right[name][:, 0], p, spots) for name in (MAIN, *DULL)}
-        out["2-then-4 stakes only", new] = points(np.where(standard[:, None], right[MAIN], np.nan), p, spots)
+        out |= {("plain", name, new): points(right[name], p, spots, fair=False) for name in (MAIN, *DULL)}
+        out["2-then-4 stakes only", new] = points(np.where(standard, right[MAIN], np.nan), p, spots)
     for kind in ("weak", "strong"):
         q = make_pairs(h, kind)
         F = compare(look_inside(net, f, rows, h, q, readers_for(h, blank))[MAIN]) if len(q) else last[:0]
@@ -226,7 +225,7 @@ def detector_test(net, f, blank, folds, spots, seed) -> dict:
         s, c = swap[keep], cells[MAIN][keep]
         return q.swap(s), np.where(s[:, None, None, None, None], c[:, ::-1], c)
 
-    out, right = checks(m, seen, folds, spots, seed, pairs_for), {name: np.full((len(p), 2), np.nan) for name in NAMES}
+    out, right = checks(m, seen, folds, spots, seed, pairs_for), {name: np.full(len(p), np.nan) for name in NAMES}
     for fold in folds:
         ptr, pte = np.isin(p.spot, fold.learn), np.isin(p.spot, fold.judge)
         for name, r in extra_signal(m.take(np.isin(m.spot, fold.learn)), p, cells.get(MAIN), ptr, pte, seed).items():
@@ -235,9 +234,9 @@ def detector_test(net, f, blank, folds, spots, seed) -> dict:
 
 
 def extra_signal(m, p, cells, ptr, pte, seed) -> dict:
-    """{detector: what `held_out` says about every pair} in the main test along the detectors' own
-    directions. For each pair of own cards, all of them are trained again without those cards."""
-    right, q = {name: np.full((len(p), 2), np.nan) for name in NAMES}, p.take(ptr)
+    """{detector: [pair]} the main test along every detector's own direction: 1 if right. For
+    each pair of own cards, all detectors are trained again without those two cards."""
+    right, q = {name: np.full(len(p), np.nan) for name in NAMES}, p.take(ptr)
     without = lambda c, x: ~np.isin(x.card_up, c) & ~np.isin(x.card_down, c)
     known = {c: ~np.isin(m.card, c) for c in sorted(set(zip(p.card_up[pte], p.card_down[pte])))}
     cards = [c for c, keep in known.items() if enough(q.take(without(c, q))) and all(g[keep].any() for g in m.groups)]
@@ -248,11 +247,9 @@ def extra_signal(m, p, cells, ptr, pte, seed) -> dict:
         read = fit_readers(mine, k, seen) | {"small network": net}
         read["added signals"] = added_signals(mine, read, seed)
         te, w = pte & (p.card_up == c[0]) & (p.card_down == c[1]), even_odds(k, base_weights(k))
-        lean = dull_reader(k)(p.take(te))
         for name in NAMES:
             curve = odds_curve(k, extra_part(read[name], seen)[:, None], w)
-            ok = judge(extra_part(read[name], cells[te])[:, None] - odds_gap(p.take(te)) @ curve, np.ones(1))
-            right[name][te] = np.stack([ok, lean], 1)
+            right[name][te] = judge(extra_part(read[name], cells[te])[:, None] - odds_gap(p.take(te)) @ curve, np.ones(1))
     return right
 
 

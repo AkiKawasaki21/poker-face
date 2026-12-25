@@ -20,14 +20,13 @@ from pokerface.final import DULL, points
 from pokerface.measure import look_inside, usable_hands
 from pokerface.mismatch import LEVEL, compare, cross_validated, highest_sureness, interval, make_pairs, random_folds, steepness, verdict
 from pokerface.moments import hide
-from pokerface.report import draws_of
+from pokerface.report import PLANNED, draws_of
 from pokerface.stage3 import ranks_of
 from pokerface.study import KINDS, REAL, build, load, sealed_spots
 
 ROOT = Path(__file__).resolve().parents[1]
 UNITS, WIDTH, FOLDS, REPS = 96, 64, 5, 1000
 SEEN = [n for n in DULL if n != "shuffled labels"]  # the dull readers, all scored on the real curves
-PLANNED = [n for n in SEEN if n not in ("highest sureness", "output curve")]  # the controls at STOP 1
 nets = {}
 
 
@@ -60,7 +59,7 @@ def prepare(job):
     for n in SEEN:
         for new in (True, False):
             right = cross_validated(p, facts[n], p, facts[n], new, fold, fold)
-            dull |= {("fair", n, new): points(right, p, spots), ("plain", n, new): points(right[:, 0], p, spots)}
+            dull |= {("fair", n, new): points(right, p, spots), ("plain", n, new): points(right, p, spots, fair=False)}
     bank = np.hstack([X / np.sqrt((X**2).mean()) for X in inside(dull_units(h, np.random.default_rng([seed, 8]))).values()])
     return kind, name, p, spots, fold, dull, bank
 
@@ -83,10 +82,10 @@ def one(job):
             E += 0.1 * rng.normal(size=E.shape)
             for new in (True, False):
                 right = cross_validated(p, E, p, E, new, fold, fold)
-                T |= {("fair", "main", new): points(right, p, spots), ("plain", "main", new): points(right[:, 0], p, spots)}
+                T |= {("fair", "main", new): points(right, p, spots), ("plain", "main", new): points(right, p, spots, fair=False)}
             games[-1].append(T)
     d, out = {key: draws_of(games, key, REPS) for key in games[0][0]}, {}
-    for how, controls in (("fair", SEEN), ("plain", PLANNED)):
+    for how, controls in (("fair", SEEN), ("plain", [n for n in PLANNED if n in SEEN])):
         (new, spots), familiar = d[how, "main", True], d[how, "main", False][0]
         out[how] = {"new cards": interval(new, LEVEL), "familiar cards": interval(familiar, LEVEL),
                     "verdict": verdict(new, familiar, *([d[how, n, k][0] for n in controls] for k in (True, False)), sum(spots)),

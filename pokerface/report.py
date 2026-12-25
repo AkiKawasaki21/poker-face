@@ -18,6 +18,7 @@ SIDE = ("layer 1", "layer 2", "definition A", "definition C", "2-then-4 stakes o
 TINY = ("2-then-4 stakes only", "two weak hands", "two strong hands")  # too few pairs to balance the betting odds
 VIEWS = ("raw inputs", "untrained", "shuffled")
 WAYS = ("learned Leduc, used on dice", "learned dice, used on Leduc")
+PLANNED = tuple(n for n in DULL if n not in ("highest sureness", "output curve"))  # the controls at STOP 1
 THIN = "networks where it had too little to learn from"
 USEFUL = 0.02  # "does it help?": at least this much fair score
 REPS = 4000
@@ -80,10 +81,10 @@ def decide(games: list, reps=REPS, scoring=(), controls=DULL) -> str:
 
 
 def plain_scoring(games: list, reps=REPS) -> dict:
-    """The same test the way it was first planned: without fair say for the output curve, and
-    without the two controls that came with it."""
+    """The same test the way it was planned at STOP 1: pairs aren't weighed by their output curves,
+    and the two controls that came with that are missing."""
     score = lambda name, new, level: said(draws_of(games, ("plain", name, new), reps)[0], level)
-    return {"verdict": decide(games, reps, ("plain",), [n for n in DULL if n not in ("highest sureness", "output curve")]), **score(MAIN, True, LEVEL), "familiar cards": score(MAIN, False, LEVEL),
+    return {"verdict": decide(games, reps, ("plain",), PLANNED), **score(MAIN, True, LEVEL), "familiar cards": score(MAIN, False, LEVEL),
             "controls": {n: score(n, True, 95) | {"familiar cards": score(n, False, 95)} for n in DULL}}
 
 

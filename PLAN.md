@@ -159,12 +159,12 @@ above 0.
    with it. A reader needs at least 10 pairs from 5 spots, with both kinds of step 7. Otherwise the pair isn't judged.
 7. Score: how often the reader picks out the weak hand. 50% is guessing. Each spot has equal say. Half the weight goes to
    pairs where the weak hand is bet more often than the strong one, half to pairs where it is bet less often.
-8. **Fair say.** The *output curve* shows how much the network wants to bet a hand at every private number. Its shape can
-   differ between weak and strong hands for dull reasons. Five facts describe it: how steep it is where the network bets and
-   where it checks, how sure the network ever gets of betting and of checking, and how far apart the betting and checking
-   moments lie. A dull reader learns from the same open pairs to tell weak from strong by these facts alone. In the score,
-   pairs where it leans the wrong way count more, by exactly as much as it takes for the dull reader itself to score 50% in
-   every network. So a reader that only follows the output curve gains nothing.
+8. **Same output curve.** The *output curve* shows how much the network wants to bet a hand at every private number. Its
+   shape can differ between weak and strong hands for dull reasons, and that leaves traces inside. Five facts describe it:
+   how steep it is where the network bets and where it checks, how sure the network ever gets of betting and of checking,
+   and how far apart the betting and checking moments lie. So the pairs are weighed: in every network, weak and strong hands
+   have the same five facts on average, with weights as close as possible to those of step 7 (entropy balancing). A reader
+   that only follows the output curve gains nothing.
 9. All 10 networks of a game count together, so a spot weighs more if more networks have something to judge there. Then the
    two games are averaged by their number of judged spots. If one game has nothing to judge, or too few pairs of one kind to
    balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the
@@ -264,8 +264,8 @@ public card is nearly always in the open half.
 - Both hands are compared when the network is equally sure. A bluff signal that works by making the network more or less sure
   of its bet is removed on purpose, so the test can't see it.
 - The test only finds signals a straight-line reader can see. Detector 4 partly covers the rest.
-- Step 8 takes out what five facts say about the output curve. If its shape gives something away that they miss, a small
-  trace could remain. In script 18 nothing did.
+- Step 8 evens out five facts about the output curve. If its shape gives something away that they miss, a small trace could
+  remain. In script 18 nothing did.
 - It covers hands that are bet sometimes and checked sometimes. A hand that always bluffs gives no same-card comparison,
   and hands facing a bet are left out: there a weak hand folds and a strong one calls, which spoils the comparison.
 - Perfect play is not unique. Type A copies one version of it.
@@ -317,10 +317,10 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     moments were wrong, and a safety check stopped the run on the open half. Now the gap is halved 16 times, asking the
     network itself each time. All 80 Leduc networks then make the expected move every time, within 1% of the wanted
     preference. Type A, C and D networks hardly change.
-14. **Fair say for the output curve** (section 7, step 8, and two more controls). This is the only change to how the answer
-    is decided, and it needs the author's yes (DECISIONS.md, 10). On the open half, some dull readers were off 50%, and the
-    plan asks to find out why. The reason: self-taught networks are less sure of betting weak hands, so the shape of the
-    output gives weak hands away. The plan had no control for that. Script 18 then showed that activity which knows nothing
-    of weak or strong can score up to 63% that way. The old rule never turned it into a false yes, but it couldn't say NO
-    either. The reader is unchanged, and so is the rule for a yes. Only the score is weighted differently. The old scoring
-    is still reported.
+14. **Same output curve** (section 7, step 8, and two more controls). This is the only change to how the answer is decided,
+    and it needs the author's yes (DECISIONS.md, 10). On the open half, some dull readers were off 50%, and the plan asks to
+    find out why. The reason: self-taught networks are less sure of betting weak hands, so the shape of the output gives
+    weak hands away. The plan had no control for that. Script 18 then showed that activity which knows nothing of weak or
+    strong can score up to 63% that way. The old rule never turned it into a false yes, but it couldn't say NO either. The
+    reader is unchanged, and so is the rule for a yes. Only the pairs count differently in the score. The old scoring is
+    still reported.

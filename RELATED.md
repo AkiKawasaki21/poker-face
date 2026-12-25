@@ -46,10 +46,10 @@ questions, not the whole paper. These need a full read before the paper cites th
 ## Methods we borrow
 
 CFR+ ([1407.5042](https://arxiv.org/abs/1407.5042)); magnetic mirror descent for self-play
-([2206.05825](https://arxiv.org/abs/2206.05825)); overlap weights for fair matching
-([1609.07494](https://arxiv.org/abs/1609.07494)). Our main test asks for what neuroscience calls *nonlinear mixed
-selectivity*, a code for a combination that is more than the sum of its parts
-([Bernardi et al. 2020](https://doi.org/10.1016/j.cell.2020.09.031)).
+([2206.05825](https://arxiv.org/abs/2206.05825)); entropy balancing, which weighs comparisons until dull facts are equal on
+average ([Hainmueller 2012](https://doi.org/10.1093/pan/mpr025)). Our main test asks for what neuroscience calls *nonlinear
+mixed selectivity*, a code for a combination that is more than the sum of its parts ([Bernardi et al.
+2020](https://doi.org/10.1016/j.cell.2020.09.031)).
 
 ## How I searched
 

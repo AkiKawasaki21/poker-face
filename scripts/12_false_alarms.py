@@ -95,7 +95,7 @@ def judge(nets, activity):
             for new in (False, True):
                 right = held_out(pairs.take(~shut), E[~shut], pairs.take(shut), E[shut], new)
                 tallies[True, new].append(tally(right, pairs.take(shut), spots))
-                tallies[False, new].append(tally(right[:, 0], pairs.take(shut), spots))
+                tallies[False, new].append(tally(right, pairs.take(shut), spots, fair=False))
         judged.append(int((sum(t[..., 1].sum(1) for t in tallies[False, False]) > 0).sum()))
         for k in draws:
             draws[k].append(resample(tallies[k], reps=2000, seed=g))

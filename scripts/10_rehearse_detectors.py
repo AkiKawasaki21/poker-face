@@ -63,7 +63,7 @@ def one(seed):
                     flagged[g] += count(spot[m], fires[m]), count(spot[m])
                 for s in (0, 1):
                     rises[s] += count(pairs.spot[mine], step[mine, s] @ w > 0), count(pairs.spot[mine])
-        out[name] = flagged, [tally(r, pairs, spots) for r in right], rises
+        out[name] = flagged, [tally(r, pairs, spots, fair=False) for r in right], rises
     return out
 
 

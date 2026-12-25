@@ -42,7 +42,7 @@ def few_cards(p, E, half, seed):
             te = (p.card_up == a) & (p.card_down == b) & side
             tr = ~side & (p.card_up != third) & (p.card_down != third)
             if te.any():
-                right[te] = held_out(p.take(tr), E[tr], p.take(te), E[te], True)[:, 0]
+                right[te] = held_out(p.take(tr), E[tr], p.take(te), E[te], True)
     return right
 
 
@@ -61,8 +61,8 @@ def one(seed):
         v = (own - own.mean(0)).T @ rng.normal(size=len(own))
         v *= usual / np.linalg.norm(v)
         for name, E in {**{s: last + s * v for s in SIZES}, **controls}.items():
-            out[name, k, "like 5 ranks"] = tally(few_cards(p, E, half, k), p, spots)
-            out[name, k, "like 8 ranks"] = tally(cross_validated(p, E, p, E, True, fold, fold)[:, 0], p, spots)
+            out[name, k, "like 5 ranks"] = tally(few_cards(p, E, half, k), p, spots, fair=False)
+            out[name, k, "like 8 ranks"] = tally(cross_validated(p, E, p, E, True, fold, fold), p, spots, fair=False)
     return out
 
 

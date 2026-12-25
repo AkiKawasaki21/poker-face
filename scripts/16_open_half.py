@@ -1,11 +1,16 @@
 """Stage 4, open half only: the main test, its controls and all detectors, learned and judged
 inside the open half. The sealed spots are removed before anything looks inside a network.
-Exploration: nothing here decides, and the final test may still say something else.
+Exploration: nothing here decides, and the final test may still say something else. How likely
+that is, the outlook at the end tries to say.
     16_open_half.py [workers]"""
 import json, sys, time
+from collections import Counter
 from pathlib import Path
 
-from pokerface.report import show, summarise
+import numpy as np
+
+from pokerface.final import DULL, MAIN
+from pokerface.report import PLANNED, decide, show, summarise
 from pokerface.study import REAL, run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,14 +18,34 @@ ROOT = Path(__file__).resolve().parents[1]
 # (type, control, "new cards" or "familiar cards"): reason
 WHY = {}
 
+
+def outlook(games: list, scoring: tuple, controls, tries=200) -> dict:
+    """How often each verdict would come out if the sealed half were just like the open half.
+    Every try draws whole spots and networks again and applies the full rule to them."""
+    keys, rng, out = [(*scoring, n, new) for n in (MAIN, *controls) for new in (True, False)], np.random.default_rng(0), Counter()
+    for _ in range(tries):
+        drawn = []
+        for networks in games:
+            judged = np.flatnonzero(sum(n[keys[0]][..., 1].sum(1) for n in networks))  # spots with something to judge
+            spots, who = rng.choice(judged, len(judged)), rng.integers(0, len(networks), len(networks))
+            drawn.append([{k: networks[i][k][spots] for k in keys} for i in who])
+        out[decide(drawn, 500, scoring, controls)] += 1
+    return {word: n / tries for word, n in out.most_common()}
+
 if __name__ == "__main__":
     t = time.time()
-    result = summarise(REAL, "open", run(REAL, "open", int(sys.argv[1]) if len(sys.argv) > 1 else 3))
+    measured = run(REAL, "open", int(sys.argv[1]) if len(sys.argv) > 1 else 3)
+    result = summarise(REAL, "open", measured)
     off = [(kind, name, cards) for kind, m in result["main"].items() for name, c in m["controls"].items()
            for cards, x in (("new cards", c), ("familiar cards", c["familiar cards"])) if x["low"] > 0.5 or x["high"] < 0.5]
     result["controls off 50%"] = {", ".join(k): WHY.get(k, "") for k in off}
+    result["outlook"] = {k: {how: outlook([measured[k, g] for g in REAL.games], scoring, controls)
+                             for how, scoring, controls in (("fair scoring", (), DULL), ("plain scoring", ("plain",), PLANNED))} for k in ("A", "B")}
     (ROOT / "results/stage4_open.json").write_text(json.dumps(result, indent=1))
     show(result)
+    for k, ways in result["outlook"].items():
+        for how, x in ways.items():
+            print(f"if the sealed half is like the open half, type {k}, {how}: " + ", ".join(f"{word} {100 * p:.0f}%" for word, p in x.items()))
     for k in off:
         print("control off 50%: type " + ", ".join(k) + ". " + WHY.get(k, "NOT EXPLAINED YET"))
     print(f"{(time.time() - t) / 60:.0f} minutes")
