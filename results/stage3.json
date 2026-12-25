@@ -277,6 +277,18 @@
     "all situations": 0.9930789240200031,
     "hands it sometimes bluffs with": 0.9736159276821772
    }
+  },
+  "random play, leduc3": {
+   "exact loss": 2.7513310185185182
+  },
+  "random play, leduc5": {
+   "exact loss": 2.802573623971193
+  },
+  "random play, leduc8": {
+   "exact loss": 2.7998580798059955
+  },
+  "random play, liars_dice": {
+   "exact loss": 0.7807443231922399
   }
  }
 }

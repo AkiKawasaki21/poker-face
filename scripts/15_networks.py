@@ -73,6 +73,10 @@ def report():
                     more[f"{kind}, {g}"]["right answers"] = {k: float(np.mean([a["right answers"][k] for a in about])) for k in about[0]["right answers"]}
                 r = more[f"{kind}, {g}"]
                 print(f"{kind:5s}{g:11s} median exact loss {r['median exact loss']:.4f}  worst {r['worst']:.4f}  target {r['target']}  {r['seconds per network']:.0f}s each", r.get("right answers", ""))
+    for g in PLAYS["A"]:
+        s = situations(g)
+        more[f"random play, {g}"] = {"exact loss": float(s.arena.exact_losses(s.legal / s.legal.sum(1, keepdims=True)).mean())}
+        print(f"random play loses {more[f'random play, {g}']['exact loss']:.3f} in {g}")
     (ROOT / "results/stage3.json").write_text(json.dumps(out | {"summary": more}, indent=1))
 
 

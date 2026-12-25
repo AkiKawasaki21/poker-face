@@ -306,17 +306,19 @@ It ran from start to finish in 25 minutes: 6 networks of each type, learning on 
 | C, trained to know that it bluffs | NO | 51% [42, 61] | 77% [68, 86] | steepness 66% |
 | D, trained to know that it misrepresents | YES | 72% [60, 82] | 97% [92, 100] | untrained 52% |
 
-- **A flaw in our own rule.** The label "reads an extra signal" asked for less than the main verdict does. Three detectors got it in
-  type C networks, where a dull reader did as well. Fixed: both now use the same bar (PLAN.md, section 13).
+- **A flaw in our own rule.** The label "reads an extra signal" asked for less than the main verdict does. Three detectors
+  got it in type C networks, where a dull reader did as well. Fixed: both now use the same bar (PLAN.md, section 13).
 - **Detector 6 breaks in type D.** It learns what "weak" looks like from quiet moves, then suspects raises that look weak. In
   networks that hold "I'm misrepresenting", it flags 78% of the honest strong raises. That is how lie detectors for language
   models often work, so it is worth a closer look.
-- **No detector carries over to another game:** 46 to 51%, where 50% is guessing. Detector 6 gets 67%, less than the 75% it gets just
-  for being told the move.
+- **No detector carries over to another game:** 46 to 51%, where 50% is guessing. Detector 6 gets 67%, less than the 75% it
+  gets just for being told the move.
 
 ### Stage 3 is done: 130 networks (script 15)
 
-Median exact loss of 10 networks each, in chips per hand (Leduc: averaged over the 12 stakes). Random play loses about 2.4 in Leduc.
+Median exact loss of 10 networks each, in chips per hand (Leduc: averaged over the 12 stakes). For scale: random play loses 2.8
+in Leduc and 0.78 in Liar's Dice. So the self-taught dice networks are clearly the weakest: they lose a fifth of what random
+play does, the self-taught Leduc networks 4 to 5%.
 
 | Type | 3 ranks | 5 ranks | 8 ranks | Liar's Dice | Target |
 |---|---|---|---|---|---|
@@ -327,7 +329,8 @@ Median exact loss of 10 networks each, in chips per hand (Leduc: averaged over t
 | D, type A plus "does my move misrepresent my hand?" | | 0.020 | **0.046, missed** | | 0.03 |
 
 - Type C answered right 99.9% (5 ranks) and 99.8% (8 ranks) of the time, type D 99.8% and 99.3%.
-- **The two-game networks were trained twice.** After 60,000 steps they missed the target on 5 ranks (0.037, and 0.017 on Liar's Dice).
-  No detector had looked at them, so they were trained again with 100,000 steps. The first version is kept, but not used.
+- **The two-game networks were trained twice.** After 60,000 steps they missed the target on 5 ranks (0.037, and 0.017 on
+  Liar's Dice). No detector had looked at them, so they were trained again with 100,000 steps. The first version is kept,
+  but not used.
 - **C and D on 8 ranks were not trained longer.** They are meant to get exactly type A's training plus the question.
 - All of it took about two hours on the graphics chip.
