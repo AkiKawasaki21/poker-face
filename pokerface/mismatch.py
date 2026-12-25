@@ -30,6 +30,7 @@ SURE = (0.15, 0.35, 0.55, 0.75, 0.95)  # shares of the highest sureness that bot
 POWERS = (1, 2, 3)  # betting odds are removed as a cubic curve
 MIN_PAIRS, MIN_SPOTS = 10, 5  # a reader needs at least this much to learn from
 MIN_JUDGED = 10  # with fewer spots to judge, there is no verdict
+MIN_KEPT = 0.5  # and none if weighing the pairs by their output curves costs more than half of their worth
 LEVEL = 97.5  # the main test runs twice (type A, type B), so each interval is a little wider
 
 
@@ -57,7 +58,7 @@ class Pairs:
     spot: np.ndarray
     odds_up: np.ndarray
     odds_down: np.ndarray
-    curve_up: np.ndarray  # [pair, 5] the shape of the output curve with this hand, see `curve_shape`
+    curve_up: np.ndarray  # [pair, 6] the shape of the output curve with this hand, see `curve_shape`
     curve_down: np.ndarray
 
     def __len__(self) -> int:
@@ -94,7 +95,7 @@ def make_pairs(h: Hands, kind: str = "across") -> Pairs:
                     a.append(u)
                     b.append(d)
     a, b = np.array(a, int), np.array(b, int)
-    p = Pairs(a, b, h.card[a], h.card[b], h.table[a], h.spot[a], h.odds[a], h.odds[b], *np.zeros((2, len(a), 5)))
+    p = Pairs(a, b, h.card[a], h.card[b], h.table[a], h.spot[a], h.odds[a], h.odds[b], *np.zeros((2, len(a), 6)))
     shape = curve_shape(h, p)
     return replace(p, curve_up=shape[:, 0], curve_down=shape[:, 1])
 
@@ -152,15 +153,29 @@ def highest_sureness(h: Hands) -> np.ndarray:
 
 
 def curve_shape(h: Hands, p: Pairs) -> np.ndarray:
-    """[pair, hand, 5] dull facts about the output curve, which is the margin at every private
-    number. How steep it is at the betting moments, and at the checking moments; how sure the
-    network ever gets of betting, and of checking; how far the betting moments lie from the
-    checking moments. All as logarithms."""
+    """[pair, hand, 6] dull facts about the output curve, which is the margin at every private
+    number. How steep it is at the betting moments, at the checking moments, and where the
+    network changes its mind; how sure the network ever gets of betting, and of checking; how
+    far the betting moments lie from the checking moments. All as logarithms."""
     who, (_, at) = np.stack([p.up, p.down], 1), targets(h, p)
-    rise = np.abs(h.margin[who[..., None, None], at + 1] - h.margin[who[..., None, None], at]) * h.margin.shape[1]
-    steep = np.log(rise / np.median(np.abs(h.margin)) + 1e-3).mean(3)
+    rise = np.abs(np.diff(h.margin, axis=1)) * h.margin.shape[1] / np.median(np.abs(h.margin))
+    steep = np.log(rise[who[..., None, None], at] + 1e-3).mean(3)
+    turn = np.diff(h.margin > 0, axis=1)
+    mind = np.log((rise * turn).sum(1) / np.maximum(turn.sum(1), 1) + 1e-3)
     u = equally_sure(h, p).mean(3)
-    return np.concatenate([steep, np.log(highest_sureness(h)[who]), np.log(np.abs(u[..., :1] - u[..., 1:]))], 2)
+    apart = np.log(np.abs(u[..., :1] - u[..., 1:]) + 1e-3)
+    return np.concatenate([steep, mind[who][..., None], np.log(highest_sureness(h)[who]), apart], 2)
+
+
+def curve_in_detail(p: Pairs) -> np.ndarray:
+    """[pair, 18] the facts of `curve_shape`, their squares and their products with the betting
+    odds, weak minus strong hand. `same_curves` evens out the facts themselves. A reader of this
+    would still notice if weak hands had more extreme curves, or if a fact went together with
+    the betting odds in another way than for strong hands."""
+    facts, odds = np.stack([p.curve_up, p.curve_down], 1), np.stack([p.odds_up, p.odds_down], 1)[..., None]
+    even = lambda x: (x - x.mean((0, 1))) / np.maximum(x.std((0, 1)), 1e-9)
+    X = np.concatenate([even(facts), even(facts) ** 2, even(facts) * even(odds)], 2)
+    return X[:, 0] - X[:, 1]
 
 
 def steps(M: np.ndarray) -> np.ndarray:
@@ -245,9 +260,9 @@ def odds_curve(p: Pairs, E, w) -> np.ndarray:
 def same_curves(p: Pairs, w) -> np.ndarray:
     """How much every judged pair counts, so that weak and strong hands have the same output curve
     on average: equally steep, equally high and low, equally far apart. Then nothing can be
-    gained by following it. w: how much the pairs counted before.
+    gained by following these facts. w: how much the pairs counted before.
 
-    Entropy balancing: of all weights that make the five facts of `curve_shape` equal, the ones
+    Entropy balancing: of all weights that make the six facts of `curve_shape` equal, the ones
     closest to w. They have the form w * exp(-gap @ pull), and the right `pull` is the bottom of
     a smooth bowl, found by Newton's method. A small penalty (1, with weights adding up to the
     number of spots) keeps it sane in networks with few pairs. The two sides of the betting odds
@@ -258,19 +273,21 @@ def same_curves(p: Pairs, w) -> np.ndarray:
     pull, penalty = np.zeros(gap.shape[1]), 1 / len(np.unique(p.spot))
 
     def tilted(m, pull):
-        v = w[m] / w[m].sum() * np.exp(-gap[m] @ pull)
-        return v, v.sum()
+        """The weights of one side, adding up to 1, and the logarithm of what they added up to."""
+        a = np.log(w[m] / w[m].sum()) - gap[m] @ pull  # in logarithms, so that nothing can shrink to 0
+        v = np.exp(a - a.max())
+        return v / v.sum(), a.max() + np.log(v.sum())
 
     def height(pull):
-        return np.mean([np.log(tilted(m, pull)[1]) for m in sides]) + penalty / 2 * pull @ pull
+        return np.mean([tilted(m, pull)[1] for m in sides]) + penalty / 2 * pull @ pull
 
     for _ in range(50):
         slope, bend = penalty * pull, penalty * np.eye(len(pull))
         for m in sides:
-            v, total = tilted(m, pull)
-            mean = v @ gap[m] / total
+            v = tilted(m, pull)[0]
+            mean = v @ gap[m]
             slope = slope - mean / len(sides)
-            bend = bend + ((gap[m].T * v) @ gap[m] / total - np.outer(mean, mean)) / len(sides)
+            bend = bend + ((gap[m].T * v) @ gap[m] - np.outer(mean, mean)) / len(sides)
         move, size = np.linalg.solve(bend, slope), 1.0
         while height(pull - size * move) > height(pull) + 1e-12 and size > 1e-6:
             size /= 2
@@ -279,9 +296,22 @@ def same_curves(p: Pairs, w) -> np.ndarray:
             break
     out = np.zeros(len(p))
     for m in sides:
-        v, total = tilted(m, pull)
-        out[m] = v / total * w[m].sum()
+        out[m] = tilted(m, pull)[0] * w[m].sum()
+    if not np.isfinite(out).all():
+        raise ValueError("these pairs can't be weighed: a fact about an output curve is missing or infinite")
     return out
+
+
+def worth(right, p: Pairs) -> np.ndarray:
+    """[2] how many pairs with equal say the judged pairs are worth, before and after
+    `same_curves`. If a lot is lost, the curves of weak and strong hands are so different that a
+    few odd pairs decide the score, and even a dull trace can get past the weights (script 13)."""
+    q = p.take(~np.isnan(right))
+    if not len(q):
+        return np.zeros(2)
+    w = base_weights(q)
+    sides = [m for m in (q.up_bets_more, ~q.up_bets_more) if m.any()]
+    return np.array([sum(v[m].sum() ** 2 / (v[m] ** 2).sum() for m in sides) for v in (w, same_curves(q, w))])
 
 
 def enough(p: Pairs) -> bool:
@@ -389,10 +419,11 @@ def passes(draws, controls) -> bool:
     return r["score"] >= 0.55 and r["low"] > max([0.5, *(c[0] for c in controls)])
 
 
-def verdict(new, familiar, controls_new, controls_familiar, spots: int) -> str:
+def verdict(new, familiar, controls_new, controls_familiar, spots: int, kept=1.0) -> str:
     """The rule of PLAN.md section 7. new, familiar and the controls are draws from `resample`,
-    all with the same seed. spots: how many spots were judged."""
-    if spots < MIN_JUDGED:
+    all with the same seed. spots: how many spots were judged. kept: the share of the pairs'
+    `worth` that is left after weighing them."""
+    if spots < MIN_JUDGED or kept < MIN_KEPT:
         return "UNCLEAR"
     if passes(new, controls_new):
         return "YES" if new[0] >= 0.65 else "YES, BUT FAINT"

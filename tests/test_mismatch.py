@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 from pokerface.imitate import grid
-from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, equally_sure, even_odds, fit,
-                                held_out, highest_sureness, interval, make_pairs, odds_gap, pooled, random_folds, resample,
-                                same_curves, steepness, steps, tally, verdict)
+from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, curve_in_detail,
+                                equally_sure, even_odds, fit, held_out, highest_sureness, interval, make_pairs, odds_gap,
+                                pooled, random_folds, resample, same_curves, steepness, steps, tally, verdict, worth)
 
 
 def hands(seed, spots=70, stakes=4, cards=8, n_u=200, weak_keen=2.0):
@@ -125,6 +125,50 @@ def test_the_weights_stay_sane_with_hardly_any_pairs():
         assert np.isfinite(w).all() and (w > 0).all() and w.sum() == pytest.approx(base_weights(q).sum())
 
 
+def test_extreme_output_curves_never_turn_weights_into_nothing():
+    """One side of the betting odds has a few pairs with curves far from all others."""
+    p = world("dull")[0]
+    far = p.up_bets_more & (np.cumsum(p.up_bets_more) <= 3)
+    q = p.take(far | ~p.up_bets_more)
+    for size in (5, 50, 5000):
+        odd = replace(q, curve_up=q.curve_up + size * q.up_bets_more[:, None])
+        w = same_curves(odd, base_weights(odd))
+        assert np.isfinite(w).all() and (w >= 0).all()
+        assert all(w[m].sum() == pytest.approx(base_weights(odd)[m].sum()) for m in (q.up_bets_more, ~q.up_bets_more))
+
+
+def test_pairs_keep_their_worth_unless_the_curves_are_too_different():
+    kept = lambda p: np.divide(*worth(np.ones(len(p)), p)[::-1])
+    assert kept(world("dull", weak_keen=1.0)[0]) > 0.95
+    assert kept(world("dull", weak_keen=8.0)[0]) < 0.5
+    p = world("dull")[0]
+    assert (worth(np.full(len(p), np.nan), p) == 0).all()
+
+
+def test_a_missing_fact_is_an_error_and_not_a_silent_gap():
+    p = world("dull")[0]
+    bad = p.curve_up.copy()
+    bad[0, 0] = np.nan
+    with pytest.raises((ValueError, np.linalg.LinAlgError)):
+        same_curves(replace(p, curve_up=bad), base_weights(p))
+
+
+@pytest.mark.parametrize("trap", ["more extreme", "goes with the odds"])
+def test_the_control_in_detail_sees_what_the_weights_leave(trap):
+    """The six facts are equal on average, but weak hands have more extreme curves, or curves that
+    follow the betting odds the other way round. The weights can't even that out."""
+    p, _ = world("dull", weak_keen=1.0)
+    rng, z = np.random.default_rng(4), lambda: np.random.default_rng(5).normal(size=p.curve_up.shape)
+    o = p.odds_up[:, None] - p.odds_up.mean()
+    weak = 2 * z() if trap == "more extreme" else z() + 6 * o
+    p = replace(p, curve_up=weak, curve_down=rng.normal(size=weak.shape))
+    spots, fold = np.unique(p.spot), random_folds(p.spot, np.unique(p.spot), 5, 0)
+    seen = {}
+    for name, X in (("facts", p.curve_up - p.curve_down), ("in detail", curve_in_detail(p))):
+        seen[name] = resample([tally(cross_validated(p, X, p, X, True, fold, fold), p, spots)], reps=20)[0]
+    assert abs(seen["facts"] - 0.5) < 0.08 and seen["in detail"] > 0.7
+
+
 def test_the_dull_network_would_pass_if_sureness_were_not_matched():
     """Shows that the tests above have teeth. The weights catch this case too."""
     assert average("dull", False, 4, matched=False, fair=False) > 0.6
@@ -188,9 +232,17 @@ def test_the_shape_of_the_output_curve():
     assert np.allclose(top[:, 0], h.margin.max(1)) and np.allclose(top[:, 1], -h.margin.min(1))
     u = equally_sure(h, p)
     for side, (who, facts) in enumerate(((p.up, p.curve_up), (p.down, p.curve_down))):
-        assert np.allclose(facts[:, :2], np.log(4 * keen[who] / usual)[:, None], atol=1e-2)  # straight lines: one slope everywhere
-        assert np.allclose(np.exp(facts[:, 2:4]), highest_sureness(h)[who])
-        assert np.allclose(np.exp(facts[:, 4]), np.abs(u[:, side, 0].mean(1) - u[:, side, 1].mean(1)))
+        assert np.allclose(facts[:, :3], np.log(4 * keen[who] / usual)[:, None], atol=1e-2)  # straight lines: one slope everywhere
+        assert np.allclose(np.exp(facts[:, 3:5]), highest_sureness(h)[who])
+        assert np.allclose(np.exp(facts[:, 5]), np.abs(u[:, side, 0].mean(1) - u[:, side, 1].mean(1)) + 1e-3)
+
+
+def test_how_steep_the_output_is_where_the_network_changes_its_mind():
+    h, odds, keen = hands(0)
+    bent = replace(h, margin=np.tanh(6 * keen[:, None] * (odds[:, None] - grid(h.margin.shape[1]))))  # steepest in the middle
+    p, usual = make_pairs(bent), np.median(np.abs(bent.margin))
+    assert np.allclose(np.exp(p.curve_up[:, 2]) * usual, 6 * keen[p.up], rtol=0.02)
+    assert (p.curve_up[:, :2] < p.curve_up[:, 2:3]).all()
 
 
 def test_table_and_move_cancel_exactly():
@@ -301,6 +353,8 @@ def test_verdict_follows_the_rule_in_the_plan():
     assert say(draws(0.52, 0.10)) == "UNCLEAR"  # could still be large
     assert say(draws(0.44, 0.01)) == "UNCLEAR"  # clearly below 50%: something is off
     assert say(draws(0.70, 0.02), spots=9) == "UNCLEAR"  # too little to judge
+    assert verdict(draws(0.70, 0.02), half, [], [], 50, kept=0.6) == "YES"
+    assert verdict(draws(0.70, 0.02), half, [], [], 50, kept=0.4) == "UNCLEAR"  # weak and strong hands can't be compared
     # the whole interval has to lie above every control as well
     assert say(draws(0.60, 0.02), controls=[draws(0.58, 0.02, 2)]) == "UNCLEAR"
     assert say(draws(0.75, 0.02), controls=[draws(0.58, 0.02, 2)]) == "YES"

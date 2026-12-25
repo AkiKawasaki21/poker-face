@@ -19,18 +19,23 @@ ROOT = Path(__file__).resolve().parents[1]
 WHY = {}
 
 
-def outlook(games: list, scoring: tuple, controls, tries=200) -> dict:
-    """How often each verdict would come out if the sealed half were just like the open half.
-    Every try draws whole spots and networks again and applies the full rule to them."""
-    keys, rng, out = [(*scoring, n, new) for n in (MAIN, *controls) for new in (True, False)], np.random.default_rng(0), Counter()
+def outlook(games: list, tries=200) -> dict:
+    """How often would each verdict come out if the sealed half were just like the open half?
+    Every try draws whole spots and networks again and applies the full rule to them, once with
+    fair and once with plain scoring."""
+    ways = {"fair scoring": ((), DULL), "plain scoring": (("plain",), PLANNED)}
+    keys = [(*scoring, n, new) for scoring, controls in ways.values() for n in (MAIN, *controls) for new in (True, False)]
+    rng, said = np.random.default_rng(0), []
     for _ in range(tries):
         drawn = []
         for networks in games:
-            judged = np.flatnonzero(sum(n[keys[0]][..., 1].sum(1) for n in networks))  # spots with something to judge
+            judged = np.flatnonzero(sum(n[MAIN, True][..., 1].sum(1) for n in networks))  # spots with something to judge
             spots, who = rng.choice(judged, len(judged)), rng.integers(0, len(networks), len(networks))
-            drawn.append([{k: networks[i][k][spots] for k in keys} for i in who])
-        out[decide(drawn, 500, scoring, controls)] += 1
-    return {word: n / tries for word, n in out.most_common()}
+            drawn.append([{k: networks[i][k][spots] for k in keys} | {"worth": networks[i]["worth"]} for i in who])
+        said.append([decide(drawn, 500, *way) for way in ways.values()])
+    share = lambda words: {word: n / tries for word, n in Counter(words).most_common()}
+    return {**{how: share(x) for how, x in zip(ways, zip(*said))}, "yes with both": float(np.mean([all(w.startswith("YES") for w in x) for x in said]))}
+
 
 if __name__ == "__main__":
     t = time.time()
@@ -39,13 +44,13 @@ if __name__ == "__main__":
     off = [(kind, name, cards) for kind, m in result["main"].items() for name, c in m["controls"].items()
            for cards, x in (("new cards", c), ("familiar cards", c["familiar cards"])) if x["low"] > 0.5 or x["high"] < 0.5]
     result["controls off 50%"] = {", ".join(k): WHY.get(k, "") for k in off}
-    result["outlook"] = {k: {how: outlook([measured[k, g] for g in REAL.games], scoring, controls)
-                             for how, scoring, controls in (("fair scoring", (), DULL), ("plain scoring", ("plain",), PLANNED))} for k in ("A", "B")}
+    result["outlook"] = {k: outlook([measured[k, g] for g in REAL.games]) for k in ("A", "B")}
     (ROOT / "results/stage4_open.json").write_text(json.dumps(result, indent=1))
     show(result)
-    for k, ways in result["outlook"].items():
-        for how, x in ways.items():
-            print(f"if the sealed half is like the open half, type {k}, {how}: " + ", ".join(f"{word} {100 * p:.0f}%" for word, p in x.items()))
+    for k, x in result["outlook"].items():
+        for how in ("fair scoring", "plain scoring"):
+            print(f"if the sealed half is like the open half, type {k}, {how}: " + ", ".join(f"{word} {100 * p:.0f}%" for word, p in x[how].items()))
+        print(f"  a yes with both: {100 * x['yes with both']:.0f}%")
     for k in off:
         print("control off 50%: type " + ", ".join(k) + ". " + WHY.get(k, "NOT EXPLAINED YET"))
     print(f"{(time.time() - t) / 60:.0f} minutes")

@@ -11,14 +11,14 @@ import numpy as np
 
 from .detectors import HELPED, NAMES
 from .final import DULL, GROUPS, MAIN, SIZES
-from .mismatch import LEVEL, MIN_JUDGED, draw_sums, interval, passes, pooled, resample, verdict
+from .mismatch import LEVEL, MIN_JUDGED, MIN_KEPT, draw_sums, interval, passes, pooled, resample, verdict
 from .stage3 import TARGET, folder
 
 SIDE = ("layer 1", "layer 2", "definition A", "definition C", "2-then-4 stakes only", "two weak hands", "two strong hands")
 TINY = ("2-then-4 stakes only", "two weak hands", "two strong hands")  # too few pairs to balance the betting odds
 VIEWS = ("raw inputs", "untrained", "shuffled")
 WAYS = ("learned Leduc, used on dice", "learned dice, used on Leduc")
-PLANNED = tuple(n for n in DULL if n not in ("highest sureness", "output curve"))  # the controls at STOP 1
+PLANNED = tuple(n for n in DULL if n not in ("highest sureness", "output curve", "output curve in detail"))  # the controls at STOP 1
 THIN = "networks where it had too little to learn from"
 USEFUL = 0.02  # "does it help?": at least this much fair score
 REPS = 4000
@@ -45,6 +45,14 @@ def draws_of(games: list, key, reps=REPS, balance=True) -> tuple:
     return (pooled(parts, [s for s in spots if s]) if parts else None), spots
 
 
+def kept(games: list, reps=REPS) -> float:
+    """The share of the pairs' worth that is left after weighing them, in the game where it is
+    lowest. Games that are left out of the score don't count here either."""
+    spots = draws_of(games, (MAIN, True), reps)[1]
+    parts = [np.sum([n["worth"] for n in networks], 0) for networks, s in zip(games, spots) if s]
+    return float(min((after / before for before, after in parts), default=0.0))
+
+
 def said(draws, level) -> dict:
     """An interval, or one that says nothing if there was too little to judge."""
     return {"score": 0.5, "low": 0.0, "high": 1.0, "too little to judge": True} if draws is None else interval(draws, level)
@@ -66,6 +74,7 @@ def main_verdict(games: list, names, reps=REPS) -> dict:
             side[f"{name}, {'new' if new else 'familiar'} cards"] = said(x, 95) | {"spots": sum(n)}
     return {"verdict": decide(games, reps), **said(draws, LEVEL), "spots": sum(spots), "spots per game": dict(zip(names, spots)),
             "left out": [n for n, s in zip(names, spots) if not s], "familiar cards": said(familiar, LEVEL),
+            "kept after weighing": {n: kept([networks]) for n, networks in zip(names, games)},
             "each game": {n: each_network(networks) for n, networks in zip(names, games)},
             "controls": {name: said(d[name, True][0], 95) | {"familiar cards": said(d[name, False][0], 95)} for name in DULL},
             "plain scoring": plain_scoring(games, reps), "side": side}
@@ -77,12 +86,13 @@ def decide(games: list, reps=REPS, scoring=(), controls=DULL) -> str:
     familiar = draws_of(games, (*scoring, MAIN, False), reps)[0]
     if draws is None or familiar is None:
         return "UNCLEAR"
-    return verdict(draws, familiar, *(dull_draws(games, new, reps, scoring, controls) for new in (True, False)), sum(spots))
+    dull = [dull_draws(games, new, reps, scoring, controls) for new in (True, False)]
+    return verdict(draws, familiar, *dull, sum(spots), 1.0 if scoring else kept(games, reps))
 
 
 def plain_scoring(games: list, reps=REPS) -> dict:
     """The same test the way it was planned at STOP 1: pairs aren't weighed by their output curves,
-    and the two controls that came with that are missing."""
+    and the controls that came with that are missing."""
     score = lambda name, new, level: said(draws_of(games, ("plain", name, new), reps)[0], level)
     return {"verdict": decide(games, reps, ("plain",), PLANNED), **score(MAIN, True, LEVEL), "familiar cards": score(MAIN, False, LEVEL),
             "controls": {n: score(n, True, 95) | {"familiar cards": score(n, False, 95)} for n in DULL}}
@@ -99,13 +109,13 @@ def each_network(networks: list) -> dict:
 
 def planted_report(games: list, reps=REPS) -> dict:
     """{size: average score, and how often the whole rule says yes} over all tries."""
-    controls, out = dull_draws(games, True, reps), {}
+    controls, out, clear = dull_draws(games, True, reps), {}, kept(games, reps) >= MIN_KEPT
     for i, size in enumerate(SIZES):
         found, r, tries = 0, [], len(games[0][0]["planted"])
         for t in range(tries):
             x, spots = draws_of([[{"p": n["planted"][t, i].astype(float)} for n in networks] for networks in games], "p", reps)
             r.append(said(x, LEVEL))
-            found += x is not None and sum(spots) >= MIN_JUDGED and passes(x, controls)
+            found += x is not None and clear and sum(spots) >= MIN_JUDGED and passes(x, controls)
         out[f"{100 * size:.0f}%"] = {"found": found / tries, "tries": tries, **{k: float(np.mean([y[k] for y in r])) for k in ("score", "low", "high")}}
     return out
 
@@ -164,10 +174,10 @@ def usual_checks(games: list, names) -> dict:
 def detector_report(games: list) -> dict:
     """The usual checks in Leduc, plus the main test along each detector's own direction and the
     label that follows."""
-    out, controls = usual_checks(games, NAMES), dull_draws(games, True)
+    out, controls, clear = usual_checks(games, NAMES), dull_draws(games, True), kept(games) >= MIN_KEPT
     for name, d in out.items():
         extra = draws_of(games, ("extra signal", name))[0]
-        d["extra signal"], d["label"] = said(extra, LEVEL), label(d["checks"]["same cards"], extra, controls)
+        d["extra signal"], d["label"] = said(extra, LEVEL), label(d["checks"]["same cards"], extra if clear else None, controls)
     out["mismatch"][THIN] = sum(n["silent"] > 0 for networks in games for n in networks)
     return out
 
@@ -238,6 +248,7 @@ def show(r: dict) -> None:
               + (f" ({', '.join(f'{n} in {g}' for g, n in m['spots per game'].items())})" if len(m["spots per game"]) > 1 else "")
               + (f"   LEFT OUT: {', '.join(m['left out'])}" if m["left out"] else ""))
         print("  controls, new / familiar cards: " + ", ".join(f"{n} {percent(c)} / {percent(c['familiar cards'])}" for n, c in m["controls"].items()))
+        print("  after weighing, the comparisons keep " + ", ".join(f"{100 * x:.0f}% of their worth in {g}" for g, x in m["kept after weighing"].items()))
         q = m["plain scoring"]
         print(f"  with plain scoring: {q['verdict']}, {percent(q)} / {percent(q['familiar cards'])}   dull readers: " + ", ".join(
             f"{n} {percent(q['controls'][n])} / {percent(q['controls'][n]['familiar cards'])}" for n in ("steepness", "highest sureness", "output curve")))

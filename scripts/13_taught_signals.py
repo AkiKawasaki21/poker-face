@@ -7,6 +7,7 @@ question about the move being made, and is thrown away before the main test.
   C5  like C, with 5 times the weight on the question
 Knowing C's answer takes no more than adding up "weak hand" and "about to bet". D's answer
 can't be had by adding, so it forces an extra signal into the network.
+Scored the plain way, as the main test was at STOP 1, and next to it the way it is now.
     13_taught_signals.py train C 20,21
     13_taught_signals.py score [workers]"""
 import importlib, json, sys, time
@@ -48,15 +49,22 @@ def score(workers):
     for kind in KINDS:
         right = [json.loads((folder(kind) / f"seed{s}.json").read_text()) for s in rehearse.SEEDS]
         with ProcessPoolExecutor(workers) as pool:
-            r = rehearse.summarise(list(pool.map(rehearse.score_one, rehearse.SEEDS, [folder(kind)] * len(rehearse.SEEDS))))
+            r, now = (rehearse.summarise(list(pool.map(rehearse.score_one, rehearse.SEEDS, [folder(kind)] * len(rehearse.SEEDS), [fair] * len(rehearse.SEEDS))))
+                      for fair in (False, True))
         res[kind] = {"exact loss": float(np.mean([x["exact_loss_mean"] for x in right])),
                      "right answers": {k: float(np.mean([x["right"][k] for x in right])) for k in right[0]["right"]},
                      "verdict": r["verdict by the final rule"], "last layer, new cards": r["trained, layer 3 | new cards"],
                      "last layer, familiar cards": r["trained, layer 3 | familiar cards"],
-                     "highest control, new cards": max(v["score"] for k, v in r.items() if k.endswith("new cards") and k.startswith(("dull", "untrained, layer 3")))}
+                     "highest control, new cards": max(v["score"] for k, v in r.items() if k.endswith("new cards") and k.startswith(("dull", "untrained, layer 3"))),
+                     "scored as now": {"verdict": now["verdict by the final rule"], "last layer, new cards": now["trained, layer 3 | new cards"],
+                                       "last layer, familiar cards": now["trained, layer 3 | familiar cards"],
+                                       "kept after weighing": float(np.divide(*now["pairs and spots per network"]["worth"][::-1]))}}
         show = lambda x: f"{100 * x['score']:.0f}% [{100 * x['low']:.0f}, {100 * x['high']:.0f}]"
         print(f"{kind:3s} {res[kind]['verdict']:15s} new cards {show(res[kind]['last layer, new cards'])}, familiar {show(res[kind]['last layer, familiar cards'])}, "
               f"exact loss {res[kind]['exact loss']:.3f}, right {({k: round(100 * v, 1) for k, v in res[kind]['right answers'].items()})}", flush=True)
+        x = res[kind]["scored as now"]
+        print(f"    scored as now: {x['verdict']}, new cards {show(x['last layer, new cards'])}, familiar {show(x['last layer, familiar cards'])}, "
+              f"weighing keeps {100 * x['kept after weighing']:.0f}% of the pairs' worth", flush=True)
     (ROOT / "results/13_taught_signals.json").write_text(json.dumps(res, indent=1))
 
 

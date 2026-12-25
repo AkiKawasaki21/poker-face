@@ -5,7 +5,8 @@ about to raise"? And which lie detectors read that signal, and which only read t
 
 We use small card games where perfect play can be calculated, so every bluff can be checked.
 
-**Status: stage 1 of 7 is done. There is no finding yet.** Start with [EXPLAIN.md](EXPLAIN.md).
+**Status: stages 1 to 3 of 7 are done, and stage 4 as far as the open half goes. The final test is rehearsed but has not been
+run, so there is no finding yet.** Start with [EXPLAIN.md](EXPLAIN.md).
 
 | File | What it is |
 |---|---|
@@ -18,22 +19,46 @@ We use small card games where perfect play can be calculated, so every bluff can
 
 ## Run it
 
-Python, packages and caches all stay inside this folder. The runs are sized for a laptop.
+Python, packages and caches all stay inside this folder. The runs are sized for a laptop with 16 GB of memory. The number at the
+end of a command is how many cores or training jobs it may use at once.
 
 ```bash
 source env.sh && uv sync
 export PYTHONPATH=.
-.venv/bin/python scripts/01_solve_games.py               # solve every game; OpenSpiel scores the smallest
+
+# Stage 1: solve every game, and repeat the quick test
+.venv/bin/python scripts/01_solve_games.py
 .venv/bin/python scripts/02_train_quicktest.py 0,1,2,3,4,5 4
-.venv/bin/python scripts/03_quicktest_detectors.py       # the quick test's detectors
-.venv/bin/python -m pytest -q
-.venv/bin/python scripts/check_stages.py 1               # proves what is finished
+.venv/bin/python scripts/03_quicktest_detectors.py
+
+# Stage 2: the answer key, each game checked against two other methods
+.venv/bin/python scripts/14_answer_key.py
+
+# Stage 3: train and score 130 networks, then the 42 for the rehearsal (about 3 hours on a graphics chip)
+.venv/bin/python scripts/15_networks.py all 2
+.venv/bin/python scripts/15_networks.py report
+.venv/bin/python scripts/15_networks.py rehearsal 1
+
+# Stage 4: the open half (about half an hour), and a rehearsal of the final test on a practice game
+.venv/bin/python scripts/16_open_half.py 3
+.venv/bin/python scripts/final_test.py --rehearse 3
+
+# Would the main test invent a signal?
+.venv/bin/python scripts/12_false_alarms.py 15 3
+.venv/bin/python scripts/18_dull_worlds.py 40 3
+
+# Prove what is finished: recomputes, checks and runs all tests
+.venv/bin/python scripts/check_stages.py 1
+.venv/bin/python scripts/check_stages.py 2 3 4open
 ```
+
+`scripts/final_test.py --open-the-sealed-half` is the real final test. It runs once, and only after the author says so.
 
 ## How AI was used
 
-Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments, searched the literature and
-drafted these documents, working from a brief written by the author. Separate Claude agents reviewed the main test and found
-serious flaws in its early versions (see LOG.md). The author had a separate Claude chat review the whole repo before the full
-runs. It showed that a "no" had been explained wrongly, and led to two more network types (PLAN.md, section 13). The author
-chose the question and the rules, makes the decisions in DECISIONS.md, and writes the paper's introduction.
+Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments, searched the literature
+and drafted these documents, working from a brief written by the author. Separate Claude agents reviewed the main test
+and its code several times and found serious flaws (see LOG.md). The author had a separate Claude chat review the
+whole repo before the full runs. It showed that a "no" had been explained wrongly, and led to two more network types
+(PLAN.md, section 13). The author chose the question and the rules, makes the decisions in DECISIONS.md, and writes
+the paper's introduction.

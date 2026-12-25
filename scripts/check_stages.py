@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAMES = ("leduc3", "leduc5", "leduc8", "liars_dice")
 VERDICTS = ("YES", "YES, BUT FAINT", "CARD BY CARD", "NO", "UNCLEAR")
 LABELS = ("hand only", "hand + move", "extra signal")
-CONTROLS = {"which move", "betting odds", "private number", "steepness", "raw inputs", "shuffled labels", "untrained"}
+CONTROLS = {"which move", "betting odds", "private number", "steepness", "highest sureness", "output curve", "output curve in detail", "raw inputs", "shuffled labels", "untrained"}
 fails = []
 
 
@@ -141,6 +141,8 @@ def main_tests(r):
         check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
               f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}] on {v['spots']} spots")
         check(f"controls, type {kind}", set(v["controls"]) >= CONTROLS and all(map(has_interval, v["controls"].values())))
+        old = v["plain scoring"]
+        check(f"main test, type {kind}, scored as planned at STOP 1", has_interval(old) and old["verdict"] in VERDICTS, old["verdict"])
     check("types C and D don't decide", r["decides"] == ["A", "B"])
 
 

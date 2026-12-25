@@ -135,6 +135,17 @@ def test_a_game_that_cant_be_judged_is_left_out_by_name(measured):
         assert r["left out"] == ["leduc5"] and r["spots"] == alone["spots"] and r["score"] == pytest.approx(alone["score"])
 
 
+def test_no_verdict_if_weighing_costs_too_much(measured):
+    out, _ = measured
+    yes = out | {(MAIN, new): np.stack([out[MAIN, new][..., 1]] * 2, -1) for new in (True, False)}  # always right
+    names, costly = ("leduc5", "leduc8"), yes | {"worth": np.array([100.0, 30.0])}
+    assert report.decide([[yes, yes], [yes, yes]], 300) == "YES" and report.main_verdict([[yes, yes]], names[:1], 300)["kept after weighing"]["leduc5"] > 0.5
+    assert report.decide([[yes, yes], [costly, costly]], 300) == "UNCLEAR"
+    assert report.decide([[costly, costly]], 300, ("plain",)) != "UNCLEAR" or report.decide([[yes, yes]], 300, ("plain",)) == "UNCLEAR"  # plain scoring doesn't weigh
+    left_out = costly | {k: np.zeros_like(v) for k, v in out.items() if isinstance(k, tuple)}
+    assert report.decide([[left_out, left_out], [yes, yes]], 300) == "YES"
+
+
 def test_labels_and_the_smallest_signal():
     around = lambda x: np.append(x, np.random.default_rng(0).normal(x, 0.02, 2000))  # a score and its draws
     sure = {"low": 0.6}

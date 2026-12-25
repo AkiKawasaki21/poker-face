@@ -32,7 +32,7 @@ def world(seed, extra=0.0, n_spots=30, cards=6, looks=12, noise=0.3):
     m = Moments(inside(w, raised, spot[row]).astype(np.float32), raised, w, ~w, bluff, ~w & raised, ~bluff & here, row, spot[row], card[row])
     up, down = (np.arange(n_spots * 4).reshape(-1, 4)[:, k].ravel() for k in ([0, 1], [2, 3]))
     odds = np.where(np.arange(len(up)) % 2 == 0, 0.4, 0.5)
-    curves = np.random.default_rng([seed, 9]).normal(size=(2, len(up), 5))  # says nothing about the hands here
+    curves = np.random.default_rng([seed, 9]).normal(size=(2, len(up), 6))  # says nothing about the hands here
     p = Pairs(up, down, card[up], card[down], spot[up], spot[up], odds, 0.9 - odds, *curves)
     W, B = np.meshgrid([True, False], [True, False], indexing="ij")
     shape = (len(up), 2, 2, 5)

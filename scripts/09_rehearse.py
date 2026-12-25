@@ -16,7 +16,8 @@ from pokerface.family import build
 from pokerface.imitate import train_moves
 from pokerface.locked import seal
 from pokerface.measure import exact_losses, last_layer, look_inside, usable_hands
-from pokerface.mismatch import compare, cross_validated, interval, make_pairs, resample, steepness, tally, verdict
+from pokerface.mismatch import (compare, cross_validated, curve_in_detail, highest_sureness, interval, make_pairs, resample,
+                                steepness, tally, verdict, worth)
 from pokerface.nets import Ensemble
 from pokerface.tree import CALL, RAISE
 
@@ -59,7 +60,8 @@ def readers_for(h, blank):
     return readers
 
 
-def score_one(seed, folder=FOLDER):
+def score_one(seed, folder=FOLDER, fair=False):
+    """fair: with the weights and the controls that joined the main test later (PLAN.md, section 7, step 8)."""
     torch.set_num_threads(1)
     f, net = build(RANKS), Ensemble.load(folder, [seed])
     rows, h = usable_hands(net, f, N_U)
@@ -67,6 +69,9 @@ def score_one(seed, folder=FOLDER):
     M = look_inside(net, f, rows, h, p, readers_for(h, Ensemble.fresh([seed + 500], f.base.shape[1] + 1, 3)))
     sure = M.pop("how sure")
     E = {k: compare(m) for k, m in M.items()}
+    if fair:
+        top = highest_sureness(h)
+        E |= {"dull: highest sureness": top[p.up] - top[p.down], "dull: output curve": p.curve_up - p.curve_down, "dull: output curve in detail": curve_in_detail(p)}
     halves = [seal(f, seed=s) for s in range(SPLITS)]
     coin = np.random.default_rng(seed).random(len(p)) < 0.5
     out = {}
@@ -74,7 +79,7 @@ def score_one(seed, folder=FOLDER):
     def judge(name, learn, X, test, F, new):
         right = np.stack([cross_validated(learn, X, test, F, new, np.isin(learn.spot, half), np.isin(test.spot, half)) for half in halves])
         kept = ~np.isnan(right)
-        out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots, fair=False)
+        out[name, new] = tally(np.where(kept.any(0), np.nansum(right, 0) / np.maximum(kept.sum(0), 1), np.nan), test, spots, fair)
 
     last, size = E["trained, layer 3"], lambda q: (len(q), len(np.unique(q.spot)))
     counts = {"across": size(p), "lower card": float((p.card_up < p.card_down).mean()),
@@ -83,6 +88,8 @@ def score_one(seed, folder=FOLDER):
         for name, X in E.items():
             judge(name, p, X, p, X, new)
         judge("dull: shuffled labels", p.swap(coin), np.where(coin[:, None], -last, last), p, last, new)
+    if fair:
+        counts["worth"] = worth(np.ones(len(p)), p).tolist()
     for k in ("weak", "strong"):
         q = make_pairs(h, k)
         F, counts[k] = compare(look_inside(net, f, rows, h, q, last_layer)["last layer"]), size(q)
@@ -100,8 +107,8 @@ def summarise(done) -> dict:
     for (name, new), d in draws.items():
         res[f"{name} | {'new cards' if new else 'familiar cards'}"] = interval(d, 95)
     controls = {new: [d for (name, n), d in draws.items() if n == new and (name.startswith("dull") or name == "untrained, layer 3")] for new in (False, True)}
-    main = {new: draws["trained, layer 3", new] for new in (False, True)}
-    res["verdict by the final rule"] = verdict(main[True], main[False], controls[True], controls[False], int(counts["across"][1]))
+    main, (before, after) = {new: draws["trained, layer 3", new] for new in (False, True)}, counts.get("worth", (1.0, 1.0))
+    res["verdict by the final rule"] = verdict(main[True], main[False], controls[True], controls[False], int(counts["across"][1]), after / before)
     for new, c in ((False, "familiar"), (True, "new")):
         res[f"last layer minus steepness | {c} cards"] = interval(main[new] - draws["dull: steepness", new], 95)
     return res

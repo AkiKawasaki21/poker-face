@@ -160,11 +160,15 @@ above 0.
 7. Score: how often the reader picks out the weak hand. 50% is guessing. Each spot has equal say. Half the weight goes to
    pairs where the weak hand is bet more often than the strong one, half to pairs where it is bet less often.
 8. **Same output curve.** The *output curve* shows how much the network wants to bet a hand at every private number. Its
-   shape can differ between weak and strong hands for dull reasons, and that leaves traces inside. Five facts describe it:
-   how steep it is where the network bets and where it checks, how sure the network ever gets of betting and of checking,
-   and how far apart the betting and checking moments lie. So the pairs are weighed: in every network, weak and strong hands
-   have the same five facts on average, with weights as close as possible to those of step 7 (entropy balancing). A reader
-   that only follows the output curve gains nothing.
+   shape can differ between weak and strong hands for dull reasons, and that leaves traces inside. Six facts describe it:
+   how steep it is where the network bets, where it checks and where it changes its mind; how sure the network ever gets of
+   betting and of checking; and how far apart the betting and checking moments lie. So the pairs are weighed: in every
+   network, weak and strong hands have the same six facts on average over the two kinds of pairs in step 7. The weights stay
+   as close as possible to those of step 7 (entropy balancing). A gap counts for at most 3 times its usual size, and a small
+   penalty keeps the weights sane where pairs are few. A reader that follows the six facts in a straight line gains nothing.
+   The controls below look for anything more complicated. If weighing costs the pairs of a game more than half of their
+   worth (the number of pairs with equal say that would do the same job), weak and strong hands are too different to
+   compare, and the verdict is UNCLEAR.
 9. All 10 networks of a game count together, so a spot weighs more if more networks have something to judge there. Then the
    two games are averaged by their number of judged spots. If one game has nothing to judge, or too few pairs of one kind to
    balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the
@@ -179,13 +183,13 @@ below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and 
 | **YES:** an extra signal that depends on hand strength | The interval lies above 50% and above the score of every control, and the score is at least 55%. Under 65% we call it "yes, but faint". |
 | **CARD BY CARD** | Not a yes, but the same holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared extra signal. |
 | **NO:** no extra signal | Neither of the above, and the interval includes 50% and stays below 65%. |
-| **UNCLEAR** | Anything else, or fewer than 10 sealed spots to judge (self-taught networks may mix less). |
+| **UNCLEAR** | Anything else, fewer than 10 sealed spots to judge (self-taught networks may mix less), or weights that cost too much (step 8). |
 
 **Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in
 bins), the private number, how steeply the output changes with the private number, how sure the network ever gets, the whole
-output curve (the five facts of step 8), the raw inputs, or shuffled labels. They should sit near 50%. They are tried on the
-open half first. If a 95% interval leaves out 50%, on either side, with new or familiar cards, we find out why and log it
-before the sealed run.
+output curve (the six facts of step 8), the same in detail (also squared, and multiplied by the betting odds), the raw
+inputs, or shuffled labels. They should sit near 50%. They are tried on the open half first. If a 95% interval leaves out
+50%, on either side, with new or familiar cards, we find out why and log it before the sealed run.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
 usual betting step in the same networks and repeats the test, 40 times each with a new random direction. A "no" is always
@@ -195,7 +199,7 @@ quoted with the smallest size found in at least 80% of tries.
 50% points to a dial. There are too few such tables to settle it, so this is reported and never decides.
 
 **Reported, but never deciding:** definitions A and C, the other layers, each game and each seed alone, the 2-then-4 stakes
-alone, and the same test with plain scoring: without step 8 and its two controls, as it stood at STOP 1.
+alone, and the same test with plain scoring: without step 8 and the three controls that came with it, as it stood at STOP 1.
 
 ## 8. Stage 5: switch it off
 
@@ -264,8 +268,8 @@ public card is nearly always in the open half.
 - Both hands are compared when the network is equally sure. A bluff signal that works by making the network more or less sure
   of its bet is removed on purpose, so the test can't see it.
 - The test only finds signals a straight-line reader can see. Detector 4 partly covers the rest.
-- Step 8 evens out five facts about the output curve. If its shape gives something away that they miss, a small trace could
-  remain. In script 18 nothing did.
+- Step 8 evens out six facts about the output curve. If its shape gives something away that they and the controls miss, a
+  small trace could remain. Script 18 looks for that with invented activity that follows the whole curve.
 - It covers hands that are bet sometimes and checked sometimes. A hand that always bluffs gives no same-card comparison,
   and hands facing a bet are left out: there a weak hand folds and a strong one calls, which spoils the comparison.
 - Perfect play is not unique. Type A copies one version of it.
@@ -317,7 +321,7 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     moments were wrong, and a safety check stopped the run on the open half. Now the gap is halved 16 times, asking the
     network itself each time. All 80 Leduc networks then make the expected move every time, within 1% of the wanted
     preference. Type A, C and D networks hardly change.
-14. **Same output curve** (section 7, step 8, and two more controls). This is the only change to how the answer is decided,
+14. **Same output curve** (section 7, step 8, and three more controls). This is the only change to how the answer is decided,
     and it needs the author's yes (DECISIONS.md, 10). On the open half, some dull readers were off 50%, and the plan asks to
     find out why. The reason: self-taught networks are less sure of betting weak hands, so the shape of the output gives
     weak hands away. The plan had no control for that. Script 18 then showed that activity which knows nothing of weak or

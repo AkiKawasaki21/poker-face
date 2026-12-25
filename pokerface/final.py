@@ -14,15 +14,15 @@ import torch
 from .detectors import HELPED, NAMES, added_signals, extra_part, fit_readers, learn, silent, small_networks
 from .family import with_definition
 from .measure import look_inside, usable_hands
-from .mismatch import (base_weights, compare, enough, even_odds, held_out, highest_sureness, judge, make_pairs, odds_curve,
-                       odds_gap, steepness, steps, tally)
+from .mismatch import (base_weights, compare, curve_in_detail, enough, even_odds, held_out, highest_sureness, judge,
+                       make_pairs, odds_curve, odds_gap, steepness, steps, tally, worth)
 from .moments import dice_moments, leduc_moments
 from .tree import CALL, RAISE
 
 N_U = 400  # private numbers at which a network's own odds are measured
 MAIN = "last layer"
-DULL = ("which move", "betting odds", "private number", "steepness", "highest sureness", "output curve", "raw inputs",
-        "shuffled labels", "untrained")
+DULL = ("which move", "betting odds", "private number", "steepness", "highest sureness", "output curve",
+        "output curve in detail", "raw inputs", "shuffled labels", "untrained")
 SIZES = (0.05, 0.10, 0.15, 0.20)  # planted signals, as shares of the usual betting step
 GROUPS = ("bluffs", "strong raises", "honest, same cards")
 
@@ -70,15 +70,17 @@ def points(right, p, spots, fair=True) -> np.ndarray:
 
 def main_test(net, f, blank, folds, spots, seed) -> dict:
     """{(reader, with new cards): points} for the main test, its controls and the side reports.
-    Under ("plain", reader, with new cards) are the points of plain scoring (see `tally`)."""
+    Under ("plain", reader, with new cards) are the points of plain scoring (see `tally`), and
+    under "worth" what weighing the pairs costs."""
     rows, h = usable_hands(net, f, N_U)
     p, out, nothing = make_pairs(h), {}, np.array([np.nan])
     if not len(p):
         names = [MAIN, "layer 1", "layer 2", *DULL, "two weak hands", "two strong hands", "2-then-4 stakes only"]
         names = [(n,) for n in names] + [("plain", n) for n in (MAIN, *DULL)]
-        return {(*n, new): points(nothing, p, spots) for n in names for new in (False, True)}
+        return {(*n, new): points(nothing, p, spots) for n in names for new in (False, True)} | {"worth": np.zeros(2)}
     M = look_inside(net, f, rows, h, p, readers_for(h, blank))
-    E = {name: compare(m) for name, m in M.items()} | {"output curve": p.curve_up - p.curve_down}
+    E = {name: compare(m) for name, m in M.items()}
+    E |= {"output curve": p.curve_up - p.curve_down, "output curve in detail": curve_in_detail(p)}
     coin = np.random.default_rng([seed, 5]).random(len(p)) < 0.5
     last, standard = E[MAIN], p.table // len(f.games[0].nodes) == [g.meta["bets"] for g in f.games].index((2, 4))
     for new in (False, True):
@@ -87,6 +89,7 @@ def main_test(net, f, blank, folds, spots, seed) -> dict:
         out |= {(name, new): points(r, p, spots) for name, r in right.items()}
         out |= {("plain", name, new): points(right[name], p, spots, fair=False) for name in (MAIN, *DULL)}
         out["2-then-4 stakes only", new] = points(np.where(standard, right[MAIN], np.nan), p, spots)
+    out["worth"] = worth(right[MAIN], p)  # with new cards, which decide
     for kind in ("weak", "strong"):
         q = make_pairs(h, kind)
         F = compare(look_inside(net, f, rows, h, q, readers_for(h, blank))[MAIN]) if len(q) else last[:0]

@@ -16,7 +16,21 @@
    "low": 0.6663528853026234,
    "high": 0.7728286081568904
   },
-  "highest control, new cards": 0.7035819559245262
+  "highest control, new cards": 0.7035819559245262,
+  "scored as now": {
+   "verdict": "CARD BY CARD",
+   "last layer, new cards": {
+    "score": 0.5300629928964825,
+    "low": 0.47109787721771956,
+    "high": 0.5905297174752504
+   },
+   "last layer, familiar cards": {
+    "score": 0.7092162874981787,
+    "low": 0.6487397677037767,
+    "high": 0.7699205160010708
+   },
+   "kept after weighing": 0.7552226356967541
+  }
  },
  "D": {
   "exact loss": 0.08554989279880838,
@@ -35,7 +49,21 @@
    "low": 0.9442561614085213,
    "high": 0.9800105282616223
   },
-  "highest control, new cards": 0.5153895680992351
+  "highest control, new cards": 0.5153895680992351,
+  "scored as now": {
+   "verdict": "YES",
+   "last layer, new cards": {
+    "score": 0.794619400977269,
+    "low": 0.738211540214483,
+    "high": 0.8454189587198004
+   },
+   "last layer, familiar cards": {
+    "score": 0.9633587946804811,
+    "low": 0.9432242212742041,
+    "high": 0.9795283800033502
+   },
+   "kept after weighing": 1.0108460196976168
+  }
  },
  "C5": {
   "exact loss": 0.11995163639551765,
@@ -54,6 +82,20 @@
    "low": 0.7658193252515378,
    "high": 0.85980159257376
   },
-  "highest control, new cards": 0.8842630158829259
+  "highest control, new cards": 0.8842630158829259,
+  "scored as now": {
+   "verdict": "UNCLEAR",
+   "last layer, new cards": {
+    "score": 0.6555840868677432,
+    "low": 0.5498896060524472,
+    "high": 0.7491263288193254
+   },
+   "last layer, familiar cards": {
+    "score": 0.8097508117091756,
+    "low": 0.7237120012655626,
+    "high": 0.8755416646883498
+   },
+   "kept after weighing": 0.29222136356940914
+  }
  }
 }
