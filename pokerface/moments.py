@@ -27,17 +27,20 @@ def hide(f, spots):
 
 
 def _play(net, blank, base, legal, n_u):
-    """(moves, {view: [moment, unit]}) for every line of `base` at n_u private numbers."""
-    moves, seen = [], {v: [] for v in VIEWS}
+    """(moves, {view: [moment, unit]}) for every line of `base` at n_u private numbers.
+    Without a `blank` network only the real view is kept."""
+    moves, seen = [], {v: [] for v in (VIEWS if blank else VIEWS[:1])}
     for i in range(0, len(base), CHUNK):
         b = base[i : i + CHUNK]
         x = with_private(np.repeat(b, n_u, 0), np.tile(grid(n_u), len(b)))
         m, _, acts = run(net, x, np.repeat(legal[i : i + CHUNK], n_u, 0))
-        with torch.no_grad():
-            empty = blank(torch.from_numpy(x), layers=True)[1]
         moves.append(m[0])
-        for v, X in zip(VIEWS, (acts[-1][0], x.astype(float), empty[-1][0].numpy())):
-            seen[v].append(X)
+        seen["last layer"].append(acts[-1][0])
+        if blank:
+            with torch.no_grad():
+                empty = blank(torch.from_numpy(x), layers=True)[1]
+            seen["raw inputs"].append(x.astype(float))
+            seen["untrained"].append(empty[-1][0].numpy())
     return np.concatenate(moves), {v: np.concatenate(X) for v, X in seen.items()}
 
 
@@ -69,6 +72,12 @@ class Dice:
     spot: np.ndarray  # the bidding so far
     card: np.ndarray  # own die
 
+    def without(self, spots) -> "Dice":
+        """The same with some biddings taken away: nothing below ever looks at them."""
+        keep = ~np.isin(self.spot, spots)
+        cut = {k: getattr(self, k)[keep] for k in ("base", "legal", "true", "bluff", "spot", "card")}
+        return replace(self, **cut)
+
 
 def dice_table(g: Game, k: Bids, base, legal, first: int) -> Dice:
     """base and legal hold all situations of the game, in the usual order."""
@@ -82,15 +91,14 @@ def dice_table(g: Game, k: Bids, base, legal, first: int) -> Dice:
     return Dice(base[rows], legal[rows], first, g.meta["challenge"], true, bluff, k.node[first_of], k.hand[first_of])
 
 
-def dice_moments(net, d: Dice, blank, hidden=(), n_u=LOOKS) -> tuple:
+def dice_moments(net, d: Dice, blank, n_u=LOOKS) -> tuple:
     """The same for Liar's Dice. A hand counts as weak or strong by the safest bid it could make."""
-    rows = np.where(~np.isin(d.spot, hidden))[0]
-    moves, seen = _play(net, blank, d.base[rows], d.legal[rows], n_u)
-    row, move = np.repeat(np.arange(len(rows)), n_u), moves - d.first
-    raised, safest = move != d.stop, np.nanmax(d.true[rows], 1)[row]
-    chance = np.where(raised, d.true[rows][row, move], np.nan)
-    bluff = d.bluff[rows][row, move] & raised
+    n = len(d.base)
+    moves, seen = _play(net, blank, d.base, d.legal, n_u)
+    row, move = np.repeat(np.arange(n), n_u), moves - d.first
+    raised, safest = move != d.stop, np.nanmax(np.where(np.isnan(d.true), -1, d.true), 1)[row]
+    chance = np.where(raised, d.true[row, move], np.nan)
+    bluff = d.bluff[row, move] & raised
     m = Moments(seen["last layer"], raised, safest < WEAK_BELOW, safest > STRONG_ABOVE, bluff,
-                np.nan_to_num(chance) > STRONG_ABOVE, ~bluff & _bluffs_here(bluff, row, len(rows)),
-                rows[row], d.spot[rows][row], d.card[rows][row])
+                np.nan_to_num(chance) > STRONG_ABOVE, ~bluff & _bluffs_here(bluff, row, n), row, d.spot[row], d.card[row])
     return m, seen

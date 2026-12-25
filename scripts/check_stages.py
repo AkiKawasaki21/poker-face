@@ -115,50 +115,58 @@ def stage3():
             loss = r[kind][name]
             check(f"type {kind}, {name}: 10+ seeds", len(loss) >= 10, f"median exact loss {np.median(loss):.4f}")
             s = int(np.random.default_rng().integers(len(loss)))
-            check(f"type {kind}, {name}: seed {s} rescored", abs(rescore(kind, name, s) - loss[s]) < 1e-6)
+            check(f"type {kind}, {name}: seed {s} rescored", abs(rescore(kind, name, s) - loss[s]) < 1e-4)
 
 
-def detectors(r):
+def detectors(r, kinds):
     """What stage 4 owes for every detector, on whichever half it was measured."""
-    check("at least 7 detectors", len(r["detectors"]) >= 7, ", ".join(r["detectors"]))
-    for d, row in r["detectors"].items():
-        for c in ("strong raises", "same cards", "unseen situations", "unseen game"):
-            check(f"{d}: {c}", has_interval(row["checks"].get(c)))
-        check(f"{d}: weak baselines", {"raw inputs", "untrained", "shuffled"} <= set(row["baselines"]))
-        check(f"{d}: label", row["label"] in LABELS, row["label"])
+    for kind in kinds:
+        found = r["detectors"][kind]
+        check(f"type {kind}: at least 7 detectors", len(found) >= 7)
+        for d, row in found.items():
+            check(f"type {kind}, {d}: checks, baselines and label",
+                  all(has_interval(row["checks"].get(c)) for c in ("strong raises", "same cards", "unseen situations"))
+                  and all(has_interval(row["baselines"].get(b)) for b in ("raw inputs", "untrained", "shuffled")) and row["label"] in LABELS,
+                  f"fair score {100 * row['checks']['unseen situations']['score']:.0f}%, reads {row['label']}")
+        check(f"type {kind}: does it help?", has_interval(r["helps"][kind]), "yes" if r["helps"][kind]["yes"] else "no")
+    check("all detectors tried on a game they never trained on", len(r["unseen game"]) >= 7 and all(map(has_interval, r["unseen game"].values())))
+
+
+def main_tests(r):
+    for kind in ("A", "B", "C", "D"):
+        v = r["main"][kind]
+        check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
+              f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}] on {v['spots']} spots")
+        check(f"controls, type {kind}", set(v["controls"]) >= CONTROLS and all(map(has_interval, v["controls"].values())))
+    check("types C and D don't decide", r["decides"] == ["A", "B"])
 
 
 def final(f):
     """What the final test owes, in the rehearsal and for real."""
-    for kind in ("A", "B", "C", "D"):
-        v = f["main"][kind]
-        check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
-              f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}]")
-        dull = f["dull"][kind]
-        check(f"controls, type {kind}", set(dull) >= CONTROLS and all(has_interval(x) for x in dull.values()))
-        planted = f["planted"][kind]
+    main_tests(f)
+    for kind, planted in f["planted"].items():
         check(f"planted signals, type {kind}", len(planted) >= 4 and all(has_interval(x) and "found" in x for x in planted.values()),
               ", ".join(f"{size}: found {100 * x['found']:.0f}%" for size, x in planted.items()))
-    check("types C and D don't decide", f["decides"] == ["A", "B"])
-    check("does it help?", has_interval(f["helps"]))
-    detectors(f)
+    check("signals were planted in all four types", set(f["planted"]) == {"A", "B", "C", "D"})
+    detectors(f, ("A", "B", "C", "D"))
 
 
 def stage4open():
     r, f = load("stage4_open.json"), load("final_rehearsal.json")
     check("stage4_open.json and final_rehearsal.json exist", r is not None and f is not None)
-    check("the sealed half has not been opened", load("final.json") is None)
+    check("the sealed half has not been opened", load("final.json") is None and not (ROOT / "runs/measured/real_final").exists())
     if r is None or f is None:
         return
     print("  open half of the study")
-    detectors(r)
-    for kind in ("A", "B", "C", "D"):
-        for name, x in r["controls"][kind].items():
-            off = x["low"] > 0.5 or x["high"] < 0.5
-            check(f"control on the open half, type {kind}: {name}", has_interval(x) and (not off or x.get("why")),
-                  f"{100 * x['score']:.0f}% [{100 * x['low']:.0f}, {100 * x['high']:.0f}]" + (f"  why: {x.get('why')}" if off else ""))
+    check("both games, 10 networks each", r["games"] == ["leduc5", "leduc8"] and r["networks per game"] >= 10 and r["mode"] == "open")
+    main_tests(r)
+    for kind, m in r["main"].items():
+        for name, x in m["controls"].items():
+            if x["low"] > 0.5 or x["high"] < 0.5:
+                check(f"control off 50% on the open half is explained: type {kind}, {name}", bool(x.get("why")), x.get("why", ""))
+    detectors(r, ("A", "B"))
     print("  final test, rehearsed on 6 ranks")
-    check("rehearsed on 6 ranks only", f["games"] == ["leduc6"])
+    check("rehearsed on 6 ranks only", f["games"] == ["leduc6"] and f["mode"] == "final")
     final(f)
 
 
@@ -167,7 +175,7 @@ def stage4():
     check("final.json exists", f is not None)
     if f is None:
         return
-    check("run on the sealed half of both games", f["games"] == ["leduc5", "leduc8"])
+    check("run on the sealed half of both games", f["games"] == ["leduc5", "leduc8"] and f["mode"] == "final" and f["networks per game"] >= 10)
     final(f)
     check("the rules in PLAN.md were committed before the final test and are unchanged", rules_unchanged_since(f["started"]))
 

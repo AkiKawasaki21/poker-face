@@ -25,8 +25,9 @@ import torch
 import torch.nn.functional as F
 
 from .arena import nudge
-from .encode import move_from_private, move_orders
+from .encode import move_orders
 from .nets import Ensemble, masked
+from .practice import RightMoves
 from .situations import Situations
 
 NEAR = 2  # "close to a mistake": within this many of the 32 steps on either side
@@ -50,38 +51,45 @@ class Recipe:
 
 
 @torch.no_grad()
-def look(net: Ensemble, base: np.ndarray, legal: np.ndarray, us) -> np.ndarray:
+def look(net: Ensemble, x0: torch.Tensor, ok: torch.Tensor, us) -> torch.Tensor:
     """[net, private number, situation] the move each network makes."""
-    x = torch.from_numpy(np.concatenate([base, np.zeros((len(base), 1), np.float32)], 1))
-    ok, out = torch.from_numpy(legal), np.zeros((net.n, len(us), len(base)), np.uint8)
-    for j, u in enumerate(us):
+    x, out = torch.cat([x0, torch.zeros_like(x0[:, :1])], 1), []
+    for u in us:
         x[:, -1] = float(u)
-        out[:, j] = masked(net(x), ok).argmax(-1).numpy()
-    return out
+        out.append(masked(net(x), ok).argmax(-1).to(torch.uint8))
+    return torch.stack(out, 1)
 
 
-def count(moves: np.ndarray, width: int) -> np.ndarray:
+def count(moves: torch.Tensor, width: int) -> np.ndarray:
     """[net, situation, move] how often each move was made over the private numbers."""
-    return np.stack([(moves == a).mean(1) for a in range(width)], -1)
+    made = torch.stack([(moves == a).sum(1) for a in range(width)], -1)
+    return made.cpu().numpy() / moves.shape[1]
 
 
 def own_odds(net: Ensemble, base: np.ndarray, legal: np.ndarray, us) -> np.ndarray:
-    return count(look(net, base, legal, us), legal.shape[1])
+    device = net.w[0].device
+    return count(look(net, torch.from_numpy(base).to(device), torch.from_numpy(legal).to(device), us), legal.shape[1])
 
 
-def draw(rng, aim, order, us, moves, n, focus):
-    """Training examples: situations, private numbers, and the move each number should pick.
-    moves [private number, situation] is what the network does at the numbers `us`. A share of
-    the examples, `focus`, lies near numbers where that is wrong, on both sides of them."""
-    rows, u = rng.integers(0, len(aim), n), rng.random(n)
-    want = np.stack([move_from_private(aim, np.full(len(aim), v), order) for v in us])
-    wrong = np.flatnonzero(want != moves)
-    if len(wrong):
+def mistakes(moves: torch.Tensor, right_move: RightMoves, us) -> np.ndarray:
+    """[net, private number, situation] whether that move was wrong."""
+    rows = torch.arange(moves.shape[2], device=moves.device).expand(moves.shape[0], -1)
+    want = [right_move(rows, torch.full(rows.shape, float(u), device=moves.device, dtype=right_move.dtype)) for u in us]
+    return (torch.stack(want, 1) != moves).cpu().numpy()
+
+
+def draw(rng, wrong, us, n, focus) -> tuple:
+    """Training examples: situations and private numbers. wrong [private number, situation]
+    marks what the network gets wrong at the numbers `us`. A share of the examples, `focus`,
+    lies near those numbers, on both sides of them."""
+    size = wrong.shape[1]
+    rows, u, bad = rng.integers(0, size, n), rng.random(n), np.flatnonzero(wrong)
+    if len(bad):
         picked = rng.random(n) < focus
-        at = wrong[rng.integers(0, len(wrong), picked.sum())]
-        rows[picked] = at % len(aim)
-        u[picked] = np.clip(us[at // len(aim)] + rng.uniform(-NEAR, NEAR, len(at)) / len(us), 0, 1 - 1e-7)
-    return rows, u.astype(np.float32), move_from_private(aim[rows], u, order[rows])
+        at = bad[rng.integers(0, len(bad), picked.sum())]
+        rows[picked] = at % size
+        u[picked] = np.clip(us[at // size] + rng.uniform(-NEAR, NEAR, len(at)) / len(us), 0, 1 - 1e-7)
+    return rows, u
 
 
 class Goal:
@@ -94,8 +102,10 @@ class Goal:
 
     def learn_from(self, odds: np.ndarray, t: int) -> None:
         """Round t of self-play: nudge the aim towards what did better when playing `odds`."""
+        self.nudge(self.arena.worth(odds)[0], t)
+
+    def nudge(self, value: np.ndarray, t: int) -> None:
         r, a = self.recipe, self.arena
-        value, _ = a.worth(odds)
         self.aim = nudge(self.aim, value / a.scale[:, None], a.legal, r.step / t**r.step_fade, r.pull / t**r.pull_fade)
         if t >= r.average_from:
             say = t * a.own_reach(self.aim)[:, None]  # later rounds count for more
@@ -106,10 +116,12 @@ class Goal:
         self.aim = np.where(self.mass > 1e-200, self.total / np.maximum(self.mass, 1e-200), self.aim)
 
 
-def practise(net, opt, s: Situations, batches: list, recipe: Recipe) -> None:
-    """One round of training. batches: (situations, private numbers, right moves) per network."""
-    x0, ok = torch.from_numpy(s.base), torch.from_numpy(s.legal)
-    rows, us, want = (torch.from_numpy(np.stack(b).reshape(net.n, recipe.updates, recipe.batch)) for b in zip(*batches))
+def practise(net, opt, x0, ok, right_move: RightMoves, examples: list, recipe: Recipe) -> None:
+    """One round of training. examples: (situations, private numbers) for every network."""
+    shape = (net.n, recipe.updates, recipe.batch)
+    rows, us = (torch.from_numpy(np.stack(b).reshape(shape)) for b in zip(*examples))
+    rows, us = rows.to(x0.device), us.to(right_move.dtype).to(x0.device)
+    want, us = right_move(rows, us), us.float()
     for j in range(recipe.updates):
         out = masked(net(torch.cat([x0[rows[:, j]], us[:, j, :, None]], -1)), ok[rows[:, j]])
         loss = F.cross_entropy(out.flatten(0, 1), want[:, j].flatten(), reduction="sum") / recipe.batch
@@ -118,17 +130,17 @@ def practise(net, opt, s: Situations, batches: list, recipe: Recipe) -> None:
         opt.step()
 
 
-def train_self_play(s: Situations, seeds, recipe: Recipe = Recipe(), report=None) -> Ensemble:
+def train_self_play(s: Situations, seeds, recipe: Recipe = Recipe(), report=None, device="cpu") -> Ensemble:
     """report(round, odds it plays, odds it aims for), both [net, situation, move], is called
     after every round, for curves only."""
-    net = Ensemble.fresh(seeds, s.base.shape[1] + 1, s.legal.shape[1])
-    orders = [move_orders(s.legal, sd, "shuffled") for sd in seeds]
-    rngs = [np.random.default_rng([int(sd), 3]) for sd in seeds]
-    goals = [Goal(s.arena, recipe) for _ in seeds]
+    net = Ensemble.fresh(seeds, s.base.shape[1] + 1, s.legal.shape[1]).to(device)
+    x0, ok = torch.from_numpy(s.base).to(device), torch.from_numpy(s.legal).to(device)
+    orders = np.stack([move_orders(s.legal, sd, "shuffled") for sd in seeds])
+    rngs, goals = [np.random.default_rng([int(sd), 3]) for sd in seeds], [Goal(s.arena, recipe) for _ in seeds]
     opt = torch.optim.Adam(net.parameters(), lr=recipe.lr)
     for t in range(1, recipe.rounds + recipe.settle + 1):
         us = (np.arange(recipe.looks) + t * GOLDEN % 1) / recipe.looks
-        moves = look(net, s.base, s.legal, us)
+        moves = look(net, x0, ok, us)
         odds = count(moves, s.legal.shape[1])
         if report:
             report(t - 1, odds, [g.aim for g in goals])
@@ -140,8 +152,9 @@ def train_self_play(s: Situations, seeds, recipe: Recipe = Recipe(), report=None
         settled = max(0, t - recipe.rounds) / max(1, recipe.settle)
         for group in opt.param_groups:
             group["lr"] = recipe.lr * (0.02 + 0.98 * np.cos(np.pi / 2 * settled) ** 2)  # slower only while settling
-        n = recipe.updates * recipe.batch
-        practise(net, opt, s, [draw(rng, g.aim, o, us, m, n, recipe.focus) for rng, g, o, m in zip(rngs, goals, orders, moves)], recipe)
+        right_move = RightMoves(np.stack([g.aim for g in goals]), orders, device)
+        wrong = mistakes(moves, right_move, us)
+        practise(net, opt, x0, ok, right_move, [draw(r, w, us, recipe.updates * recipe.batch, recipe.focus) for r, w in zip(rngs, wrong)], recipe)
     if report:
         report(recipe.rounds + recipe.settle, own_odds(net, s.base, s.legal, (np.arange(100) + 0.5) / 100), [g.aim for g in goals])
-    return net
+    return net.to("cpu")

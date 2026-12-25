@@ -39,6 +39,13 @@ def seal(f, seed: int = SEED) -> list:
     return choose(nodes, np.bincount(at, minlength=len(nodes)), np.bincount(tables, minlength=len(nodes)), seed=seed)
 
 
+def seal_dice(g, k, seed: int = SEED) -> list:
+    """Half of the biddings in Liar's Dice, matched on how many mixed bluffs and mixed honest
+    bids they offer. k: the answer key of dice_key.py."""
+    used, ids = (k.odds > 0.02) & (k.odds < 0.98), g.decision_ids
+    return choose(ids, *(np.bincount(k.node[used & m], minlength=len(g.nodes))[ids] for m in (k.bluff, k.strong)), seed=seed)
+
+
 def choose(nodes: np.ndarray, *usefulness: np.ndarray, seed: int = SEED) -> list:
     """Sort situations by how useful they are, pair neighbours, seal one of each pair."""
     order = np.lexsort((nodes, *reversed(usefulness)))

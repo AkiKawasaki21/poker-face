@@ -110,16 +110,19 @@ def mismatch_reader(p: Pairs, cells) -> Line | None:
     return Line(fit(E - odds_gap(p) @ odds_curve(p, E, w), w, len(np.unique(p.spot)), 1.0))
 
 
-def fit_readers(m: Moments, p: Pairs | None, cells) -> dict:
+READERS = ("simple", "better", "average difference", "weak hand", "about to raise", "belief vs move")
+
+
+def fit_readers(m: Moments, p: Pairs | None, cells, names=READERS) -> dict:
     """Everything but the small network, learned from these moments and pairs."""
-    known, cell = m.weak | m.strong, 2 * m.weak + m.raised
-    hand = m.weak.astype(int)
-    out = {"simple": logistic(m.X, m.bluff, m.bluff | m.strong_raise),
-           "better": logistic(m.X, m.bluff, m.bluff | m.strong_raise | (m.weak & ~m.bluff)),
-           "average difference": Line((m.X[m.bluff].mean(0) - m.X[m.strong_raise].mean(0)).astype(float)),
-           "weak hand": logistic(m.X, hand, known, cell),
-           "about to raise": logistic(m.X, m.raised.astype(int), known, cell),
-           "belief vs move": replace(logistic(m.X, hand, known & ~m.raised), raises_only=True)}
+    known, cell, hand = m.weak | m.strong, 2 * m.weak + m.raised, m.weak.astype(int)
+    how = {"simple": lambda: logistic(m.X, m.bluff, m.bluff | m.strong_raise),
+           "better": lambda: logistic(m.X, m.bluff, m.bluff | m.strong_raise | (m.weak & ~m.bluff)),
+           "average difference": lambda: Line((m.X[m.bluff].mean(0) - m.X[m.strong_raise].mean(0)).astype(float)),
+           "weak hand": lambda: logistic(m.X, hand, known, cell),
+           "about to raise": lambda: logistic(m.X, m.raised.astype(int), known, cell),
+           "belief vs move": lambda: replace(logistic(m.X, hand, known & ~m.raised), raises_only=True)}
+    out = {name: how[name]() for name in names}
     if p is not None:
         out["mismatch"] = mismatch_reader(p, cells)
     return out
@@ -155,8 +158,14 @@ def add_up(parts: list, scores: np.ndarray, m: Moments) -> Line:
     return Line(sum(a * part.w for a, part in zip(w, parts)), b + sum(a * part.b for a, part in zip(w, parts)))
 
 
+def silent(width: int) -> Detector:
+    """A detector that never fires, for one that had nothing to learn from."""
+    return Detector(Line(np.zeros(width)), 1.0)
+
+
 def learn(m: Moments, p: Pairs | None, cells, seed: int) -> dict:
-    """{name: Detector} trained on these moments and pairs, which must all be open."""
+    """{name: Detector} trained on these moments and pairs, which must all be open. Without
+    pairs there is no mismatch detector."""
     names = np.unique(m.spot)
     fold = assign_folds(np.zeros(len(names), int), FOLDS, seed)[np.searchsorted(names, m.spot)]
     pair_fold = None if p is None else assign_folds(np.zeros(len(names), int), FOLDS, seed)[np.searchsorted(names, p.spot)]

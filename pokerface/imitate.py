@@ -8,32 +8,35 @@ import torch.nn.functional as F
 from torch import nn
 
 from . import cfr
-from .encode import leduc_inputs, move_from_private, move_orders, with_private
+from .encode import leduc_inputs, move_orders, with_private
 from .labels import Key
 from .nets import WIDTH, Ensemble, init_weights, masked, run
+from .practice import RightMoves
 from .tree import Game
 
 BLOCK = 100  # training steps' worth of data drawn at a time
 
 
-def train_moves(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, focus=0.0) -> Ensemble:
+def train_moves(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, focus=0.0, device="cpu") -> Ensemble:
     """Teach networks to make the move their private number picks.
 
     base [situation, input], prob and legal [situation, move], orders [net, situation, move].
     focus: share of training drawn only from situations where perfect play mixes."""
-    return train_with_question(base, prob, legal, orders, seeds, steps, batch, lr, focus)[0]
+    return train_with_question(base, prob, legal, orders, seeds, steps, batch, lr, focus, device=device)[0]
 
 
-def train_with_question(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, focus=0.0, answer=None, weight=1.0):
+def train_with_question(base, prob, legal, orders, seeds, steps, batch=2048, lr=3e-3, focus=0.0, answer=None, weight=1.0, device="cpu"):
     """The same, with one extra output on the last hidden layer that must answer a yes/no
     question about the move being made. answer [situation, move] is 1 where the right answer
     is yes. Returns (networks, extra output). Without a question the training is exactly that
     of train_moves, and the extra output is None."""
     n, k = len(base), prob.shape[1]
-    x0, ok = torch.from_numpy(base), torch.from_numpy(legal)
+    x0, ok = torch.from_numpy(base).to(device), torch.from_numpy(legal).to(device)
+    right_move = RightMoves(np.broadcast_to(prob, (len(seeds), n, k)), np.asarray(orders), device)
+    answers = None if answer is None else torch.from_numpy(answer.astype(np.float32)).to(device)
     mixed = np.where((prob.max(1) < 0.995))[0]
-    net = Ensemble.fresh(seeds, base.shape[1] + 1, k)
-    extra = None if answer is None else ExtraOutput(seeds)
+    net = Ensemble.fresh(seeds, base.shape[1] + 1, k).to(device)
+    extra = None if answer is None else ExtraOutput(seeds).to(device)
     params = [*net.parameters(), *(extra.parameters() if extra else ())]
     opt = torch.optim.Adam(params, lr=lr)
     rngs = [np.random.default_rng([int(s), 1]) for s in seeds]
@@ -44,10 +47,9 @@ def train_with_question(base, prob, legal, orders, seeds, steps, batch=2048, lr=
             if focus:
                 m = int(batch * focus)
                 rows[:, :, :m] = np.stack([mixed[r.integers(0, len(mixed), (BLOCK, m))] for r in rngs], 1)
-            own = orders[np.arange(len(seeds))[None, :, None], rows]
-            want = move_from_private(prob[rows.ravel()], us.ravel(), own.reshape(-1, k)).reshape(rows.shape)
-            truth = None if answer is None else torch.from_numpy(answer[rows, want].astype(np.float32))
-            rows, us, want = map(torch.from_numpy, (rows, us.astype(np.float32), want))
+            rows, us = torch.from_numpy(rows).to(device), torch.from_numpy(us).to(right_move.dtype).to(device)
+            want = right_move(rows.transpose(0, 1), us.transpose(0, 1)).transpose(0, 1)
+            truth, us = None if answer is None else answers[rows, want], us.float()
         j = t % BLOCK
         for g in opt.param_groups:
             g["lr"] = lr * 0.5 * (1 + np.cos(np.pi * t / steps)) + 1e-6
@@ -58,7 +60,7 @@ def train_with_question(base, prob, legal, orders, seeds, steps, batch=2048, lr=
         opt.zero_grad()
         loss.backward()
         opt.step()
-    return net, extra
+    return net.to("cpu"), extra.to("cpu") if extra else None
 
 
 class ExtraOutput(nn.Module):

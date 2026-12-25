@@ -16,6 +16,7 @@ from .encode import move_orders
 from .family import build
 from .imitate import grid, train_with_question
 from .nets import Ensemble
+from .practice import training_device
 from .selfplay import Recipe, own_odds, train_self_play
 from .situations import Situations, both_situations, dice_situations, leduc_situations
 from .solutions import dice_solution, leduc_solution
@@ -27,6 +28,7 @@ GAMES = ("leduc3", "leduc5", "leduc8", "liars_dice")
 PLAYS = {"A": GAMES, "B": GAMES, "both": ("leduc5+liars_dice",), "C": ("leduc5", "leduc8"), "D": ("leduc5", "leduc8")}
 QUESTION = {"C": "bluffing", "D": "misrepresenting"}
 STEPS = {"leduc3": 12_000, "leduc5": 30_000, "leduc6": 30_000, "leduc8": 40_000, "liars_dice": 40_000}
+TARGET = {"A": 0.03, "both": 0.03, "C": 0.03, "D": 0.03, "B": 0.15}  # median exact loss (PLAN.md, section 5)
 LOOKS = 400  # private numbers per situation when a finished network is scored
 
 
@@ -62,19 +64,21 @@ def train(kind: str, name: str, seeds, steps: int | None = None, recipe: Recipe 
     """(networks, extra output or None)"""
     s = situations(name)
     if kind == "B":
-        return train_self_play(s, seeds, recipe), None
+        return train_self_play(s, seeds, recipe, device=training_device()), None
     prob = perfect_odds(name, s)
     orders = np.stack([move_orders(prob, seed, "shuffled") for seed in seeds])
     answer = None
     if kind in QUESTION:
         answer = questions.answer_key(build(ranks_of(name)), QUESTION[kind])
     steps = steps or max(STEPS[p] for p in name.split("+"))
-    return train_with_question(s.base, prob, s.legal, orders, seeds, steps, focus=0.5, answer=answer)
+    return train_with_question(s.base, prob, s.legal, orders, seeds, steps, focus=0.5, answer=answer, device=training_device())
 
 
 def losses(net: Ensemble, s: Situations) -> np.ndarray:
     """[net, game] chips per hand lost to a perfect opponent."""
-    return np.stack([s.arena.exact_losses(o) for o in own_odds(net, s.base, s.legal, grid(LOOKS))])
+    odds = own_odds(net.to(training_device()), s.base, s.legal, grid(LOOKS))
+    net.to("cpu")
+    return np.stack([s.arena.exact_losses(o) for o in odds])
 
 
 def loss_in(name: str, per_game: np.ndarray, game: str) -> float:

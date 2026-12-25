@@ -5,11 +5,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 from pokerface import cfr
 from pokerface.arena import nudge
+from pokerface.encode import move_from_private
 from pokerface.family import build
 from pokerface.labels import answer_key
+from pokerface.practice import RightMoves
 from pokerface.selfplay import Goal, Recipe, draw, train_self_play
 from pokerface.situations import both_situations, dice_situations, leduc_situations
 from pokerface.stage3 import loss_in, perfect_odds, situations
@@ -72,30 +75,30 @@ def test_nudging_favours_better_moves_and_never_an_illegal_one():
 
 
 def test_half_of_the_practice_goes_to_its_own_mistakes():
-    aim, order, us = np.tile([0.5, 0.5], (100, 1)), np.tile([0, 1], (100, 1)), (np.arange(32) + 0.5) / 32
-    moves = np.tile((us >= 0.5).astype(int)[:, None], (1, 100))
-    moves[16:20, 7] = 0  # in situation 7 it still makes move 0 a little too long
-    rows, u, move = draw(np.random.default_rng(0), aim, order, us, moves, 4000, 0.5)
+    us, wrong = (np.arange(32) + 0.5) / 32, np.zeros((32, 100), bool)
+    wrong[16:20, 7] = True  # in situation 7 it makes the first move a little too long
+    rows, u = draw(np.random.default_rng(0), wrong, us, 4000, 0.5)
     here = rows == 7
     assert 0.45 < here.mean() < 0.57
     near = (u[here] > 14.4 / 32) & (u[here] < 21.6 / 32)
     assert near.mean() > 0.9 and 0.05 < (u[here] < 0.5).mean() < 0.4  # mostly there, on both sides
-    assert np.array_equal(move, (u >= 0.5).astype(int))  # the right move is always the aim's
-    clean = draw(np.random.default_rng(0), aim, order, us, np.where(us >= 0.5, 1, 0)[:, None].repeat(100, 1), 4000, 0.5)
-    assert (clean[0] == 7).mean() < 0.03
+    assert (draw(np.random.default_rng(0), ~wrong & False, us, 4000, 0.5)[0] == 7).mean() < 0.03
 
 
-def test_a_private_number_that_rounds_up_to_one_still_has_a_move():
-    class AlmostOne:
-        def integers(self, a, b, n):
-            return np.zeros(n, int)
-
-        def random(self, n):
-            return np.full(n, 1 - 1e-12)  # becomes exactly 1 in the network's 32-bit numbers
-
-    order = np.array([[1, 0]])
-    rows, u, move = draw(AlmostOne(), np.array([[0.5, 0.5]]), order, np.array([0.25, 0.75]), np.array([[1], [0]]), 5, 0.5)
-    assert (u == 1).all() and (move == 0).all()  # the last move in this situation's order
+@pytest.mark.parametrize("device", ["cpu", pytest.param("mps", marks=pytest.mark.skipif(not torch.backends.mps.is_available(), reason="no graphics chip"))])
+def test_right_moves_are_the_same_everywhere_even_next_to_one(device):
+    rng, n = np.random.default_rng(0), 500
+    odds = np.stack([some_strategy(rng.random((n, 4)) < 0.7, k) for k in range(3)])  # some rows have few moves
+    odds[:, 0] = [0.5, 0.5, 0, 0]
+    odds = np.where(odds.sum(2, keepdims=True) > 0, np.nan_to_num(odds), 0.25)
+    orders = np.stack([np.argsort(rng.random((n, 4)), 1) for _ in range(3)])
+    rows, u = rng.integers(0, n, (3, 4000)), rng.random((3, 4000))
+    u[:, 0], rows[:, 0] = 1 - 1e-12, 0  # becomes exactly 1 as a 32-bit number
+    pick = RightMoves(odds, orders, device)
+    got = pick(torch.from_numpy(rows).to(device), torch.from_numpy(u).to(pick.dtype).to(device)).cpu().numpy()
+    want = np.stack([move_from_private(odds[k][rows[k]], u[k], orders[k][rows[k]]) for k in range(3)])
+    assert (got == want).mean() > (0.9999 if device == "mps" else 0.99999999)
+    assert (np.take_along_axis(odds[np.arange(3)[:, None], rows], got[..., None], 2) > 0).all()  # never a move with no odds
 
 
 def test_the_network_settles_on_the_average_of_its_aims():

@@ -1,8 +1,11 @@
 """Stage 3: train and score every network of the study.
-    15_networks.py train KIND NAME 0,1      one job, e.g. train B leduc8 0,1
-    15_networks.py all [workers]            every job that isn't finished yet
+    15_networks.py train KIND NAME 0,1,2    one job, e.g. train B leduc8 0,1,2
+    15_networks.py all [workers]            every network of the study that isn't there yet
+    15_networks.py rehearsal [workers]      the same for the rehearsal games
     15_networks.py report                   results/stage3.json
-Networks go to runs/stage3/KIND/NAME (not in git). Every seed gives the same network again."""
+Networks go to runs/stage3/KIND/NAME (not in git). They train on the Mac's graphics chip if there
+is one (PF_DEVICE=cpu overrules that), all seeds of a game together. The training data depends
+only on the seed, but the two kinds of chip round differently, so they give different networks."""
 import json, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -13,11 +16,12 @@ import torch
 
 from pokerface import questions
 from pokerface.family import build
+from pokerface.practice import training_device
 from pokerface.selfplay import Recipe
-from pokerface.stage3 import PLAYS, QUESTION, SEEDS, STEPS, folder, loss_in, losses, ranks_of, situations, train
+from pokerface.stage3 import PLAYS, QUESTION, SEEDS, STEPS, TARGET, folder, loss_in, losses, ranks_of, situations, train
+from pokerface.study import REHEARSAL
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = {"A": 0.03, "both": 0.03, "B": 0.15}  # median exact loss, PLAN.md section 5
 
 
 def one(kind, name, seeds, steps=None):
@@ -32,26 +36,25 @@ def one(kind, name, seeds, steps=None):
         right = questions.right_answers(net, extra, f, questions.answer_key(f, QUESTION[kind]))
     net.save(where)
     for seed, loss, r in zip(seeds, losses(net, s), right):
-        about = {"recipe": asdict(Recipe()) if kind == "B" else {"steps": steps}, "seconds": seconds,
+        about = {"recipe": asdict(Recipe()) if kind == "B" else {"steps": steps}, "seconds": seconds, "trained on": training_device(),
                  "exact loss": {g: loss_in(name, loss, g) for g in name.split("+")}, "exact loss per stake": loss.tolist()}
         (where / f"seed{seed}.json").write_text(json.dumps(about | ({"right answers": r} if r else {})))
         print(kind, name, f"seed {seed}: exact loss", {g: round(v, 4) for g, v in about["exact loss"].items()}, r or "", f"{seconds:.0f}s", flush=True)
 
 
-def jobs():
-    pairs = [SEEDS[i : i + 2] for i in range(0, len(SEEDS), 2)]
-    todo = [(kind, name, pair) for pair in pairs for kind, names in PLAYS.items() for name in names]
-    return [j for j in todo if not all((folder(j[0], j[1]) / f"seed{s}.json").exists() for s in j[2])]
+def missing(plays, seeds):
+    todo = [(kind, name, [s for s in seeds if not (folder(kind, name) / f"seed{s}.json").exists()]) for kind, names in plays.items() for name in names]
+    return [j for j in todo if j[2]]
 
 
-def everything(workers):
+def everything(jobs, workers):
     def go(job):
         kind, name, seeds = job
         p = subprocess.run([sys.executable, __file__, "train", kind, name, ",".join(map(str, seeds))], capture_output=True, text=True)
         print(p.stdout.strip() if p.returncode == 0 else f"FAILED {job}: {p.stderr.strip().splitlines()[-1]}", flush=True)
         return p.returncode
     with ThreadPoolExecutor(workers) as pool:
-        bad = sum(map(bool, pool.map(go, jobs())))
+        bad = sum(map(bool, pool.map(go, jobs)))
     print(f"{bad} jobs failed" if bad else "all networks trained")
     return bad
 
@@ -64,7 +67,7 @@ def report():
             for g in name.split("+"):
                 loss = [a["exact loss"][g] for a in about]
                 out.setdefault(kind, {})[g] = loss
-                more[f"{kind}, {g}"] = {"median exact loss": float(np.median(loss)), "worst": max(loss), "target": TARGET.get(kind),
+                more[f"{kind}, {g}"] = {"median exact loss": float(np.median(loss)), "worst": max(loss), "target": TARGET[kind],
                                         "seconds per network": float(np.mean([a["seconds"] for a in about]))}
                 if "right answers" in about[0]:
                     more[f"{kind}, {g}"]["right answers"] = {k: float(np.mean([a["right answers"][k] for a in about])) for k in about[0]["right answers"]}
@@ -77,7 +80,9 @@ if __name__ == "__main__":
     what = sys.argv[1]
     if what == "train":
         one(sys.argv[2], sys.argv[3], [int(s) for s in sys.argv[4].split(",")], int(sys.argv[5]) if len(sys.argv) > 5 else None)
-    elif what == "all":
-        sys.exit(everything(int(sys.argv[2]) if len(sys.argv) > 2 else 3) > 0)
+    elif what in ("all", "rehearsal"):
+        games = {k: (REHEARSAL.both,) if k == "both" else REHEARSAL.games for k in PLAYS}
+        jobs = missing(PLAYS, SEEDS) if what == "all" else missing(games, REHEARSAL.seeds)
+        sys.exit(everything(jobs, int(sys.argv[2]) if len(sys.argv) > 2 else 1) > 0)
     else:
         report()

@@ -7,7 +7,7 @@ import numpy as np
 
 from pokerface.dice_key import bid_key
 from pokerface.family import STAKES, build
-from pokerface.locked import FILE, choose, seal, solved_hands
+from pokerface.locked import FILE, seal, seal_dice, solved_hands
 from pokerface.mismatch import held_out, make_pairs
 from pokerface.solutions import dice_solution
 from pokerface.tree import RAISE
@@ -41,8 +41,7 @@ for name, ranks in (("leduc5", 5), ("leduc8", 8)):
 g, sigma = dice_solution()
 k = bid_key(g, sigma, 1e-6)
 used = (k.odds > 0.02) & (k.odds < 0.98)
-ids = g.decision_ids
-sealed["liars_dice"] = choose(ids, *(np.bincount(k.node[used & m], minlength=len(g.nodes))[ids] for m in (k.bluff, k.strong)))
+sealed["liars_dice"] = seal_dice(g, k)
 shut = np.isin(k.node, sealed["liars_dice"])
 report["liars_dice"] = {
     "biddings in play": len(np.unique(k.node)), "sealed": len(np.unique(k.node[shut])),

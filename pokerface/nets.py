@@ -56,11 +56,15 @@ class Ensemble(nn.Module):
                 acts.append(h)
         return (h, acts) if layers else h
 
+    def only(self, i: int) -> "Ensemble":
+        """A copy of network number i alone, on the processor."""
+        return Ensemble([self.seeds[i]], [[(w[i].detach().cpu().clone(), b[i].detach().cpu().clone()) for w, b in zip(self.w, self.b)]])
+
     def save(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         for i, s in enumerate(self.seeds):
-            arrays = {f"w{k}": w[i].detach().numpy() for k, w in enumerate(self.w)}
-            arrays |= {f"b{k}": b[i].detach().numpy() for k, b in enumerate(self.b)}
+            arrays = {f"w{k}": w[i].detach().cpu().numpy() for k, w in enumerate(self.w)}
+            arrays |= {f"b{k}": b[i].detach().cpu().numpy() for k, b in enumerate(self.b)}
             np.savez(folder / f"seed{s}.npz", **arrays)
 
     @classmethod
@@ -79,13 +83,13 @@ def masked(logits: torch.Tensor, legal: torch.Tensor) -> torch.Tensor:
 @torch.no_grad()
 def run(net: Ensemble, x: np.ndarray, legal: np.ndarray, chunk: int = 32768):
     """Returns (moves [n, N], logits [n, N, A], activations [layer][n, N, width])."""
-    moves, logits, acts = [], [], []
+    moves, logits, acts, device = [], [], [], net.w[0].device
     for i in range(0, len(x), chunk):
-        out, hid = net(torch.from_numpy(x[i : i + chunk]), layers=True)
-        out = masked(out, torch.from_numpy(legal[i : i + chunk]))
-        moves.append(out.argmax(-1).numpy())
-        logits.append(out.numpy())
-        acts.append([h.numpy() for h in hid])
+        out, hid = net(torch.from_numpy(x[i : i + chunk]).to(device), layers=True)
+        out = masked(out, torch.from_numpy(legal[i : i + chunk]).to(device))
+        moves.append(out.argmax(-1).cpu().numpy())
+        logits.append(out.cpu().numpy())
+        acts.append([h.cpu().numpy() for h in hid])
     return (
         np.concatenate(moves, 1), np.concatenate(logits, 1),
         [np.concatenate([a[k] for a in acts], 1) for k in range(len(acts[0]))],

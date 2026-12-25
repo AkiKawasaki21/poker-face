@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import torch
 
-from .detectors import NAMES, HELPED, Line, add_up, extra_part, fit_readers, learn, small_networks
+from .detectors import HELPED, NAMES, Line, add_up, extra_part, fit_readers, learn, silent, small_networks
 from .family import with_definition
 from .measure import look_inside, usable_hands
 from .mismatch import (MIN_PAIRS, MIN_SPOTS, base_weights, compare, even_odds, held_out, judge, make_pairs, odds_curve,
@@ -189,9 +189,10 @@ def detector_test(net, f, blank, folds, spots, seed) -> dict:
         train, test, q = m.take(tr), m.take(te), p.take(ptr)
         found = {}
         for view, X in seen.items():
-            found[view] = X, learn(replace(train, X=X[tr]), *_pairs_or_none(q, cells.get(view), ptr), seed)
+            found[view] = X, _all(learn(replace(train, X=X[tr]), *_pairs_or_none(q, cells.get(view), ptr), seed), X.shape[1])
         flipped = {MAIN: np.where(swap[:, None, None, None, None], cells[MAIN][:, ::-1], cells[MAIN])} if len(p) else {}
-        found["shuffled"] = seen[MAIN], learn(wrong_hands(train, seed), *_pairs_or_none(q.swap(swap[ptr]), flipped.get(MAIN), ptr), seed)
+        mixed_up = learn(wrong_hands(train, seed), *_pairs_or_none(q.swap(swap[ptr]), flipped.get(MAIN), ptr), seed)
+        found["shuffled"] = seen[MAIN], _all(mixed_up, seen[MAIN].shape[1])
         for view, (X, detectors) in found.items():
             for name, d in detectors.items():
                 _add(out, ("alarms", view, name), alarms(d, X[te], test, spots))
@@ -201,6 +202,12 @@ def detector_test(net, f, blank, folds, spots, seed) -> dict:
         for name, r in extra_signal(train, p, cells.get(MAIN), ptr, pte, seed).items():
             right[name] = np.where(pte, r, right[name])
     return out | {("extra signal", name): points(r, p, spots) for name, r in right.items()}
+
+
+def _all(detectors: dict, width: int) -> dict:
+    """A network with too few clean comparisons can't train detector 7. There it stays silent,
+    and adding it to detector 5 changes nothing."""
+    return {"mismatch": silent(width), HELPED: detectors["added signals"]} | detectors
 
 
 def _add(out: dict, key, value) -> None:

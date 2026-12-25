@@ -237,3 +237,25 @@ and 86% for the simple detector, close to our 89%, 3% and 90%. Not chased furthe
 - A linear program that shares only the rules with our solver finds the same game values within 0.000002 chips. It also solves
   Liar's Dice, which the plan had not asked for.
 - 1,373 random situations recomputed card by card, with real suits: largest error 0.00000000000002, no label differs.
+
+### Stage 3: getting type B to work (3 and 6 ranks only, both outside the study)
+
+The learning rule was tried on a plain table first: exact loss 0.09 after 200 rounds, 0.04 after 800. With a network in its place
+it failed, and took three changes. Exact loss on 6 ranks unless noted:
+
+| Version | Exact loss |
+|---|---|
+| As in the first plan: nudge the odds the network just played | 1.2 to 1.5, no better than after 25 rounds |
+| 1. Nudge the odds it was *aiming* for, so that copying mistakes can't pile up | 0.78 |
+| 2. More and smaller training steps, half of them on its own mistakes | 0.25 (3 ranks: 0.17) |
+| 3. After 300 rounds, settle on the average of everything it aimed for since round 100 | **0.11** (3 ranks: **0.10**) |
+
+- **Why version 1 still failed: lag.** On a table, random misplays of up to 10% did little harm. But play that trails the aim by a
+  few rounds made it circle, exactly as the network did (1.0 to 1.2). Hence version 2.
+- **What didn't help:** stronger or weaker pull towards even play, a higher learning rate, twice the rounds with half the training,
+  spending three quarters of the training on mistakes.
+- **Found by a test:** a seed's network depended on which other seed was trained next to it, because both used the first one's
+  private numbers. Fixed.
+- **Found by a crash:** a private number just below 1 can round up to exactly 1. That happens about once per network. Fixed.
+- Self-play never sees a solution, a hand strength or a bluff label. A test blocks the solver, watches every file it opens
+  and checks that none of that code is even loaded.
