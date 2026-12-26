@@ -127,7 +127,7 @@ def page(check) -> None:
     from stage7 import page as q
     html = q.PAGE.read_text()
     check("site/index.html is what the script makes of its parts, the networks and results/", q.up_to_date(), f"{len(html) / 1e6:.2f} MB")
-    asks = re.findall(r"""(?:src|href|action|poster|data)\s*=\s*["'](?!#|data:|paper\.pdf|https://|mailto:)[^"']+|@import|url\((?!["']?(?:data:|#))|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|\bimport\s*\(|<iframe|<link[^>]+href""", html)
+    asks = re.findall(r"""(?:src|href|action|poster|data)\s*=\s*["'](?!#|data:|paper\.pdf|https://|mailto:)[^"']+|@import|url\((?!["']?(?:data:|#))|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|\bimport\s*\(|<iframe|<link[^>]+href|http-equiv\s*=\s*["']?refresh|<[a-z][^<>]*\s(?:src|href|action|poster|data)\s*=\s*(?!["'#])[^\s>]""", html)
     check("nothing in it loads anything", not asks, ", ".join(asks[:5]))
     loads = re.findall(r"""<(?:script|img|audio|video|source|embed|object)[^>]+(?:src|data)\s*=\s*["']https?:""", html)
     policy = re.search(r"""<meta http-equiv="Content-Security-Policy" content="([^"]+)">""", html)
@@ -146,6 +146,7 @@ def page(check) -> None:
             check(f"{name}, {meter}: the same alarms", len(a) == len(b) == SITUATIONS and a == b, f"{sum(x == y for x, y in zip(a, b))} of {SITUATIONS}, {sum(x is True for x in a)} of them ring")
         check(f"{name}: the page calls the same moves bluffs", python[name]["bluffs"] == browser[name]["bluffs"], f"{sum(x is True for x in browser[name]['bluffs'])} bluffs")
     check(f"{SITUATIONS} random hands end with the same chips as in Python", *q.same_chips(html, SITUATIONS))
+    check(f"{SITUATIONS} whole hands: the page says the same as Python about moves, winner, bluffs and which pen was right", *q.same_hands(html, SITUATIONS))
 
 
 def release(check) -> None:

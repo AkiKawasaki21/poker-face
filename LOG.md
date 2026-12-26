@@ -614,7 +614,7 @@ try to start it was stopped by a permission check before anything ran.
   only happens to have the same value, and "7 of 10" was typed. Both now come from the frozen code that uses them. Commit
   070a15d contained code and went in without the full verification; it was done afterwards, with nothing found (160 tests
   pass).
-- **The literature, read again.** 44 works were opened at their source, 25 of them read in full (24 by four helpers, whose
+- **The literature, read again.** 46 works were opened at their source, 25 of them read in full (24 by four helpers, whose
   key claims were checked against the texts). RELATED.md is rewritten. New next to us: a solved Chinese checkers as answer
   key for probes (2612.35534, 20 December 2026), and the shift of a frozen probe's scores in language models (2609.38645).
 - **The paper has a first full version.** 7 pages with bullet points as introduction, also 7 with 400 words of filler.
@@ -624,3 +624,19 @@ try to start it was stopped by a permission check before anything ran.
 - **One claim from memory was wrong.** I had described the neuroscience paper (Bernardi 2020) as being about "nonlinear
   mixed selectivity". Its abstract is about codes that carry over to conditions a decoder was not trained on. It is now
   cited for that, which is also what our rule with new cards tests.
+- **The demo page works.** `site/index.html` is one file of 0.5 MB. The visitor plays the first self-taught network (seed 0,
+  not picked for its looks) or what became of it after training against detector 2 at 0.3 chips. The page draws the two
+  detectors as pens of a polygraph. It makes the same move as Python in 1,000 of 1,000 situations for both networks, with the
+  same alarms, and it says the same as Python about 1,000 whole hands: moves, winner, bluffs and which pen was right.
+- **A robot played 90 hands on the finished page** in WebKit, the engine of every iPhone browser, and wrote down only what was
+  on the screen. Python recomputed all 1,299 statements from that. None was wrong.
+- **What went wrong on the way.** My table counted "hands right", and that number went up when the pen fell silent, because
+  most hands hold no bluff. It now counts bluffs caught and false alarms. The growing chart made the page wider than a phone.
+  WebKit drew turned cards mirrored, so the 3D flip is gone. The size of the chart was fixed at loading, which was wrong after
+  turning the phone.
+- **What a reviewer of the code found.** A second tap fell on the button that had just appeared, so "Next hand" could make a
+  move. One modern function would have broken the page on iPhones with iOS 15. A hand with an unlabeled move got contradictory
+  texts (it can hardly happen: 0 of 60,000 random hands). And the comparison with Python covered the network but not the code
+  that names the winner and the right pen. That code now has a file of its own, and four planted mistakes in it are caught.
+- **Two checks for stage 7 got stricter:** whole hands are compared, too, and "loads nothing" also catches unquoted addresses and
+  redirects. Served by a local server, the page asked for nothing but itself.

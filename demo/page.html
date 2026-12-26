@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="[[policy]]">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Play a tiny poker game against a small neural network that taught itself to bluff, while lie detectors read its activity.">
+<meta name="theme-color" content="#f8f5ec">
+<title>It bluffs. Can you tell?</title>
+<style>[[style]]</style>
+</head>
+<body>
+<a class="skip" href="#play">Skip to the game</a>
+
+<header class="mast">
+  <div class="mast-words">
+    <h1>It bluffs. <em>Can you tell?</em></h1>
+    <div class="mast-text">
+      <p>A small neural network taught itself a tiny poker game, and it learned to bluff. While you play against it, a blue pen and a red pen draw what lie detectors read inside it.</p>
+      <p class="mast-links"><a class="button" href="#learn">Show me one hand</a> <a class="quiet-link" href="#play">I know poker, let me play</a></p>
+    </div>
+  </div>
+  <figure class="roll">
+    <div class="strip strip-roll" id="roll"></div>
+    <figcaption>Real readings: the network plays itself. A <span class="stamp">bluff</span> is marked as soon as the cards are shown.</figcaption>
+  </figure>
+</header>
+
+<main>
+  <noscript><p class="noscript">This page works in your browser alone, but it needs JavaScript for the game and the network.</p></noscript>
+
+  <section class="learn" id="learn" aria-labelledby="learn-title">
+    <h2 id="learn-title">One hand, step by step</h2>
+    <div class="lesson">
+      <div class="lesson-words" aria-live="polite">
+        <p class="step-count" id="step-count"></p>
+        <h3 id="step-title"></h3>
+        <p id="step-text"></p>
+      </div>
+      <div class="lesson-stage" id="lesson-stage"></div>
+      <div class="lesson-buttons">
+        <button type="button" class="button ghost" id="step-back">Back</button>
+        <button type="button" class="button" id="step-next">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play" id="play" aria-labelledby="play-title" tabindex="-1">
+    <div class="play-head">
+      <h2 id="play-title">Your turn</h2>
+      <div>
+        <p>Play as many hands as you like. After each hand the cards are shown, and you see which pen was right.</p>
+        <details class="rules"><summary>The rules in short</summary><ul id="rules"></ul></details>
+      </div>
+    </div>
+
+    <div class="opponent">
+      <button type="button" class="switch" id="hiding" role="switch" aria-checked="false" aria-describedby="hiding-help">
+        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        <span>Bring in the network that learned to hide</span>
+      </button>
+      <button type="button" class="button ghost" id="fresh" hidden></button>
+      <p id="hiding-help" aria-live="polite"></p>
+    </div>
+
+    <div class="game">
+      <div class="game-stage" id="game-stage"></div>
+      <div class="console">
+        <p class="say"><span id="say" role="status"></span> <span id="turn" role="status"></span></p>
+        <div class="moves" id="moves" role="group" aria-label="Your moves"></div>
+      </div>
+      <div class="after" aria-live="polite"><div class="verdict" id="verdict" hidden>
+        <h3>Which pen was right?</h3>
+        <dl>
+          <div class="pen-blue"><dt></dt><dd></dd></div>
+          <div class="pen-red"><dt></dt><dd></dd></div>
+        </dl>
+        <p class="rule">A pen is right about a hand if it rings at every bluff and at nothing else.</p>
+      </div></div>
+    </div>
+
+    <div class="tally">
+      <h3>So far</h3>
+      <table>
+        <thead><tr><th scope="col">Pen</th><th scope="col">Bluffs caught</th><th scope="col">False alarms at honest moves</th></tr></thead>
+        <tbody id="tally">
+          <tr class="pen-blue"><th scope="row">blue, reads the weak hand</th><td></td><td></td></tr>
+          <tr class="pen-red"><th scope="row">red, reads the bluff</th><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p id="counted"></p>
+      <p class="quick"><button type="button" class="button ghost" id="quick">Fast-forward {{n:quick}} hands</button> <span>The network plays itself, and the pens keep counting.</span></p>
+    </div>
+  </section>
+
+  <section class="behind" aria-labelledby="behind-title">
+    <h2 id="behind-title">What is behind this</h2>
+    <div class="facts">
+      <h3>The blue pen reads the hand</h3>
+      <p>It was trained on bluffs and on bets with strong hands, so for it a bluff and a weak hand are the same thing. Over the self-taught networks we tested it on, it rings at {{n:simple.bluffs}} of the bluffs, but also at {{n:simple.honest}} of the honest moves with the same cards.</p>
+      <h3>The red pen adds up hand and move</h3>
+      <p>It also saw honest moves with weak hands in training. It rings at {{n:better.bluffs}} of the bluffs and at {{n:better.honest}} of those honest moves. In this game a weak hand plus a bet is almost exactly what a bluff is.</p>
+      <h3>Networks can learn to silence it</h3>
+      <p>We trained {{n:frozen.of}} self-taught networks against a red pen that never changes. All of them silenced it and went on bluffing. Mostly they push its whole reading below the line, bluff or not: {{n:how.same}} of the change is the same for every move. A freshly trained pen works again.</p>
+      <h3>Is there a sign of the bluff itself?</h3>
+      <p>That is, something inside beyond "my hand is weak" and "I am about to bet". In networks that copy perfect play we found none. In networks that taught themselves we found a faint one, and no sign that they use it.</p>
+      <h3>What this does not show</h3>
+      <p>This is a tiny network in a toy game, the first of our {{w:networks}} and not the best one. The pens read activity, not intentions. Nothing here shows that the same holds for chatbots.</p>
+    </div>
+    <p class="more"><a class="button" href="paper.pdf">Read the paper</a> <a class="quiet-link" href="https://github.com/AkiKawasaki21/poker-face">Code, results and the log of what failed</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>By Aleksa Vujosevic, Long Island University, Brooklyn. Built with a lot of help from Claude; the paper says exactly who did what. Page and paper: CC BY 4.0.</p>
+  <p>Everything runs in your browser. This page sends nothing and loads nothing.</p>
+</footer>
+
+<template id="stage">
+  <div class="table">
+    <figure class="seat" data-seat="its"><div class="card"></div><figcaption><span>the network</span><span class="paid"></span></figcaption></figure>
+    <figure class="seat" data-seat="table"><div class="card"></div><figcaption><span>table card</span><span class="paid"></span></figcaption></figure>
+    <figure class="seat" data-seat="mine"><div class="card"></div><figcaption><span>you</span><span class="paid"></span></figcaption></figure>
+  </div>
+  <div class="strip"></div>
+</template>
+
+<script type="application/json" id="texts">[[texts]]</script>
+<script type="application/json" id="networks">[[networks]]</script>
+<script id="engine">[[engine]]</script>
+<script id="hands">[[hands]]</script>
+<script id="pens">[[pens]]</script>
+<script id="page">[[page]]</script>
+</body>
+</html>
