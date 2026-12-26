@@ -1,6 +1,7 @@
 # DECISIONS
 
-Real choices only. I carry on with my pick until you write an answer. All ten below are answered.
+Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 10 are answered. 11 and 12 came up in
+stages 5 and 6, and I carry on with my picks.
 
 ---
 
@@ -181,3 +182,29 @@ may be opened once.
 
 Your reason: the new scoring is better, but it was changed after seeing the open half, and the sealed half has new spots but
 the same networks. A skeptic could say the rule was picked to fit them. New networks remove that doubt.
+
+## 11. Stage 5: where do we switch the signal off?
+
+The plan says: in the last layer. While writing it I noticed that this can hardly change the bluffs, whatever we find.
+The main test compares hands at moments when the network is equally sure whether to bet, and the output reads the last
+layer in a straight line. So a signal found there has nothing to say about "bet or check".
+
+- **a) Keep the plan and add a side report one layer earlier.** There, a signal can still be used on the way to the output. The
+  verdict stays where the plan put it.
+- **b) Only the plan.** Simpler, but "not shown to be used" would mean very little.
+- **c) Move the verdict to the earlier layer.** More telling, but it changes a rule after the fact.
+
+**My pick: a.**
+
+**Your answer:**
+
+## 12. Stage 6: what does an alarm cost, and how long may the networks practise hiding?
+
+- **a) 0.1, 0.3 and 1 chips, for 300 + 100 rounds,** as long as their first training. In the practice game the cheapest price
+  left the play almost untouched, and the dearest made it five times worse. This takes about 7 hours.
+- **b) The same prices for 100 + 50 rounds.** About 3 hours. But in the practice game, networks with less time had erased less.
+- **c) Higher prices.** They would mostly show how a network breaks down.
+
+**My pick: a.** I chose it on the practice game, before any network of the study was trained this way.
+
+**Your answer:**

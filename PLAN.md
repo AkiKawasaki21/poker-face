@@ -405,3 +405,20 @@ are settled here before the sealed half is opened and before stage 5 runs on any
     direction is a sum of the network's own activity patterns with random weights. Most of these share a lot with the two
     readers, which makes the bar high, so we also report random directions without that part. As a check of the method, the
     same rule is applied to the two readers' own directions.
+
+**26 December 2026: details of stage 6.** Section 9 stays as it is. These points were still open. They were settled on the
+practice game with 6 ranks, before stage 6 ran on any network of the study.
+
+21. **Price and length.** An alarm costs 0.1, 0.3 or 1 chips. In the practice game the first left the play almost untouched,
+    and the last made it five times worse. The networks go on playing themselves for 300 rounds and then settle for 100,
+    exactly as long as their first training. Length matters: with more time, more of the signal got erased.
+22. **Two ways out.** A network can play differently, because an alarm makes a move less worthwhile. Or it can change what
+    happens inside, because practice also pushes the detector's score down.
+23. **"The detector" at the end** is the first one if it stays fixed. If it is retrained every round, it is the one from
+    the last round. A fresh detector is trained with the full recipe of stage 4. During the hiding, detectors are
+    retrained from fewer private numbers, to save time.
+24. **Nothing to hide from.** The outcomes compare with the detector's edge at the start. If that is below 5 points, or a
+    network didn't bluff at the start, the outcome is MIXED.
+25. **Control.** The same training without a penalty, for every kind of detector. What changes there is not hiding.
+26. **Side reports.** Type A, with its moves given by perfect play, so that it can only change what is inside (1 chip).
+    A fresh small network (detector 4), the most able detector we have. A fresh detector 2 one layer earlier.

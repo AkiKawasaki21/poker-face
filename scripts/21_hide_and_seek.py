@@ -26,7 +26,7 @@ from pokerface.study import REAL, REHEARSAL, RUNS, fingerprint, keep, ranks_of, 
 
 ROOT = Path(__file__).resolve().parents[1]
 CHIPS = (0.1, 0.3, 1.0)  # per alarm
-ROUNDS, SETTLE = 100, 50
+ROUNDS, SETTLE = 300, 100  # as long as their first training
 HOW = ("fixed", "retrained")
 GROUPS = ("settings", "control, no penalty", "side comparison, type A")
 RECIPE = Recipe(rounds=ROUNDS, average_from=START_ROUND + ROUNDS // 2, settle=SETTLE)
