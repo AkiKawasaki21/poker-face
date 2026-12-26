@@ -495,3 +495,10 @@ ones give the answer, trained only after the rules are pushed.
   errors, and 18 of its measurements repeat an earlier dry run to the last digit. Its verdicts say nothing about the study.
   But they show how near the line self-taught networks are: the new practice networks got YES, BUT FAINT (60%), the first
   ones CARD BY CARD (56%). Type A got NO in both sets.
+- **The open half once more, with the frozen code** (first networks only). All 1,850 numbers from before are identical. New
+  is only the side report on hand strength or card height.
+- **Drafts of stages 5 and 6 were read by an outside reviewer,** before either ran on the study's networks. Two of the
+  findings could have made a number wrong. In stage 5, spots where a network stops betting altogether were left out of the
+  count, along with the very decrease they show. In stage 6, a network that hadn't changed could count as "hidden" if its
+  detector was worthless from the start. Both are fixed and have a test. Also fixed: moves a network has given up no longer
+  look free of alarms, and the control without a penalty now covers every kind of detector.

@@ -7,9 +7,17 @@
  "networks per game": 10,
  "mode": "open",
  "level": 97.5,
- "decides": [
-  "A",
-  "B"
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
  ],
  "skill": {
   "A, leduc5": {
@@ -98,9 +106,17 @@
  "main": {
   "A": {
    "verdict": "NO",
+   "in words": "no extra signal",
    "score": 0.5468027707387619,
    "low": 0.4871337301091163,
    "high": 0.6077205470326797,
+   "weak hand has the higher card": {
+    "score": 0.5998926952214877,
+    "low": 0.30637650767518687,
+    "high": 0.9449107821341072,
+    "share of the score": 0.052719661481133454,
+    "spots": 5
+   },
    "spots": 58,
    "spots per game": {
     "leduc5": 20,
@@ -460,9 +476,17 @@
   },
   "B": {
    "verdict": "YES, BUT FAINT",
+   "in words": "an extra signal that depends on hand strength",
    "score": 0.5709545298570777,
    "low": 0.5431214754384217,
    "high": 0.5981281655275705,
+   "weak hand has the higher card": {
+    "score": 0.5799060730869497,
+    "low": 0.5250682222864622,
+    "high": 0.6371250938337912,
+    "share of the score": 0.07399136707917794,
+    "spots": 23
+   },
    "spots": 66,
    "spots per game": {
     "leduc5": 26,
@@ -822,9 +846,17 @@
   },
   "C": {
    "verdict": "CARD BY CARD",
+   "in words": "a separate betting code for each card, but no shared extra signal",
    "score": 0.5428953330196977,
    "low": 0.4625588193451155,
    "high": 0.6235597229367267,
+   "weak hand has the higher card": {
+    "score": 0.627514798147995,
+    "low": 0.28751682855997995,
+    "high": 0.972852324171642,
+    "share of the score": 0.05081444012333147,
+    "spots": 6
+   },
    "spots": 57,
    "spots per game": {
     "leduc5": 19,
@@ -1184,9 +1216,17 @@
   },
   "D": {
    "verdict": "YES",
+   "in words": "an extra signal that depends on hand strength",
    "score": 0.7771657702743373,
    "low": 0.7202489486970084,
    "high": 0.8317233246110481,
+   "weak hand has the higher card": {
+    "score": 0.8570317704219965,
+    "low": 0.6289163571933173,
+    "high": 1.0,
+    "share of the score": 0.04666279091408923,
+    "spots": 5
+   },
    "spots": 59,
    "spots per game": {
     "leduc5": 20,
