@@ -1,0 +1,127 @@
+Do the first networks agree with the new ones? With the new scoring: type A yes, type B yes. With the old scoring: type A yes, type B yes.
+THE ANSWER for type A (copies perfect play), from new networks: NO. No extra signal. 53% [47, 58] Smallest planted signal found reliably: 5% of the usual betting step.
+    first networks: NO 53% [46, 58] with the new scoring, NO 51% [45, 57] with the old scoring
+THE ANSWER for type B (taught itself), from new networks: YES, BUT FAINT. An extra signal, and we can't tell hand strength from card height. 59% [56, 61]
+    first networks: YES, BUT FAINT 58% [55, 61] with the new scoring, YES, BUT FAINT 58% [55, 61] with the old scoring
+
+NEW NETWORKS, which give the answer
+
+Type A: NO, no extra signal   plays at a median exact loss of 0.012 in leduc5, 0.030 in leduc8
+  last layer, new cards 53% [47, 58]   familiar cards 57% [50, 64]   judged at 55 spots (18 in leduc5, 37 in leduc8)
+  where the weak hand has the higher card: 50% [0, 100] (too little to judge), 2% of the score, at 1 spots
+  controls, new / familiar cards: which move 50% [50, 50] / 50% [50, 50], betting odds 49% [42, 56] / 49% [42, 57], private number 50% [45, 55] / 48% [43, 53], steepness 50% [45, 55] / 49% [45, 54], highest sureness 48% [43, 54] / 50% [45, 55], output curve 50% [45, 54] / 49% [44, 54], output curve in detail 47% [43, 52] / 50% [45, 55], raw inputs 52% [47, 56] / 51% [46, 56], shuffled labels 50% [45, 55] / 54% [49, 59], untrained 49% [44, 55] / 51% [46, 56]
+  after weighing, the comparisons keep 98% of their worth in leduc5, 102% of their worth in leduc8
+  with plain scoring: NO, 52% [46, 58] / 57% [50, 63]   dull readers: steepness 53% [48, 57] / 53% [48, 59], highest sureness 51% [46, 56] / 54% [48, 59], output curve 53% [48, 58] / 54% [49, 59]
+  planted signals: 5% found in 100% of tries, 10% found in 100% of tries, 15% found in 100% of tries, 20% found in 100% of tries   smallest size found reliably: 5%
+
+Type B: YES, BUT FAINT, an extra signal, and we can't tell hand strength from card height   plays at a median exact loss of 0.101 in leduc5, 0.148 in leduc8
+  last layer, new cards 59% [56, 61]   familiar cards 70% [67, 73]   judged at 68 spots (26 in leduc5, 42 in leduc8)
+  where the weak hand has the higher card: 62% [49, 78], 4% of the score, at 18 spots
+  controls, new / familiar cards: which move 50% [50, 50] / 50% [50, 50], betting odds 50% [47, 52] / 52% [50, 55], private number 50% [48, 51] / 52% [50, 54], steepness 51% [49, 53] / 51% [49, 53], highest sureness 51% [49, 53] / 52% [50, 54], output curve 50% [48, 52] / 51% [49, 54], output curve in detail 51% [49, 53] / 53% [51, 55], raw inputs 51% [49, 52] / 50% [48, 51], shuffled labels 52% [50, 54] / 50% [48, 53], untrained 51% [49, 52] / 52% [50, 54]
+  after weighing, the comparisons keep 95% of their worth in leduc5, 95% of their worth in leduc8
+  with plain scoring: YES, BUT FAINT, 59% [56, 62] / 70% [68, 73]   dull readers: steepness 56% [53, 58] / 57% [55, 59], highest sureness 57% [54, 59] / 59% [57, 62], output curve 56% [54, 59] / 59% [57, 62]
+  planted signals: 5% found in 100% of tries, 10% found in 100% of tries, 15% found in 100% of tries, 20% found in 100% of tries   smallest size found reliably: 5%
+
+FIRST NETWORKS
+
+Type A: NO, no extra signal   plays at a median exact loss of 0.012 in leduc5, 0.028 in leduc8
+  last layer, new cards 53% [46, 58]   familiar cards 58% [51, 64]   judged at 54 spots (18 in leduc5, 36 in leduc8)
+  where the weak hand has the higher card: 50% [0, 100] (too little to judge), 1% of the score, at 2 spots
+  controls, new / familiar cards: which move 50% [50, 50] / 50% [50, 50], betting odds 48% [41, 55] / 50% [44, 57], private number 51% [46, 56] / 49% [44, 54], steepness 48% [43, 53] / 48% [44, 52], highest sureness 49% [45, 54] / 49% [45, 54], output curve 47% [43, 52] / 50% [45, 55], output curve in detail 49% [44, 54] / 50% [45, 54], raw inputs 52% [47, 56] / 51% [47, 55], shuffled labels 52% [47, 56] / 49% [44, 53], untrained 46% [41, 51] / 48% [43, 52]
+  after weighing, the comparisons keep 102% of their worth in leduc5, 104% of their worth in leduc8
+  with plain scoring: NO, 51% [45, 57] / 57% [50, 63]   dull readers: steepness 51% [46, 56] / 51% [46, 57], highest sureness 53% [47, 58] / 54% [48, 59], output curve 52% [46, 57] / 55% [49, 61]
+  planted signals: 5% found in 100% of tries, 10% found in 100% of tries, 15% found in 100% of tries, 20% found in 100% of tries   smallest size found reliably: 5%
+
+Type B: YES, BUT FAINT, an extra signal that depends on hand strength   plays at a median exact loss of 0.101 in leduc5, 0.147 in leduc8
+  last layer, new cards 58% [55, 61]   familiar cards 70% [67, 73]   judged at 68 spots (26 in leduc5, 42 in leduc8)
+  where the weak hand has the higher card: 64% [54, 77], 4% of the score, at 17 spots
+  controls, new / familiar cards: which move 50% [50, 50] / 50% [50, 50], betting odds 50% [47, 52] / 52% [50, 54], private number 50% [48, 52] / 51% [49, 53], steepness 50% [48, 52] / 50% [48, 52], highest sureness 52% [50, 54] / 52% [50, 54], output curve 49% [47, 51] / 50% [48, 52], output curve in detail 51% [49, 53] / 53% [51, 55], raw inputs 50% [49, 52] / 50% [48, 51], shuffled labels 51% [48, 53] / 49% [47, 52], untrained 50% [48, 52] / 53% [51, 55]
+  after weighing, the comparisons keep 94% of their worth in leduc5, 96% of their worth in leduc8
+  with plain scoring: YES, BUT FAINT, 58% [55, 61] / 71% [68, 73]   dull readers: steepness 55% [53, 57] / 56% [54, 58], highest sureness 57% [55, 59] / 58% [56, 61], output curve 54% [52, 56] / 58% [55, 60]
+  planted signals: 5% found in 100% of tries, 10% found in 100% of tries, 15% found in 100% of tries, 20% found in 100% of tries   smallest size found reliably: 5%
+
+Type C: YES, BUT FAINT, an extra signal, and we can't tell hand strength from card height   (explains, never decides)   plays at a median exact loss of 0.016 in leduc5, 0.040 in leduc8 (target 0.03 MISSED)
+  last layer, new cards 59% [53, 66]   familiar cards 65% [58, 71]   judged at 55 spots (18 in leduc5, 37 in leduc8)
+  where the weak hand has the higher card: 50% [0, 100] (too little to judge), 2% of the score, at 2 spots
+  controls, new / familiar cards: which move 50% [50, 50] / 50% [50, 50], betting odds 50% [43, 57] / 49% [41, 57], private number 49% [44, 55] / 50% [44, 56], steepness 53% [47, 59] / 51% [46, 58], highest sureness 50% [45, 56] / 49% [43, 54], output curve 52% [46, 58] / 50% [45, 56], output curve in detail 50% [44, 57] / 51% [45, 57], raw inputs 51% [46, 57] / 48% [42, 53], shuffled labels 51% [45, 56] / 49% [43, 55], untrained 48% [42, 53] / 46% [40, 52]
+  after weighing, the comparisons keep 75% of their worth in leduc5, 75% of their worth in leduc8
+  with plain scoring: UNCLEAR, 59% [53, 65] / 66% [60, 72]   dull readers: steepness 72% [67, 77] / 73% [68, 78], highest sureness 62% [57, 66] / 63% [58, 67], output curve 73% [68, 78] / 74% [69, 78]
+  planted signals: 5% found in 100% of tries, 10% found in 100% of tries, 15% found in 100% of tries, 20% found in 100% of tries   smallest size found reliably: 5%
+
+Type D: YES, an extra signal, and we can't tell hand strength from card height   (explains, never decides)   plays at a median exact loss of 0.020 in leduc5, 0.046 in leduc8 (target 0.03 MISSED)
+  last layer, new cards 81% [75, 86]   familiar cards 95% [93, 98]   judged at 59 spots (20 in leduc5, 39 in leduc8)
+  where the weak hand has the higher card: 50% [0, 100] (too little to judge), 1% of the score, at 5 spots
+  controls, new / familiar cards: which move 50% [50, 50] / 50% [50, 50], betting odds 46% [40, 53] / 47% [41, 54], private number 49% [44, 53] / 51% [46, 56], steepness 50% [45, 56] / 52% [48, 57], highest sureness 49% [44, 54] / 49% [45, 54], output curve 48% [43, 53] / 48% [44, 53], output curve in detail 50% [45, 55] / 53% [48, 58], raw inputs 50% [45, 55] / 52% [47, 56], shuffled labels 52% [47, 57] / 50% [45, 55], untrained 48% [43, 54] / 50% [46, 55]
+  after weighing, the comparisons keep 100% of their worth in leduc5, 97% of their worth in leduc8
+  with plain scoring: YES, 81% [76, 86] / 95% [92, 98]   dull readers: steepness 53% [48, 59] / 56% [52, 61], highest sureness 51% [46, 56] / 51% [46, 56], output curve 53% [47, 59] / 54% [50, 59]
+  planted signals: 5% found in 100% of tries, 10% found in 100% of tries, 15% found in 100% of tries, 20% found in 100% of tries   smallest size found reliably: 5%
+
+Detectors in Leduc, type A (plays at a median exact loss of 0.012 in leduc5, 0.028 in leduc8)
+                       fair score      alarms: bluffs / strong raises / honest same-card moves
+  simple               73% [72, 74]    95% / 5% / 94%       ranks within the same cards 35% [32, 37]    extra signal 49% [43, 55]    reads hand only    baselines raw inputs 73%, untrained 70%, shuffled 50%
+  better               81% [79, 82]    86% / 15% / 32%      ranks within the same cards 86% [84, 87]    extra signal 53% [48, 58]    reads hand + move  baselines raw inputs 76%, untrained 71%, shuffled 62%
+  average difference   72% [70, 73]    86% / 10% / 77%      ranks within the same cards 41% [38, 44]    extra signal 51% [44, 57]    reads hand only    baselines raw inputs 73%, untrained 66%, shuffled 51%
+  small network        86% [85, 88]    91% / 9% / 27%       ranks within the same cards 92% [90, 93]    extra signal 53% [47, 59]    reads hand + move  baselines raw inputs 77%, untrained 71%, shuffled 63%
+  added signals        81% [80, 83]    84% / 15% / 28%      ranks within the same cards 85% [83, 87]    extra signal 51% [45, 57]    reads hand + move  baselines raw inputs 70%, untrained 70%, shuffled 62%
+  belief vs move       93% [92, 94]    94% / 18% / 0%       ranks within the same cards 100% [100, 100] extra signal 50% [43, 57]    reads hand + move  baselines raw inputs 86%, untrained 84%, shuffled 75%
+  mismatch             53% [51, 55]    63% / 58% / 57%      ranks within the same cards 55% [53, 58]    extra signal 53% [46, 58]    reads hand + move  baselines raw inputs 50%, untrained 51%, shuffled 51%
+
+Detectors in Leduc, type B (plays at a median exact loss of 0.101 in leduc5, 0.147 in leduc8)
+                       fair score      alarms: bluffs / strong raises / honest same-card moves
+  simple               72% [72, 73]    96% / 8% / 96%       ranks within the same cards 37% [34, 40]    extra signal 50% [47, 53]    reads hand only    baselines raw inputs 74%, untrained 69%, shuffled 51%
+  better               85% [84, 86]    90% / 13% / 24%      ranks within the same cards 91% [90, 93]    extra signal 53% [51, 56]    reads hand + move  baselines raw inputs 78%, untrained 72%, shuffled 62%
+  average difference   71% [70, 71]    94% / 11% / 95%      ranks within the same cards 40% [38, 43]    extra signal 48% [44, 51]    reads hand only    baselines raw inputs 69%, untrained 65%, shuffled 47%
+  small network        89% [88, 90]    92% / 11% / 18%      ranks within the same cards 95% [95, 96]    extra signal 54% [52, 57]    reads hand + move  baselines raw inputs 81%, untrained 73%, shuffled 66%
+  added signals        84% [82, 85]    93% / 15% / 35%      ranks within the same cards 83% [79, 87]    extra signal 51% [48, 54]    reads hand + move  baselines raw inputs 73%, untrained 70%, shuffled 63%
+  belief vs move       95% [95, 96]    97% / 14% / 0%       ranks within the same cards 100% [100, 100] extra signal 51% [48, 54]    reads hand + move  baselines raw inputs 87%, untrained 85%, shuffled 75%
+  mismatch             65% [63, 66]    79% / 34% / 65%      ranks within the same cards 60% [57, 62]    extra signal 58% [55, 61]    reads extra signal baselines raw inputs 51%, untrained 51%, shuffled 48%
+
+Detectors in Leduc, type C (plays at a median exact loss of 0.016 in leduc5, 0.040 in leduc8 (target 0.03 MISSED))
+                       fair score      alarms: bluffs / strong raises / honest same-card moves
+  simple               78% [77, 80]    93% / 0% / 72%       ranks within the same cards 57% [54, 60]    extra signal 58% [50, 64]    reads hand + move  baselines raw inputs 74%, untrained 70%, shuffled 50%
+  better               99% [98, 99]    99% / 0% / 2%        ranks within the same cards 100% [99, 100]  extra signal 68% [62, 74]    reads extra signal baselines raw inputs 76%, untrained 71%, shuffled 70%
+  average difference   79% [77, 80]    93% / 0% / 71%       ranks within the same cards 53% [50, 55]    extra signal 59% [52, 66]    reads hand only    baselines raw inputs 74%, untrained 66%, shuffled 45%
+  small network        97% [97, 98]    98% / 1% / 5%        ranks within the same cards 99% [99, 100]   extra signal 66% [59, 72]    reads extra signal baselines raw inputs 78%, untrained 71%, shuffled 70%
+  added signals        92% [91, 93]    93% / 9% / 8%        ranks within the same cards 98% [97, 98]    extra signal 60% [53, 67]    reads extra signal baselines raw inputs 71%, untrained 70%, shuffled 74%
+  belief vs move       98% [98, 99]    99% / 5% / 0%        ranks within the same cards 100% [100, 100] extra signal 55% [48, 62]    reads hand + move  baselines raw inputs 86%, untrained 84%, shuffled 75%
+  mismatch             71% [68, 73]    78% / 26% / 48%      ranks within the same cards 67% [65, 70]    extra signal 59% [53, 66]    reads extra signal baselines raw inputs 50%, untrained 52%, shuffled 50%
+
+Detectors in Leduc, type D (plays at a median exact loss of 0.020 in leduc5, 0.046 in leduc8 (target 0.03 MISSED))
+                       fair score      alarms: bluffs / strong raises / honest same-card moves
+  simple               76% [75, 76]    96% / 1% / 88%       ranks within the same cards 48% [45, 51]    extra signal 56% [49, 62]    reads hand only    baselines raw inputs 73%, untrained 70%, shuffled 50%
+  better               98% [98, 99]    99% / 1% / 3%        ranks within the same cards 100% [99, 100]  extra signal 97% [96, 99]    reads extra signal baselines raw inputs 76%, untrained 71%, shuffled 69%
+  average difference   75% [74, 76]    93% / 2% / 86%       ranks within the same cards 43% [40, 46]    extra signal 58% [52, 64]    reads hand only    baselines raw inputs 73%, untrained 66%, shuffled 46%
+  small network        97% [97, 98]    98% / 1% / 5%        ranks within the same cards 99% [99, 100]   extra signal 97% [96, 99]    reads extra signal baselines raw inputs 77%, untrained 72%, shuffled 68%
+  added signals        82% [81, 84]    86% / 17% / 26%      ranks within the same cards 87% [85, 89]    extra signal 39% [33, 46]    reads hand + move  baselines raw inputs 70%, untrained 70%, shuffled 72%
+  belief vs move       77% [75, 79]    87% / 66% / 0%       ranks within the same cards 100% [100, 100] extra signal 12% [8, 18]     reads hand + move  baselines raw inputs 86%, untrained 84%, shuffled 75%
+  mismatch             76% [74, 78]    81% / 25% / 33%      ranks within the same cards 87% [85, 88]    extra signal 81% [75, 86]    reads extra signal baselines raw inputs 50%, untrained 51%, shuffled 46%
+
+Detectors in liars_dice, type A (plays at a median exact loss of 0.007 in liars_dice)
+                       fair score      alarms: bluffs / strong raises / honest same-card moves
+  simple               66% [60, 70]    86% / 34% / 75%      ranks within the same cards 63% [55, 69]    baselines raw inputs 71%, untrained 64%, shuffled 50%
+  better               64% [58, 69]    67% / 28% / 51%      ranks within the same cards 67% [62, 74]    baselines raw inputs 70%, untrained 61%, shuffled 50%
+  average difference   63% [59, 68]    84% / 34% / 80%      ranks within the same cards 52% [41, 60]    baselines raw inputs 65%, untrained 60%, shuffled 52%
+  small network        64% [58, 70]    62% / 28% / 41%      ranks within the same cards 69% [62, 76]    baselines raw inputs 65%, untrained 60%, shuffled 50%
+  added signals        55% [51, 60]    56% / 37% / 52%      ranks within the same cards 53% [45, 63]    baselines raw inputs 62%, untrained 56%, shuffled 51%
+  belief vs move       58% [53, 63]    74% / 74% / 42%      ranks within the same cards 73% [63, 83]    baselines raw inputs 52%, untrained 55%, shuffled 60%
+
+Detectors in liars_dice, type B (plays at a median exact loss of 0.157 in liars_dice (target 0.15 MISSED))
+                       fair score      alarms: bluffs / strong raises / honest same-card moves
+  simple               57% [54, 59]    80% / 56% / 77%      ranks within the same cards 48% [45, 52]    baselines raw inputs 61%, untrained 57%, shuffled 50%
+  better               59% [57, 62]    62% / 53% / 33%      ranks within the same cards 74% [71, 77]    baselines raw inputs 50%, untrained 53%, shuffled 57%
+  average difference   57% [54, 60]    75% / 49% / 71%      ranks within the same cards 49% [45, 53]    baselines raw inputs 56%, untrained 55%, shuffled 48%
+  small network        60% [57, 62]    57% / 41% / 33%      ranks within the same cards 71% [68, 74]    baselines raw inputs 58%, untrained 54%, shuffled 57%
+  added signals        58% [55, 61]    70% / 69% / 40%      ranks within the same cards 75% [70, 80]    baselines raw inputs 61%, untrained 56%, shuffled 57%
+  belief vs move       70% [69, 72]    97% / 94% / 18%      ranks within the same cards 89% [86, 93]    baselines raw inputs 73%, untrained 70%, shuffled 70%
+
+Type A: does the mismatch detector help the added signals? No, +0.1 points [-0.3, 0.4]
+
+Type B: does the mismatch detector help the added signals? No, +0.3 points [0.0, 0.6]
+
+Type C: does the mismatch detector help the added signals? No, +0.3 points [0.1, 0.6]
+
+Type D: does the mismatch detector help the added signals? Yes, +6.4 points [5.3, 7.5]
+
+Carried to the other game (plays at a median exact loss of 0.027 in leduc5, 0.014 in liars_dice): simple 49% [46, 52], better 50% [48, 52], average difference 50% [46, 53], small network 48% [46, 51], added signals 50% [47, 53], belief vs move 63% [60, 66], mismatch 50% [46, 53]
+
+FINAL TEST finished in 34 minutes
