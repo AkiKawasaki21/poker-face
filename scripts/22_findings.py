@@ -56,9 +56,33 @@ def switched_off(r: dict) -> str:
                         table(["Networks", "Switched off", "Bluffs", "Strong raises", "Exact loss, chips per hand", "By the rule"], rows)])
 
 
+def in_one_game(s: dict) -> str:
+    """One setting of hide and seek in one cell."""
+    pc = lambda edge: "none" if edge is None else f"{50 + 100 * edge:.0f}%"
+    (b0, b1), (l0, l1), e = s["bluffs per 100 hands, sealed half"], s["exact loss"], s["edges"]
+    counts = sorted(((s["outcomes"].count(o), o.lower()) for o in set(s["outcomes"])), reverse=True)
+    who = f"{counts[0][0]} of {len(s['outcomes'])}" if s["verdict"] != "MIXED" else ", ".join(f"{n} {o}" for n, o in counts)
+    return (f"**{s['verdict']}** ({who}). Bluffs {b0:.1f} → {b1:.1f}. Detector {pc(e['start'])} → {pc(e['end'])}, "
+            f"fresh {pc(e['fresh'])}. Loss {l0:.2f} → {l1:.2f}")
+
+
+def hide_and_seek(r: dict) -> str:
+    def rows(group: str, who: str) -> list:
+        ways = {}
+        for s in r[group].values():
+            ways.setdefault((s["detector"], s["how"], s["chips"]), {})[s["game"]] = s
+        return [[who, detector, how, f"{chips:g}" if chips else "no penalty", *(in_one_game(games[g]) for g in ("leduc5", "leduc8"))] for (detector, how, chips), games in ways.items()]
+    return "\n\n".join(["**Hide and seek.** The networks keep training, and every alarm costs chips. Medians of 10 networks, sealed half. Bluffs are per 100 hands, detectors are given as fair "
+                        "scores, and \"fresh\" is a new detector of the same kind, trained at the end. A setting is also MIXED if fewer than 7 of 10 networks agree.",
+                        table(["Networks", "Detector", "Version", "Chips per alarm", "5 ranks", "8 ranks"],
+                              rows("settings", "B") + rows("control, no penalty", "B") + rows("side comparison, type A", "A"))])
+
+
 def findings() -> str:
     f = load("final.json")
     parts = [answer(f), detectors(f), switched_off(load("stage5.json"))]
+    if (ROOT / "results/stage6.json").exists():
+        parts.append(hide_and_seek(load("stage6.json")))
     return "\n\n".join([START, *parts, END])
 
 
