@@ -521,3 +521,19 @@ try to start it was stopped by a permission check before anything ran.
 - **Detectors.** In type B, "simple" and "average difference" read the hand only, "mismatch" reads an extra signal, and the
   others read hand + move. Adding "mismatch" to "added signals" doesn't help (+0.3 points). So the second detector of stage
   6 is number 7, as section 9 says.
+
+## 2026-12-26 Stage 5: the signal switched off
+
+- **NOT SHOWN TO BE USED, in both types.** With the signal off, bluffs change by -0.3% [-1.2, +0.2] in type B and +0.1%
+  [-0.7, +1.3] in type A. Nearly every random direction changes more. Exact loss hardly moves either (type B +0.001).
+- **This was expected** and is in the plan (section 13, item 18): in the last layer the output can't see what the main
+  reader finds.
+- **One layer earlier it says the same.** Type B's bluffs change by +2.3% [+0.6, +4.0], more than under only 30% of the
+  random directions.
+- **The method can find a direction that is used.** Without the "weak hand" direction, type B bluffs 30% less and raises
+  strong hands 10% more. That costs it 0.53 chips per hand, four times its usual loss. Without "about to bet", 62% of the
+  bluffs and 85% of the strong raises are gone.
+- **In type B, two directions hold all of the signal.** After removing two, a fresh reader finds nothing any more (50% [48,
+  53]).
+- **The price of never bluffing.** Perfect play would lose 0.22 (5 ranks) and 0.24 (8 ranks) chips per hand if every bluff
+  became its best quiet move.

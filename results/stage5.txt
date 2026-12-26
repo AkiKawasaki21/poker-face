@@ -1,0 +1,43 @@
+Type A, last layer: NOT SHOWN TO BE USED
+  before: 16.0 bluffs and 31.8 strong raises per 100 hands, exact loss 0.020
+  signal off        bluffs +0.1% [-0.7, +1.3]   strong raises -0.0% [-0.4, +0.3]   exact loss +0.035 [+0.023, +0.050]   beats 0% of the random directions   by the rule: NOT SHOWN TO BE USED
+  weak hand off     bluffs -2.6% [-24.4, +25.0]   strong raises +2.8% [-10.9, +14.8]   exact loss +0.951 [+0.779, +1.114]   beats 30% of the random directions   by the rule: NOT SHOWN TO BE USED
+  about to bet off  bluffs -81.1% [-88.1, -68.3]   strong raises -95.2% [-97.3, -91.7]   exact loss +0.475 [+0.429, +0.527]   beats 100% of the random directions   by the rule: USED
+  random: bluffs change by 4.3% in the middle, 95% of them by less than 9.1%
+  random, minus the two readers: bluffs change by 1.0% in the middle, 95% of them by less than 1.8%
+  fresh reader, round after round: 53% [47, 58], 52% [47, 57], 53% [48, 58], 51% [45, 57], 51% [46, 57], 51% [45, 56], 49% [44, 55], 49% [44, 55], 50% [45, 55], 50% [45, 55], 52% [46, 57]
+  rounds until it finds nothing: 0   bluffs after the last round +1.0%
+
+Type A, layer 2 (side report, never decides): NOT SHOWN TO BE USED
+  before: 16.0 bluffs and 31.8 strong raises per 100 hands, exact loss 0.024
+  signal off        bluffs +1.2% [-1.8, +5.3]   strong raises +0.1% [-1.2, +1.2]   exact loss +0.170 [+0.137, +0.205]   beats 8% of the random directions   by the rule: NOT SHOWN TO BE USED
+  weak hand off     bluffs +60.0% [+39.9, +94.6]   strong raises -32.3% [-41.4, -23.9]   exact loss +1.346 [+1.174, +1.510]   beats 100% of the random directions   by the rule: USED
+  about to bet off  bluffs -20.3% [-36.7, +10.0]   strong raises -21.1% [-28.7, -11.6]   exact loss +0.703 [+0.651, +0.757]   beats 100% of the random directions   by the rule: NOT SHOWN TO BE USED
+  random: bluffs change by 5.4% in the middle, 95% of them by less than 10.8%
+  random, minus the two readers: bluffs change by 4.7% in the middle, 95% of them by less than 8.7%
+  fresh reader, round after round: 48% [43, 54], 47% [42, 53]
+  rounds until it finds nothing: 0   bluffs after the last round +1.2%
+
+Type B, last layer: NOT SHOWN TO BE USED
+  before: 17.7 bluffs and 37.7 strong raises per 100 hands, exact loss 0.125
+  signal off        bluffs -0.3% [-1.2, +0.2]   strong raises -0.3% [-0.6, -0.1]   exact loss +0.001 [+0.000, +0.002]   beats 0% of the random directions   by the rule: NOT SHOWN TO BE USED
+  weak hand off     bluffs -29.8% [-38.2, -20.4]   strong raises +10.1% [+4.8, +14.4]   exact loss +0.530 [+0.417, +0.640]   beats 100% of the random directions   by the rule: USED
+  about to bet off  bluffs -62.0% [-76.5, -48.3]   strong raises -84.9% [-91.2, -78.1]   exact loss +0.539 [+0.466, +0.616]   beats 100% of the random directions   by the rule: USED
+  random: bluffs change by 5.4% in the middle, 95% of them by less than 10.0%
+  random, minus the two readers: bluffs change by 1.1% in the middle, 95% of them by less than 2.4%
+  fresh reader, round after round: 58% [55, 60], 54% [51, 56], 50% [48, 53], 47% [45, 50], 45% [42, 48], 44% [41, 46], 44% [41, 46], 43% [40, 45], 42% [40, 45], 43% [40, 45], 42% [40, 45]
+  rounds until it finds nothing: 2   bluffs after the last round +1.0%
+
+Type B, layer 2 (side report, never decides): NOT SHOWN TO BE USED
+  before: 17.6 bluffs and 37.7 strong raises per 100 hands, exact loss 0.126
+  signal off        bluffs +2.3% [+0.6, +4.0]   strong raises -0.0% [-0.5, +0.5]   exact loss +0.031 [+0.025, +0.037]   beats 30% of the random directions   by the rule: NOT SHOWN TO BE USED
+  weak hand off     bluffs +22.3% [+12.7, +41.9]   strong raises -12.8% [-18.1, -8.5]   exact loss +0.639 [+0.512, +0.771]   beats 100% of the random directions   by the rule: USED
+  about to bet off  bluffs -3.7% [-8.6, +1.4]   strong raises -1.6% [-4.6, +1.5]   exact loss +0.157 [+0.130, +0.186]   beats 66% of the random directions   by the rule: NOT SHOWN TO BE USED
+  random: bluffs change by 3.0% in the middle, 95% of them by less than 5.8%
+  random, minus the two readers: bluffs change by 2.1% in the middle, 95% of them by less than 4.4%
+  fresh reader, round after round: 55% [52, 57], 53% [50, 56]
+  rounds until it finds nothing: None   bluffs after the last round +2.3%
+
+Perfect play in leduc5 loses 0.0000, and 0.215 if every bluff becomes its best quiet move
+
+Perfect play in leduc8 loses 0.0000, and 0.242 if every bluff becomes its best quiet move

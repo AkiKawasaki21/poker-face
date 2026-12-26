@@ -1,0 +1,881 @@
+{
+ "A": {
+  "before": {
+   "bluffs per 100 hands": 15.967275263794,
+   "strong raises per 100 hands": 31.83596440102353,
+   "exact loss": 0.02031706079737465
+  },
+  "verdict": "NOT SHOWN TO BE USED",
+  "bluffs": {
+   "score": 0.0005832635929886167,
+   "low": -0.007142511941249795,
+   "high": 0.012871381496902225
+  },
+  "strong raises": {
+   "score": -0.00010292683745469795,
+   "low": -0.003603380641692845,
+   "high": 0.0031375733235856043
+  },
+  "bluffs minus strong raises": {
+   "score": 0.0006861904304433147,
+   "low": -0.009285178297265469,
+   "high": 0.014269399823480031
+  },
+  "exact loss": {
+   "score": 0.03549225450533751,
+   "low": 0.02300310285729119,
+   "high": 0.05013213475312378
+  },
+  "random directions it beats": 0.0,
+  "random, minus the two readers, it beats": 0.025,
+  "sealed half only": {
+   "bluffs": {
+    "score": 0.0007459666598695286,
+    "low": -0.009045703262189413,
+    "high": 0.020486056895853956
+   },
+   "strong raises": {
+    "score": -3.0324203577184183e-05,
+    "low": -0.00455609871758788,
+    "high": 0.004837068656603919
+   },
+   "bluffs minus strong raises": {
+    "score": 0.0007762908634467128,
+    "low": -0.01217319902471261,
+    "high": 0.022245949052274176
+   }
+  },
+  "random_directions": 200,
+  "change in bluffs, random directions": {
+   "random": {
+    "middle": 0.04289196804858275,
+    "95% point": 0.09054796016562384
+   },
+   "random, minus the two readers": {
+    "middle": 0.009753906499921139,
+    "95% point": 0.017668293980809078
+   }
+  },
+  "to compare": {
+   "weak hand": {
+    "verdict": "NOT SHOWN TO BE USED",
+    "bluffs": {
+     "score": -0.025820241246679632,
+     "low": -0.24376772759644197,
+     "high": 0.2502856350142203
+    },
+    "strong raises": {
+     "score": 0.028296566733492304,
+     "low": -0.10864992388109919,
+     "high": 0.14762213826965317
+    },
+    "bluffs minus strong raises": {
+     "score": -0.05411680798017193,
+     "low": -0.38290469091869933,
+     "high": 0.3420978673947413
+    },
+    "exact loss": {
+     "score": 0.9510206665831192,
+     "low": 0.7792292902222975,
+     "high": 1.114081273017725
+    },
+    "random directions it beats": 0.295,
+    "random, minus the two readers, it beats": 1.0,
+    "sealed half only": {
+     "bluffs": {
+      "score": 0.017102166291292978,
+      "low": -0.25265042966163226,
+      "high": 0.33519818797990825
+     },
+     "strong raises": {
+      "score": 0.024506556962628285,
+      "low": -0.12987035896716212,
+      "high": 0.21003002652176603
+     },
+     "bluffs minus strong raises": {
+      "score": -0.007404390671335307,
+      "low": -0.45663964479237035,
+      "high": 0.44091987634320456
+     }
+    }
+   },
+   "about to bet": {
+    "verdict": "USED",
+    "bluffs": {
+     "score": -0.8106984224720925,
+     "low": -0.8808157974290209,
+     "high": -0.682949554747405
+    },
+    "strong raises": {
+     "score": -0.95169432740792,
+     "low": -0.9728508538850633,
+     "high": -0.916749049518873
+    },
+    "bluffs minus strong raises": {
+     "score": 0.1409959049358276,
+     "low": 0.08168206709819005,
+     "high": 0.24357427695448924
+    },
+    "exact loss": {
+     "score": 0.4754697143219231,
+     "low": 0.4289187057485835,
+     "high": 0.5271142861845586
+    },
+    "random directions it beats": 1.0,
+    "random, minus the two readers, it beats": 1.0,
+    "sealed half only": {
+     "bluffs": {
+      "score": -0.7573091038111006,
+      "low": -0.8704487469542411,
+      "high": -0.552658617803735
+     },
+     "strong raises": {
+      "score": -0.9449235511616829,
+      "low": -0.9733514093330257,
+      "high": -0.8845395433966814
+     },
+     "bluffs minus strong raises": {
+      "score": 0.1876144473505823,
+      "low": 0.09348869964598906,
+      "high": 0.3429470316860239
+     }
+    }
+   }
+  },
+  "share of the activity": {
+   "signal": 0.0036553590935742156,
+   "random": 0.03651554683956881,
+   "random, minus the two readers": 0.03591215256309436
+  },
+  "round after round": [
+   {
+    "fresh reader": {
+     "score": 0.5262540583037764,
+     "low": 0.4726310779801648,
+     "high": 0.576508726535522
+    },
+    "bluffs": 0.0,
+    "exact loss": 0.0
+   },
+   {
+    "fresh reader": {
+     "score": 0.520059387806508,
+     "low": 0.46564003028179796,
+     "high": 0.5691098066453318
+    },
+    "bluffs": 0.0005832635929885477,
+    "exact loss": 0.03549225450533751
+   },
+   {
+    "fresh reader": {
+     "score": 0.5307031035233215,
+     "low": 0.47982576112745823,
+     "high": 0.5835662043936873
+    },
+    "bluffs": -0.005669449403642779,
+    "exact loss": 0.09109766493817326
+   },
+   {
+    "fresh reader": {
+     "score": 0.5090572105580807,
+     "low": 0.45397294854811776,
+     "high": 0.5652900940246977
+    },
+    "bluffs": -0.005994494036351883,
+    "exact loss": 0.10067369652213334
+   },
+   {
+    "fresh reader": {
+     "score": 0.5125296299265182,
+     "low": 0.45638071653664886,
+     "high": 0.5694460162288593
+    },
+    "bluffs": -0.0017983286318746794,
+    "exact loss": 0.1266064705947405
+   },
+   {
+    "fresh reader": {
+     "score": 0.5051265676930577,
+     "low": 0.44939807380073493,
+     "high": 0.5610348117188273
+    },
+    "bluffs": 0.00030756659397379593,
+    "exact loss": 0.16902259793484933
+   },
+   {
+    "fresh reader": {
+     "score": 0.49308081856717606,
+     "low": 0.44012759827875964,
+     "high": 0.5453238551784042
+    },
+    "bluffs": 0.00806087662276056,
+    "exact loss": 0.23204652995724
+   },
+   {
+    "fresh reader": {
+     "score": 0.4932421066005676,
+     "low": 0.44055958286264596,
+     "high": 0.5460645539696054
+    },
+    "bluffs": 0.005588078120126294,
+    "exact loss": 0.23429624167401103
+   },
+   {
+    "fresh reader": {
+     "score": 0.500874292039901,
+     "low": 0.44887914153022385,
+     "high": 0.5521272083611881
+    },
+    "bluffs": 0.012199947038326497,
+    "exact loss": 0.2782548785889819
+   },
+   {
+    "fresh reader": {
+     "score": 0.5039761647973816,
+     "low": 0.45176313041986166,
+     "high": 0.5533724921009209
+    },
+    "bluffs": 0.011800292431829229,
+    "exact loss": 0.3166956737106471
+   },
+   {
+    "fresh reader": {
+     "score": 0.5191166095166715,
+     "low": 0.4639371636017751,
+     "high": 0.5731717262835853
+    },
+    "bluffs": 0.010239928921057073,
+    "exact loss": 0.3280444205256629
+   }
+  ],
+  "rounds until a fresh reader finds nothing": 0,
+  "networks": [
+   10,
+   10
+  ],
+  "side report": {
+   "layer 2": {
+    "before": {
+     "bluffs per 100 hands": 15.982435846358417,
+     "strong raises per 100 hands": 31.834909151983773,
+     "exact loss": 0.023796831247751327
+    },
+    "verdict": "NOT SHOWN TO BE USED",
+    "bluffs": {
+     "score": 0.012064201541955066,
+     "low": -0.018438262206084535,
+     "high": 0.05299741889586013
+    },
+    "strong raises": {
+     "score": 0.0014000003863898047,
+     "low": -0.011815090140021944,
+     "high": 0.012360705576392617
+    },
+    "bluffs minus strong raises": {
+     "score": 0.010664201155565262,
+     "low": -0.023663595306745566,
+     "high": 0.05622017615782171
+    },
+    "exact loss": {
+     "score": 0.16962424449007935,
+     "low": 0.13722128888357474,
+     "high": 0.20503174519334988
+    },
+    "random directions it beats": 0.075,
+    "random, minus the two readers, it beats": 0.085,
+    "sealed half only": {
+     "bluffs": {
+      "score": 0.012371861830897838,
+      "low": -0.028082010954850474,
+      "high": 0.06793439114579405
+     },
+     "strong raises": {
+      "score": 0.006129626472175947,
+      "low": -0.01196318481348195,
+      "high": 0.02007526210531308
+     },
+     "bluffs minus strong raises": {
+      "score": 0.006242235358721891,
+      "low": -0.03653987246629327,
+      "high": 0.06284059731238621
+     }
+    },
+    "random_directions": 200,
+    "change in bluffs, random directions": {
+     "random": {
+      "middle": 0.05370097674893426,
+      "95% point": 0.10797762539670401
+     },
+     "random, minus the two readers": {
+      "middle": 0.04688469237903414,
+      "95% point": 0.08698568536246655
+     }
+    },
+    "to compare": {
+     "weak hand": {
+      "verdict": "USED",
+      "bluffs": {
+       "score": 0.600209623485355,
+       "low": 0.39892688783310887,
+       "high": 0.945918298833118
+      },
+      "strong raises": {
+       "score": -0.32256393988271104,
+       "low": -0.4144007502223636,
+       "high": -0.2393345578060621
+      },
+      "bluffs minus strong raises": {
+       "score": 0.922773563368066,
+       "low": 0.6763226025871316,
+       "high": 1.306934401490657
+      },
+      "exact loss": {
+       "score": 1.3460089381780422,
+       "low": 1.174061711815992,
+       "high": 1.5104232445362535
+      },
+      "random directions it beats": 1.0,
+      "random, minus the two readers, it beats": 1.0,
+      "sealed half only": {
+       "bluffs": {
+        "score": 0.5994082403740717,
+        "low": 0.4077037590798843,
+        "high": 1.0035593637196683
+       },
+       "strong raises": {
+        "score": -0.29056350227566186,
+        "low": -0.37998179593294984,
+        "high": -0.2124085718745035
+       },
+       "bluffs minus strong raises": {
+        "score": 0.8899717426497336,
+        "low": 0.6356862227366762,
+        "high": 1.3418371272635048
+       }
+      }
+     },
+     "about to bet": {
+      "verdict": "NOT SHOWN TO BE USED",
+      "bluffs": {
+       "score": -0.20260339718530712,
+       "low": -0.3673489508389328,
+       "high": 0.10012251316239884
+      },
+      "strong raises": {
+       "score": -0.21089503134459966,
+       "low": -0.28703060286879106,
+       "high": -0.11587635230344283
+      },
+      "bluffs minus strong raises": {
+       "score": 0.008291634159292544,
+       "low": -0.15108465658310827,
+       "high": 0.2684732665527432
+      },
+      "exact loss": {
+       "score": 0.7027173118054233,
+       "low": 0.6513360949462269,
+       "high": 0.7573894995893321
+      },
+      "random directions it beats": 1.0,
+      "random, minus the two readers, it beats": 1.0,
+      "sealed half only": {
+       "bluffs": {
+        "score": -0.18533977257436002,
+        "low": -0.44064290374402376,
+        "high": 0.23183131066182905
+       },
+       "strong raises": {
+        "score": -0.17735252862288833,
+        "low": -0.3027069336032484,
+        "high": -0.03597126276471287
+       },
+       "bluffs minus strong raises": {
+        "score": -0.007987243951471684,
+        "low": -0.2540909351737759,
+        "high": 0.3931747904818244
+       }
+      }
+     }
+    },
+    "share of the activity": {
+     "signal": 0.00430862907477547,
+     "random": 0.0337354356316034,
+     "random, minus the two readers": 0.03337521652254276
+    },
+    "round after round": [
+     {
+      "fresh reader": {
+       "score": 0.4849149730857512,
+       "low": 0.43188588575962816,
+       "high": 0.5359146321294647
+      },
+      "bluffs": 0.0,
+      "exact loss": 0.0
+     },
+     {
+      "fresh reader": {
+       "score": 0.4731874880064588,
+       "low": 0.41971500334832484,
+       "high": 0.5256285607492767
+      },
+      "bluffs": 0.0120642015419552,
+      "exact loss": 0.16962424449007935
+     }
+    ],
+    "rounds until a fresh reader finds nothing": 0
+   }
+  }
+ },
+ "B": {
+  "before": {
+   "bluffs per 100 hands": 17.650426273197457,
+   "strong raises per 100 hands": 37.72828627461084,
+   "exact loss": 0.12515520607533634
+  },
+  "verdict": "NOT SHOWN TO BE USED",
+  "bluffs": {
+   "score": -0.0033801732137348525,
+   "low": -0.011603466497233797,
+   "high": 0.0021425304265570017
+  },
+  "strong raises": {
+   "score": -0.0031040166215105486,
+   "low": -0.006171362928709949,
+   "high": -0.0011371797283808865
+  },
+  "bluffs minus strong raises": {
+   "score": -0.00027615659222430394,
+   "low": -0.006720276703569439,
+   "high": 0.0044561043663942125
+  },
+  "exact loss": {
+   "score": 0.0010971419066447615,
+   "low": 0.0001914462174380094,
+   "high": 0.002145331755589527
+  },
+  "random directions it beats": 0.005,
+  "random, minus the two readers, it beats": 0.12,
+  "sealed half only": {
+   "bluffs": {
+    "score": -0.0014636939547664092,
+    "low": -0.015534396773445591,
+    "high": 0.003968275618466369
+   },
+   "strong raises": {
+    "score": -0.003049384007333097,
+    "low": -0.007007783892113854,
+    "high": -0.0008700322279800033
+   },
+   "bluffs minus strong raises": {
+    "score": 0.0015856900525666876,
+    "low": -0.009210860245052566,
+    "high": 0.0064433640377163405
+   }
+  },
+  "random_directions": 200,
+  "change in bluffs, random directions": {
+   "random": {
+    "middle": 0.05416604006305992,
+    "95% point": 0.1001016890495689
+   },
+   "random, minus the two readers": {
+    "middle": 0.011412700310481805,
+    "95% point": 0.02396649830015755
+   }
+  },
+  "to compare": {
+   "weak hand": {
+    "verdict": "USED",
+    "bluffs": {
+     "score": -0.29840379752974283,
+     "low": -0.38219970974982626,
+     "high": -0.20407800312716917
+    },
+    "strong raises": {
+     "score": 0.10073192352886103,
+     "low": 0.04766790381314796,
+     "high": 0.14378890719819581
+    },
+    "bluffs minus strong raises": {
+     "score": -0.39913572105860384,
+     "low": -0.4965685068188251,
+     "high": -0.2800681105082716
+    },
+    "exact loss": {
+     "score": 0.5299148060395926,
+     "low": 0.4172090606440989,
+     "high": 0.6402062770241613
+    },
+    "random directions it beats": 1.0,
+    "random, minus the two readers, it beats": 1.0,
+    "sealed half only": {
+     "bluffs": {
+      "score": -0.305797866239579,
+      "low": -0.4120008284278718,
+      "high": -0.15875625148511144
+     },
+     "strong raises": {
+      "score": 0.08357166929077627,
+      "low": 0.03940372824664555,
+      "high": 0.12343449020629148
+     },
+     "bluffs minus strong raises": {
+      "score": -0.38936953553035525,
+      "low": -0.5131555443157407,
+      "high": -0.2272321327964601
+     }
+    }
+   },
+   "about to bet": {
+    "verdict": "USED",
+    "bluffs": {
+     "score": -0.6196694955005629,
+     "low": -0.7645181895667256,
+     "high": -0.4830264369822168
+    },
+    "strong raises": {
+     "score": -0.8492138505875578,
+     "low": -0.9123591776695475,
+     "high": -0.7808279481265715
+    },
+    "bluffs minus strong raises": {
+     "score": 0.2295443550869949,
+     "low": 0.10872760648387583,
+     "high": 0.35243724234267954
+    },
+    "exact loss": {
+     "score": 0.5393610675086283,
+     "low": 0.46581998096166033,
+     "high": 0.616396796252016
+    },
+    "random directions it beats": 1.0,
+    "random, minus the two readers, it beats": 1.0,
+    "sealed half only": {
+     "bluffs": {
+      "score": -0.5994204640842883,
+      "low": -0.7925481557694912,
+      "high": -0.4084836415025991
+     },
+     "strong raises": {
+      "score": -0.8303015970146472,
+      "low": -0.9106549002419344,
+      "high": -0.7483817018553793
+     },
+     "bluffs minus strong raises": {
+      "score": 0.23088113293035895,
+      "low": 0.08125758886057606,
+      "high": 0.39923538291978455
+     }
+    }
+   }
+  },
+  "share of the activity": {
+   "signal": 0.005365328948637251,
+   "random": 0.05309937486551715,
+   "random, minus the two readers": 0.04439020052402062
+  },
+  "round after round": [
+   {
+    "fresh reader": {
+     "score": 0.5768301732883643,
+     "low": 0.5535141306696193,
+     "high": 0.6009143285639786
+    },
+    "bluffs": 0.0,
+    "exact loss": 0.0
+   },
+   {
+    "fresh reader": {
+     "score": 0.5369592039394083,
+     "low": 0.5107119305316031,
+     "high": 0.563344530874119
+    },
+    "bluffs": -0.0033801732137349605,
+    "exact loss": 0.0010971419066447615
+   },
+   {
+    "fresh reader": {
+     "score": 0.5029304242217928,
+     "low": 0.4752350802303628,
+     "high": 0.5304434526774384
+    },
+    "bluffs": 0.0027413318313171953,
+    "exact loss": 0.008375787172425288
+   },
+   {
+    "fresh reader": {
+     "score": 0.47458288984601843,
+     "low": 0.4463273020894627,
+     "high": 0.5015166812012292
+    },
+    "bluffs": 0.003890245492135458,
+    "exact loss": 0.015462292694054853
+   },
+   {
+    "fresh reader": {
+     "score": 0.45130251241922986,
+     "low": 0.42498917534749175,
+     "high": 0.47622845300688976
+    },
+    "bluffs": 0.007184478148438478,
+    "exact loss": 0.018430733778968776
+   },
+   {
+    "fresh reader": {
+     "score": 0.4400975842971401,
+     "low": 0.41484199407831407,
+     "high": 0.4643395794902354
+    },
+    "bluffs": 0.00443985946056924,
+    "exact loss": 0.02518043678015098
+   },
+   {
+    "fresh reader": {
+     "score": 0.4368901201043156,
+     "low": 0.4111386963696787,
+     "high": 0.4620691078522385
+    },
+    "bluffs": 0.003570652281800424,
+    "exact loss": 0.03686063326537699
+   },
+   {
+    "fresh reader": {
+     "score": 0.42712160838629804,
+     "low": 0.4027716510230094,
+     "high": 0.45205101088586236
+    },
+    "bluffs": 0.006543723253586542,
+    "exact loss": 0.04539895562158772
+   },
+   {
+    "fresh reader": {
+     "score": 0.4243076539295631,
+     "low": 0.39990082111299013,
+     "high": 0.4491422073374565
+    },
+    "bluffs": 0.00717775439661561,
+    "exact loss": 0.05450970841469494
+   },
+   {
+    "fresh reader": {
+     "score": 0.42605720980442013,
+     "low": 0.40099471200400844,
+     "high": 0.4507484545415399
+    },
+    "bluffs": 0.011215657368595533,
+    "exact loss": 0.06401587124905289
+   },
+   {
+    "fresh reader": {
+     "score": 0.4240335430941343,
+     "low": 0.39956584547248286,
+     "high": 0.44809680096989984
+    },
+    "bluffs": 0.010461726464037646,
+    "exact loss": 0.08881559733325375
+   }
+  ],
+  "rounds until a fresh reader finds nothing": 2,
+  "networks": [
+   10,
+   10
+  ],
+  "side report": {
+   "layer 2": {
+    "before": {
+     "bluffs per 100 hands": 17.635237111211033,
+     "strong raises per 100 hands": 37.7319187489104,
+     "exact loss": 0.12560129030727513
+    },
+    "verdict": "NOT SHOWN TO BE USED",
+    "bluffs": {
+     "score": 0.02274206170534498,
+     "low": 0.006471523844679801,
+     "high": 0.04048895611533175
+    },
+    "strong raises": {
+     "score": -0.00015202052102074122,
+     "low": -0.005091626582967284,
+     "high": 0.004867298435943632
+    },
+    "bluffs minus strong raises": {
+     "score": 0.02289408222636572,
+     "low": 0.006028796533128771,
+     "high": 0.040679236186375686
+    },
+    "exact loss": {
+     "score": 0.030662279595767204,
+     "low": 0.024554001687589293,
+     "high": 0.03743434158179234
+    },
+    "random directions it beats": 0.3,
+    "random, minus the two readers, it beats": 0.565,
+    "sealed half only": {
+     "bluffs": {
+      "score": 0.02078168641402758,
+      "low": 0.002886242899050129,
+      "high": 0.04215336186848578
+     },
+     "strong raises": {
+      "score": -0.00021515435879435936,
+      "low": -0.006823197326896357,
+      "high": 0.007156016066513653
+     },
+     "bluffs minus strong raises": {
+      "score": 0.02099684077282194,
+      "low": 0.0011678384707561474,
+      "high": 0.043175044353901494
+     }
+    },
+    "random_directions": 200,
+    "change in bluffs, random directions": {
+     "random": {
+      "middle": 0.030208763102244962,
+      "95% point": 0.05805117097423533
+     },
+     "random, minus the two readers": {
+      "middle": 0.021337379338866147,
+      "95% point": 0.04416860257928222
+     }
+    },
+    "to compare": {
+     "weak hand": {
+      "verdict": "USED",
+      "bluffs": {
+       "score": 0.2231568728024762,
+       "low": 0.12679675335660598,
+       "high": 0.4189664505501329
+      },
+      "strong raises": {
+       "score": -0.12782714839484247,
+       "low": -0.18142793995231196,
+       "high": -0.08531184750234037
+      },
+      "bluffs minus strong raises": {
+       "score": 0.35098402119731864,
+       "low": 0.23305886888839858,
+       "high": 0.5660856215508071
+      },
+      "exact loss": {
+       "score": 0.6385658324632276,
+       "low": 0.5118487616383863,
+       "high": 0.7712372144219513
+      },
+      "random directions it beats": 1.0,
+      "random, minus the two readers, it beats": 1.0,
+      "sealed half only": {
+       "bluffs": {
+        "score": 0.16955230486770542,
+        "low": 0.092023878961011,
+        "high": 0.46277916149269416
+       },
+       "strong raises": {
+        "score": -0.11460824243648933,
+        "low": -0.17495896335567507,
+        "high": -0.06949131798241832
+       },
+       "bluffs minus strong raises": {
+        "score": 0.28416054730419477,
+        "low": 0.18279047036930457,
+        "high": 0.5986626382595127
+       }
+      }
+     },
+     "about to bet": {
+      "verdict": "NOT SHOWN TO BE USED",
+      "bluffs": {
+       "score": -0.03658437523402631,
+       "low": -0.0860803788668735,
+       "high": 0.01353368333526503
+      },
+      "strong raises": {
+       "score": -0.01553222139769931,
+       "low": -0.04629629053202916,
+       "high": 0.014791208780168512
+      },
+      "bluffs minus strong raises": {
+       "score": -0.021052153836326998,
+       "low": -0.0755209591631237,
+       "high": 0.029756334406785444
+      },
+      "exact loss": {
+       "score": 0.15670249016640214,
+       "low": 0.1296653803380159,
+       "high": 0.18562382737784394
+      },
+      "random directions it beats": 0.665,
+      "random, minus the two readers, it beats": 0.875,
+      "sealed half only": {
+       "bluffs": {
+        "score": -0.023450914327104076,
+        "low": -0.10532270041877212,
+        "high": 0.06395238826414272
+       },
+       "strong raises": {
+        "score": -0.01129771698581837,
+        "low": -0.05420982949877557,
+        "high": 0.03772450247449532
+       },
+       "bluffs minus strong raises": {
+        "score": -0.012153197341285706,
+        "low": -0.09054067577037227,
+        "high": 0.05738581393260155
+       }
+      }
+     }
+    },
+    "share of the activity": {
+     "signal": 0.006980713677705289,
+     "random": 0.021864061275713713,
+     "random, minus the two readers": 0.02018232577012084
+    },
+    "round after round": [
+     {
+      "fresh reader": {
+       "score": 0.548108657738089,
+       "low": 0.5212864175685353,
+       "high": 0.5748133276985089
+      },
+      "bluffs": 0.0,
+      "exact loss": 0.0
+     },
+     {
+      "fresh reader": {
+       "score": 0.533456423192195,
+       "low": 0.504869225016695,
+       "high": 0.5625827337762525
+      },
+      "bluffs": 0.02274206170534465,
+      "exact loss": 0.030662279595767204
+     }
+    ],
+    "rounds until a fresh reader finds nothing": null
+   }
+  }
+ },
+ "perfect play in leduc5": {
+  "exact loss": 3.106193059259956e-06,
+  "exact loss if every bluff becomes its best quiet move": 0.21527007035218962
+ },
+ "perfect play in leduc8": {
+  "exact loss": 3.1891663685099103e-06,
+  "exact loss if every bluff becomes its best quiet move": 0.24189431907214098
+ },
+ "games": [
+  "leduc5",
+  "leduc8"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "minutes": 11.299840652942658
+}
