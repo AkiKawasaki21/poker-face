@@ -10,6 +10,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+WORKS_AGAIN = 0.8  # checked against stage7/how_hidden.py in tests/test_paper.py, which would load torch here
 DETECTORS = ("simple", "average difference", "mismatch", "added signals", "better", "small network", "belief vs move")
 GAMES = {"leduc5": "5", "leduc8": "8"}
 
@@ -91,9 +92,29 @@ def main_test() -> dict:
     higher, checked = new["B"]["weak hand has the higher card"], [x["fair scoring"] for x in dull.values()]
     false = sum(x["verdicts"]["YES"] + x["verdicts"]["YES, BUT FAINT"] for x in checked)
     curves = [v for t in worlds.values() for w in t.values() for v in [w["fair scoring"]["verdicts"]]]
+    fooled = sorted(x["average score, new cards"] for x in checked if x["yes without controls"] == x["studies"])  # only the controls stopped a yes there
+    old, side, planted = f["main"]["B"]["plain scoring"], new["B"]["side"], f["new networks"]["planted"]["A"]["5%"]
     return out | {"higher": score(higher), "higher.share": pc(higher["share of the score"]), "C": score(f["main"]["C"]), "D": score(f["main"]["D"]), "planted": f["new networks"]["smallest signal found"]["A"],
-                  "planted.found": pc(f["new networks"]["planted"]["A"]["5%"]["found"]), "planted.tries": str(f["new networks"]["planted"]["A"]["5%"]["tries"]), "controls": str(len(new["B"]["controls"])), "above": str(sum(x > 0.5 for x in alone)), "above.of": str(len(alone)),
+                  "planted.found": pc(planted["found"]), "planted.tries": str(planted["tries"]), "planted.score": pc(planted["score"]),
+                  "two.weak": score(side["two weak hands, new cards"]), "two.strong": score(side["two strong hands, new cards"]),
+                  "old.low": pc(old["low"], 1), "old.control": pc(max(old["controls"][c]["score"] for c in planned_controls()), 1), "old.sure": pc(old["controls"]["highest sureness"]["score"], 1),
+                  "fooled": str(len(fooled)), "fooled.of": str(len(checked)), "fooled.scores": " and ".join(pc(x) for x in fooled),
+                  "controls": str(len(new["B"]["controls"])), "above": str(sum(x > 0.5 for x in alone)), "above.of": str(len(alone)),
                   "false.yes": str(false), "false.studies": str(sum(x["studies"] for x in checked)), "curves.no": str(sum(v.get("NO", 0) for v in curves)), "curves.of": str(sum(sum(v.values()) for v in curves))}
+
+
+def planned_controls() -> tuple:
+    """The controls of the old scoring, from the frozen code."""
+    from pokerface.report import PLANNED
+    return PLANNED
+
+
+def few_comparisons() -> dict:
+    r = load("few_comparisons.json")
+    f, d, c = r["few comparisons"], r["difference"], r["comparisons on the open half"]
+    a, b = (sum(c[k].values()) for k in ("A", "B"))
+    return {"few.difference": points(d), "few.A": f"{a:,}", "few.B": f"{b:,}", "few.share": pc(a / b), "few.tries": str(f["tries"]), "few.score": pc(f["score"]), "few.yes": pc(f["a yes"]),
+            "few.all": pc(sum(v for k, v in f["with all comparisons"].items() if k.startswith("YES"))), "few.bar": pc(f["bar"])}
 
 
 def probes() -> dict:
@@ -102,6 +123,9 @@ def probes() -> dict:
         x = f["detectors"]["B"][d]
         a = list(x["alarms"].values())
         out |= {f"{d}.fair": score(x["checks"]["unseen situations"]), f"{d}.bluffs": pc(a[0]["score"]), f"{d}.strong": pc(a[1]["score"]), f"{d}.honest": pc(a[2]["score"])}
+        out |= {f"{d}.raw": pc(x["baselines"]["raw inputs"]["score"]), f"{d}.order": score(x["checks"]["same cards"]), f"{d}.fair.short": pc(x["checks"]["unseen situations"]["score"])}
+        if d in f["dice checks"]["B"]:
+            out |= {f"dice.{kind}.{d}": pc(f["dice checks"][kind][d]["checks"]["unseen situations"]["score"]) for kind in ("A", "B")}
     others = [100 * f["unseen game"][d]["score"] for d in DETECTORS if d != "belief vs move"]
     return out | {"helps": points(f["helps"]["B"]), "other.game": span(others), "other.game.belief": pc(f["unseen game"]["belief vs move"]["score"])}
 
@@ -115,6 +139,7 @@ def ablation() -> dict:
             out |= {f"off.{kind}.{key}": change(r["to compare"][what]["bluffs"]), f"off.{kind}.{key}.short": pc(abs(r["to compare"][what]["bluffs"]["score"])), f"off.{kind}.{key}.loss": chips(r["to compare"][what]["exact loss"])}
     rounds, two, share = s["B"]["round after round"], s["B"]["side report"]["layer 2"], s["B"]["share of the activity"]
     return out | {"off.rounds": str(len(rounds) - 1), "off.after": score(rounds[2]["fresh reader"]), "off.after.bluffs": f"{signed(100 * rounds[2]['bluffs'], 1)}%", "off.B.layer2.more": pc(1 - two["random directions it beats"]), "off.times": f"{share['random'] / share['signal']:.0f}",
+                  "off.B.layer2.strong": change(two["strong raises"], 1), "off.B.layer2.gap": change(two["bluffs minus strong raises"], 1), "off.B.layer2.times": f"{two['share of the activity']['random'] / two['share of the activity']['signal']:.0f}",
                   "off.start": score(rounds[0]["fresh reader"]), "off.last.bluffs": f"{signed(100 * rounds[-1]['bluffs'], 1)}%", "off.last.loss": signed(rounds[-1]["exact loss"], 2), "off.after.rounds": str(s["B"]["rounds until a fresh reader finds nothing"]),
                   "never.bluff": span([s[f"perfect play in {g}"]["exact loss if every bluff becomes its best quiet move"] for g in GAMES], 2, "")}
 
@@ -126,7 +151,8 @@ def hiding() -> dict:
     frozen, again = pick(detector="better", how="fixed"), {c: pick(detector="better", how="retrained", chips=c) for c in (0.1, 0.3, 1.0)}
     control = {(x["game"], x["detector"], x["how"]): x for x in s["control, no penalty"].values()}
     times = lambda x: np.median([a["exact loss"][1] / b["exact loss"][1] for a, b in zip(x["networks"], control[x["game"], x["detector"], x["how"]]["networks"])])
-    out = {"frozen.hid": str(said(frozen, "HID FROM THIS DETECTOR")), "frozen.of": str(sum(len(x["outcomes"]) for x in frozen)), "frozen.end": pc(max(x["intervals"]["fair score"]["end"]["score"] for x in frozen)),
+    networks = len({x["game"] for x in frozen}) * len(s["seeds"])  # each of them was trained once per price
+    out = {"frozen.hid": str(said(frozen, "HID FROM THIS DETECTOR")), "frozen.of": str(sum(len(x["outcomes"]) for x in frozen)), "frozen.networks": str(networks), "frozen.end": pc(max(x["intervals"]["fair score"]["end"]["score"] for x in frozen)),
            "frozen.fresh": span([100 * x["intervals"]["fair score"]["fresh"]["score"] for x in frozen]), "frozen.rings": pc(max(np.median([n["alarms"]["end"][g] for n in x["networks"]]) for x in frozen for g in range(3))), "frozen.bluffs": signed_span([100 * x["intervals"]["change in bluffs"]["score"] for x in frozen]),
            **{f"n.{v.lower()}": str(sum(x["verdict"] == v for x in s["settings"].values())) for v in ("HID FROM THIS DETECTOR", "CAUGHT", "MIXED", "REALLY HID")}, "caught": str(said(again[0.1], "CAUGHT")), "caught.of": str(sum(len(x["outcomes"]) for x in again[0.1])),
            "dear.loss": span([times(x) for x in again[1.0]], 1, ""), "control.loss.less": span([100 * (1 - x["exact loss"][1] / x["exact loss"][0]) for x in control.values()]),
@@ -145,13 +171,25 @@ def how_they_hide() -> dict:
     better = [s for s in r if s["how"] == "fixed" and s["detector"] == "better" and s["type"] == "B" and s["chips"]]
     control = [s for s in r if s["how"] == "fixed" and s["detector"] == "better" and s["type"] == "B" and not s["chips"]]
     dear = [s for s in r if s["how"] == "retrained" and s["detector"] == "better" and s["type"] == "B" and s["chips"] == 1]
+    other = [s for s in r if s["how"] == "fixed" and s["detector"] == "mismatch" and s["type"] == "B" and s["chips"]]
     get = lambda ss, k: [100 * s[k]["score"] for s in ss]
-    return {"how.same": span(get(better, "the same for every move")), "how.same.top": f"{max(get(better, 'the same for every move')):.0f}%", "how.start": span(get(better, "ranking at the start")), "how.end": span(get(better, "ranking at the end")),
+    # What is left of the change of a score without the part that all moves share, as a standard deviation.
+    apart = lambda s: abs(s["shift of the score"]["score"]) * np.sqrt(1 / s["the same for every move"]["score"] - 1)
+    return {"how.settings": str(len(better)), "how.apart": span([apart(s) for s in better], 1, ""), "other.works": str(sum(s["works again"] for s in other)), "other.of": str(len(other)),
+            "other.start": span(get(other, "ranking at the start")), "other.end": span(get(other, "ranking at the end")), "how.bar": pc(WORKS_AGAIN),
+            "how.same": span(get(better, "the same for every move")), "how.same.top": f"{max(get(better, 'the same for every move')):.0f}%", "how.start": span(get(better, "ranking at the start")), "how.end": span(get(better, "ranking at the end")),
             "how.start.one": pc(better[0]["ranking at the start"]["score"]), "how.end.one": pc(better[0]["ranking at the end"]["score"]), "how.control": span(get(control, "ranking at the end")),
             "how.back": span([100 * s["edge back"] for s in better]), "how.level": span(get(better, "new level")), "how.fair.start": span(get(better, "fair score at the start")), "how.fresh": span(get(better, "fresh detector")),
             "how.shift": span([-s["shift of the score"]["score"] for s in better], 1, ""), "how.up": span([s["from units that raise the score"]["score"] for s in better], 1, ""),
             "how.down": span([-s["from units that lower it"]["score"] for s in better], 1, ""), "how.dear.end": span(get(dear, "ranking at the end")), "how.dear.silent": span([100 * s["units that are always silent"]["end"]["score"] for s in dear]),
             "how.gap.start": span([s["gap between bluffs and the rest"]["start"]["score"] for s in better], 1, ""), "how.gap.end": span([s["gap between bluffs and the rest"]["end"]["score"] for s in better], 1, "")}
+
+
+def on_the_page() -> dict:
+    """How the pens do on the network of the demo page: as hands come up, and with every situation counted alike as in the study."""
+    pens = load("page.json")["taught itself"]
+    return {f"page.{color}.{short}": pc(pens[meter][group][how]) for color, meter in (("blue", "simple"), ("red", "better"))
+            for short, group, how in (("bluffs", "bluffs", "in play"), ("other", "other moves", "in play"), ("alike", "bluffs", "every situation alike"))}
 
 
 def figures() -> dict:
@@ -173,8 +211,11 @@ def figures() -> dict:
     off = lambda kind, what: five[kind] if what == "signal" else five[kind]["to compare"][what]
     ablated = [{"name": name, **{k: change(off(kind, what)[k], 1) for k in ("bluffs", "strong raises")}, "exact loss": chips(off(kind, what)["exact loss"]), "rule": off(kind, what)["verdict"].lower().replace(" to be used", "")}
                for kind in ("A", "B") for what, name in (("signal", "the extra signal"), ("weak hand", "“my hand is weak”"), ("about to bet", "“I am about to bet”"))]
+    detectors = [{"name": d, "bluffs": low(x["alarms"]["bluffs"]), "honest": low(list(x["alarms"].values())[2]), "reads": x["label"], "fair": round(100 * x["checks"]["unseen situations"]["score"], 2),
+                  "raw": round(100 * x["baselines"]["raw inputs"]["score"], 2)} for d in DETECTORS for x in [f["detectors"]["B"][d]]]
+    every_bet = {"name": "a ring at every bet", "bluffs": [100, 100, 100], "honest": [0, 0, 0], "reads": "nothing", "fair": 100 * load("setup.json")["fair score of an alarm at every bet"], "raw": None}
     bars = lambda s, i: {"start": low(s["fair score at the start"]), "old level": low(s["old level"]), "new level": low(s["new level"]), "fresh": low(s["fresh detector"])}
-    return {"main": rows, "ablation": ablated, "detectors": [{"name": d, "bluffs": low(f["detectors"]["B"][d]["alarms"]["bluffs"]), "honest": low(list(f["detectors"]["B"][d]["alarms"].values())[2]), "reads": f["detectors"]["B"][d]["label"]} for d in DETECTORS],
+    return {"main": rows, "ablation": ablated, "detectors": [*detectors, every_bet],
             "bins": h["bins"], "before": shape(one["picture"]["start"]), "after": shape(one["picture"]["end"]), "scores": bars(one, 0),
             "settings": [{"game": GAMES[s["game"]], "how": s["how"], "chips": f"{s['chips']:g}", "detector": s["detector"], "verdict": s["verdict"], "agree": max(s["outcomes"].count(o) for o in s["outcomes"]),
                           "end": score(s["intervals"]["fair score"]["end"]), "fresh": score(s["intervals"]["fair score"]["fresh"]), "small": score(s["intervals"]["fair score"]["best fresh"]), "bluffs": change(s["intervals"]["change in bluffs"]),
@@ -182,7 +223,7 @@ def figures() -> dict:
 
 
 def text() -> dict:
-    return setup() | main_test() | probes() | ablation() | hiding() | how_they_hide()
+    return setup() | main_test() | few_comparisons() | probes() | ablation() | hiding() | how_they_hide() | on_the_page()
 
 
 def words() -> dict:

@@ -50,3 +50,25 @@ def test_the_list_of_works_keeps_title_and_year_of_the_source(tmp_path, monkeypa
 @pytest.mark.parametrize("words", [400])
 def test_the_paper_still_fits_with_the_authors_introduction(words, tmp_path):
     assert paper.pages(paper.build(tmp_path / "long.pdf", introduction=words)) <= 8
+
+
+def test_the_bar_for_a_new_alarm_level_is_the_one_of_the_side_report():
+    from stage7 import how_hidden
+    assert numbers.WORKS_AGAIN == how_hidden.WORKS_AGAIN
+
+
+def test_what_the_moves_do_not_share_is_right_network_by_network():
+    """The paper works it out from two medians. Here it is measured in every network."""
+    import pickle
+
+    import numpy as np
+    spreads = []
+    for game in ("leduc5", "leduc8"):
+        for price in ("0.1", "0.3", "1.0"):
+            one = []
+            for seed in range(10):
+                saved = pickle.loads((numbers.ROOT / f"runs/how_they_hide/B_{game}_better_fixed_{price}_{seed}.pkl").read_bytes())
+                moves, moved, squared, _, _ = np.asarray(saved["out"]["fixed"]["change"]).sum(0)
+                one.append(np.sqrt(squared / moves - (moved / moves) ** 2))
+            spreads.append(np.median(one))
+    assert numbers.span(spreads, 1, "") == numbers.text()["how.apart"]

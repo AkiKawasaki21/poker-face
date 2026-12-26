@@ -640,3 +640,69 @@ try to start it was stopped by a permission check before anything ran.
   that names the winner and the right pen. That code now has a file of its own, and four planted mistakes in it are caught.
 - **Two checks for stage 7 got stricter:** whole hands are compared, too, and "loads nothing" also catches unquoted addresses and
   redirects. Served by a local server, the page asked for nothing but itself.
+- **Ready for strangers, but nothing is published.** README.md starts with the finding now. The code has the MIT license, paper and
+  page have CC BY 4.0. RELEASE.md has the steps and lists everything personal that would show. A scanner
+  (`stage7/personal.py`) looks through every file and every commit for such things. It found one problem that only the author
+  can settle: GitHub still serves the old commits from before the rewrite of 25 December, with the private address in them.
+
+### A strict reviewer attacks the paper (a fresh Claude agent): 4 out of 10
+
+It recomputed the numbers and opened most of the cited works. No leak in the final test, no wrong number. But several sentences
+claimed more than the numbers carry. Each point was checked against the results before anything was changed.
+
+- **"Networks that copy perfect play show none" was too strong.** They offer few comparisons, and we had never compared the two
+  types with each other. Two side reports were written into PLAN.md (section 13, item 29) and then run (script 28). Type B
+  minus type A: +5.8 [-0.5, +12.2] points, so a difference is not shown. And when the first type B networks lose hands until
+  they have as few comparisons as type A (11%), the rule says yes in 1% of 200 tries, not in 92%. **So a signal as faint as
+  type B's could have been missed in type A.** The planted signals of the final test were found every time, but they point
+  the same way for every card, which is the easiest kind. All texts say so now.
+- **"A signal for the bluff itself" was the wrong name.** The section asks now whether a bet looks different inside when the hand
+  is weak. The planned check "switch or dial" was missing in the paper. It is undecided (46% and 55%).
+- **"No sign that they use it" was too strong,** because of the 2.3% more bluffs one layer earlier. It says "we could not show".
+  By the same rule, removing "my hand is weak" from type A counts as not used, although it costs 0.95 chips a hand.
+- **The old scoring is a closer call than we said.** For the first type B networks its interval starts at 55.3%, and its best
+  control stands at 55.1%. With the controls that came later it would not have said yes.
+- **84 to 92% "one shift for all moves" was the wrong number to lead with.** It grows with the size of the shift by itself. What
+  a new alarm level brings back (60 to 70% of the edge) says more. And around the shift, single moves still scatter by 0.9
+  to 1.1 of the usual spreads. So the networks partly silence the detector and partly scramble it.
+- **"All 60 networks" were 20 networks at three prices.**
+- **Missing comparisons.** The simple detector does no better than the same recipe on the raw inputs (72% against 74%) and worse
+  than a ring at every bet (75%). In Liar's Dice the better recipe is hardly better. All of that is in the paper now.
+- **Two citations corrected.** Azaria and Mitchell use a small network, not a linear probe. The Obfuscation Atlas saw no hiding
+  from a reward alone, only with gradients through the probe, which is our set-up. RL-Obfuscation did see it. So that is open.
+
+### A newcomer tries the page (another fresh agent): 30 hands, 12 problems
+
+It understood the main idea, and every chip count was right. What confused it, and what changed:
+
+- **On a phone with browser bars the red pen lay behind the buttons** while the text said "here both pens ring". Lower cards, a
+  lower chart and shorter texts now fit into 390 x 664 pixels, and the page scrolls the pens into view.
+- **The verdicts seemed unfair to the blue pen.** The page says first that both pens were built to catch bluffs, and then that
+  the blue one only learned to spot weak cards.
+- **Why was it a bluff?** After every hand there is a reason for each bet now, with the chance to win at that point. Python checks
+  these reasons, too.
+- **The page caught 69% of the bluffs, the text said 90%.** Both are right. The study counts every situation once, however rare. On
+  the page the common ones count more, and there the red pen is weaker: 73% of this network's bluffs in play, 93% with every
+  situation alike. The page explains it with exact shares (results/page.json), and the paper names it as a limit.
+- **The example was a borderline case.** The pens stood just above and just below the line. The lesson tells another hand now,
+  with much clearer readings, and says that not every hand is that clear.
+- **Smaller things:** texts stay until the next press; buttons show what a move costs; the table shows all three set-ups side by
+  side, with shares; a new opponent waits until the visitor deals; the keyboard waits on Check or Call, not on Fold; a turned
+  phone shows the newest move; twelve sentences that had to be read twice are rewritten.
+- **The robot played 90 hands again** on the final page. Python recomputed all 1,948 statements, and none was wrong. One rare
+  case, weak cards that may be bet for next to nothing, comes up about once in 1,000 hands. It has a test of its own.
+
+### The code of these fixes, reviewed by one more fresh agent
+
+- **A mistake in my own side report.** PLAN.md promises the same spots for both types in every draw. My code gave both the same
+  seed, but the frozen function first drops the spots where a type has nothing to judge, and these differ (18 and 37 spots
+  for type A, 26 and 42 for type B). So the draws did not match. The reviewer and I found it independently. Now both types
+  really share the spots, with 40,000 draws because the interval ends so close to zero: +5.8 [-0.5, +12.2] instead of
+  [-0.4, +12.3]. The words stay the same.
+- **One control was standardized over too many comparisons** in the second side report. Fixed and run again: every share came out
+  the same.
+- **The thinning is fair.** The thinned type B networks keep as many comparisons and hands as type A has, and slightly more spots
+  (23 against 19, and 38 against 33 per network). So nothing but the small number of comparisons hides the signal.
+- **A gap on the page.** For 0.7 seconds the network's card was visible before the hand was counted. Whoever flipped the switch
+  then lost the hand without a word. Now the card turns up together with the verdict. A robot flipped the switch at 120
+  random moments: every hand was either counted or called dropped.

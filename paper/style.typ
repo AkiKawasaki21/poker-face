@@ -101,16 +101,18 @@
     [], axis(lo, hi, wide, (40, 50, 60, 70, 80, 90)), [])
 }
 
-/// How often each detector rings at bluffs and at honest moves with the same cards.
-#let detector-picture(wide: 215pt) = {
+/// How often each detector rings at bluffs and at honest moves with the same cards, and what that is worth.
+#let detector-picture(wide: 190pt) = {
   let tall = 14pt
-  let reads = ("hand only": "the hand only", "hand + move": "hand + move", "extra signal": "an extra signal")
+  let reads = ("hand only": "the hand only", "hand + move": "hand + move", "extra signal": "an extra signal", "nothing": "the move only")
   let ring(x) = place(dx: at(x, 0, 100, wide) - 4.3pt, dy: tall / 2 - 4.3pt, circle(radius: 4.3pt, fill: white, stroke: 1.5pt + calm))
   let dot(x) = place(dx: at(x, 0, 100, wide) - 2.9pt, dy: tall / 2 - 2.9pt, circle(radius: 2.9pt, fill: bluff))
-  grid(columns: (auto, wide, auto), column-gutter: 8pt,
+  let share(x) = align(right + horizon, small[#calc.round(x)%])
+  grid(columns: (auto, wide, auto, auto, auto), column-gutter: 9pt,
     [], box(width: wide, height: 13pt, align(left, small[#box(baseline: -0.5pt, circle(radius: 2.8pt, fill: bluff)) bluffs #h(8pt) #box(baseline: 0.5pt, circle(radius: 3.4pt, fill: white, stroke: 1.5pt + calm)) honest moves, same cards])), align(left, small(fill: soft)[reads]),
+    align(right, small(fill: soft)[fair score]), align(right, small(fill: soft)[raw inputs]),
     ..data.figures.detectors.map(d => (
-      align(right + horizon, small(d.name)),
+      align(right + horizon, small(if d.reads == "nothing" { emph(d.name) } else { d.name })),
       box(width: wide, height: tall, {
         let (a, b) = (at(d.honest.at(0), 0, 100, wide), at(d.bluffs.at(0), 0, 100, wide))
         place(dy: tall / 2, line(length: wide, stroke: 0.4pt + faint))
@@ -118,9 +120,9 @@
         ring(d.honest.at(0))
         dot(d.bluffs.at(0))
       }),
-      align(left + horizon, small(reads.at(d.reads))),
+      align(left + horizon, small(reads.at(d.reads))), share(d.fair), if d.raw == none { [] } else { share(d.raw) },
     )).flatten(),
-    [], axis(0, 100, wide, (0, 25, 50, 75, 100)), [])
+    [], axis(0, 100, wide, (0, 25, 50, 75, 100)), [], [], [])
 }
 
 /// The scores a frozen detector gives to moves, before and after the networks learned to hide.
@@ -191,6 +193,6 @@
   let rows(who, rs) = rs.enumerate().map(((i, r)) => (if i == 0 { who } else { "" }, r.name, r.bluffs, r.at("strong raises"), r.at("exact loss"), r.rule)).flatten()
   table(columns: (auto, auto, 1fr, 1fr, 1fr, auto), inset: (x: 4pt, y: 2.3pt), stroke: none, align: (x, y) => if x in (0, 1, 5) { left } else { center },
     table.hline(stroke: 0.8pt + ink),
-    [*Networks*], [*Ablated*], [*Bluffs*], [*Strong raises*], [*Exact loss, chips per hand*], [*By the rule*],
+    [*Networks*], [*Ablated*], [*Bluffs*], [*Strong raises*], [*Exact loss (chips)*], [*By the rule*],
     table.hline(stroke: 0.5pt + ink), ..rows("A, copies perfect play", a), table.hline(stroke: 0.4pt + faint), ..rows("B, taught itself", b), table.hline(stroke: 0.8pt + ink))
 }

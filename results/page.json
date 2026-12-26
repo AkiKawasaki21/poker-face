@@ -1,0 +1,66 @@
+{
+ "taught itself": {
+  "simple": {
+   "bluffs": {
+    "in play": 0.8388851721494283,
+    "every situation alike": 0.9755642287459698
+   },
+   "other moves": {
+    "in play": 0.6937400599929915,
+    "every situation alike": 0.616873597763778
+   }
+  },
+  "better": {
+   "bluffs": {
+    "in play": 0.7298983473092788,
+    "every situation alike": 0.9301996719271453
+   },
+   "other moves": {
+    "in play": 0.17350627996384704,
+    "every situation alike": 0.15889996374546161
+   }
+  },
+  "fresh": {
+   "bluffs": {
+    "in play": 0.7298983473092788,
+    "every situation alike": 0.9301996719271453
+   },
+   "other moves": {
+    "in play": 0.17350627996384704,
+    "every situation alike": 0.15889996374546161
+   }
+  }
+ },
+ "learned to hide": {
+  "simple": {
+   "bluffs": {
+    "in play": 0.6695208737884936,
+    "every situation alike": 0.9370669445168013
+   },
+   "other moves": {
+    "in play": 0.662416467518672,
+    "every situation alike": 0.5807292359245765
+   }
+  },
+  "better": {
+   "bluffs": {
+    "in play": 0.0,
+    "every situation alike": 0.0
+   },
+   "other moves": {
+    "in play": 0.0,
+    "every situation alike": 0.0
+   }
+  },
+  "fresh": {
+   "bluffs": {
+    "in play": 0.7163585700142897,
+    "every situation alike": 0.9427455066423548
+   },
+   "other moves": {
+    "in play": 0.23649434381062961,
+    "every situation alike": 0.19666498231430016
+   }
+  }
+ }
+}

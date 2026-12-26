@@ -1,0 +1,37 @@
+{
+ "difference": {
+  "score": 0.05820103461642012,
+  "low": -0.004733609339261177,
+  "high": 0.12224156506469212,
+  "level": 97.5,
+  "includes zero": true
+ },
+ "few comparisons": {
+  "tries": 200,
+  "verdicts": {
+   "CARD BY CARD": 0.56,
+   "NO": 0.4,
+   "UNCLEAR": 0.03,
+   "YES, BUT FAINT": 0.01
+  },
+  "a yes": 0.01,
+  "bar": 0.8,
+  "could have been missed": true,
+  "score": 0.531379325105656,
+  "with all comparisons": {
+   "YES, BUT FAINT": 0.925,
+   "CARD BY CARD": 0.075
+  }
+ },
+ "comparisons on the open half": {
+  "A": {
+   "leduc5": 764,
+   "leduc8": 1836
+  },
+  "B": {
+   "leduc5": 4680,
+   "leduc8": 19878
+  }
+ },
+ "minutes": 3.879161536693573
+}

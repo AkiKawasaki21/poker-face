@@ -22,7 +22,7 @@ import numpy as np
 from . import numbers
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS, PAGE = ROOT / "demo", ROOT / "site/index.html"
+PARTS, PAGE, RATES = ROOT / "demo", ROOT / "site/index.html", ROOT / "results/page.json"
 GAME, SEED, PRICE, QUICK = "leduc5", 0, 0.3, 100  # QUICK: hands of the fast-forward button
 NETWORKS = ("taught itself", "learned to hide")
 METERS = ("simple", "better", "fresh")  # fresh: detector 2, trained on this very network
@@ -88,9 +88,18 @@ def _middle_of_longest(ok: np.ndarray) -> int:
     return (a + b - 1) // 2
 
 
+def _clearest(ok: np.ndarray, margin: np.ndarray, room: int = 5) -> int:
+    """Where the margin is largest, but not within `room` places of a spot where the network moves differently."""
+    calm = np.convolve(ok, np.ones(2 * room + 1), "same") == 2 * room + 1
+    if not calm.any() or margin[calm].max() <= 0:
+        raise RuntimeError("no example hand found")
+    return int(np.argmax(np.where(calm, margin, -np.inf)))
+
+
 def _example(made: dict) -> dict:
-    """The hand that is explained first. You hold the queen and check, the network holds the lowest card. With one
-    private number it bets and both meters ring. With another it checks, and only the meter for weak hands rings."""
+    """The hand that is explained first. You hold the queen, the network holds the lowest card. Nobody bets before the king is
+    turned up, and then you check again. With one private number the network bets, and both meters ring. With another it checks,
+    and only the meter for weak cards rings. It is a clear case: the numbers are those with the clearest readings."""
     from pokerface.encode import with_private
     from pokerface.imitate import grid
     from pokerface.nets import run
@@ -100,18 +109,16 @@ def _example(made: dict) -> dict:
     spots = {_spot(n): i for i, n in enumerate(made["game"].nodes)}
 
     def look(spot: str, card: int) -> tuple:
+        """[private number] does it bet, and how far above its alarm level is each meter, in units of its usual spread?"""
         row = next(r for r in made["rows"] if f.spot[r] == spots[spot] and f.hand[r] == card)
         moves, _, acts = run(p.net, with_private(np.repeat(f.base[[row]], len(us), 0), us), np.repeat(f.legal[[row]], len(us), 0))
         bets = moves[0] == RAISE
-        return bets, *(d.score(acts[-1][0], bets) > d.level for d, _ in (meters["simple"], meters["better"]))
-    its, mine = 0, RANKS.index("Q")
-    bets, blue, red = look("-1/c", its)
-    out = {"mine": mine, "its": its, "bluff": float(us[_middle_of_longest(bets & blue & red)]), "honest": float(us[_middle_of_longest(~bets & blue & ~red)])}
-    for board in sorted(set(range(len(RANKS))) - {its, mine}, reverse=True):  # nobody gets a pair
-        bets, blue, red = look(f"{board}/crc/c", its)
-        if (~bets & ~red).any():
-            return out | {"board": board, "end": float(us[_middle_of_longest(~bets & ~red)])}
-    raise RuntimeError("no example hand found")
+        return bets, *((d.score(acts[-1][0], bets) - d.level) / spread for d, spread in (meters["simple"], meters["better"]))
+    its, mine, board = 0, RANKS.index("Q"), RANKS.index("K")
+    checks = ~look("-1/c", its)[0]
+    bets, blue, red = look(f"{board}/cc/c", its)
+    return {"mine": mine, "its": its, "board": board, "first": float(us[_middle_of_longest(checks)]),
+            "bluff": float(us[_clearest(bets, np.minimum(blue, red))]), "honest": float(us[_clearest(~bets, np.minimum(blue, -red))])}
 
 
 def networks() -> dict:
@@ -121,9 +128,33 @@ def networks() -> dict:
     nodes = made["all"].spot[rows]
     if not (np.diff(nodes.reshape(-1, len(RANKS)), axis=1) == 0).all() or not (made["all"].hand[rows].reshape(-1, len(RANKS)) == np.arange(len(RANKS))).all():
         raise RuntimeError("the page expects one line per spot and card, in order")
-    return {"rules": {"ranks": RANKS, "bets": list(game.meta["bets"]), "betScale": [3, 8], "ante": 1, "maxRaises": game.meta["max_raises"]},
+    return {"rules": {"ranks": RANKS, "bets": list(game.meta["bets"]), "betScale": [3, 8], "ante": 1, "maxRaises": game.meta["max_raises"], "weak": _weak_below()},
             "spots": [_spot(game.nodes[n]) for n in nodes[:: len(RANKS)]], "example": _example(made),
             "networks": {k: _packed(p, m, rows) for k, (p, m) in made["players"].items()}}
+
+
+def _weak_below() -> int:
+    """In percent: cards that win less often than this are weak."""
+    from pokerface.labels import WEAK_BELOW
+    return round(100 * WEAK_BELOW)
+
+
+def rates() -> dict:
+    """How often each pen rings at the bluffs of the page's networks and at their other moves, when they play themselves.
+    In the study every situation counts alike. On the page the common ones count more, so both are given."""
+    from pokerface.final import N_U
+    from pokerface.measure import play
+    from pokerface.tree import RAISE
+    made, out = _made(), {}
+    for name, (p, meters) in made["players"].items():
+        rows = made["rows"][p.f.legal[made["rows"]][:, RAISE] & _known(p, made["rows"])]
+        moves, acts = (play(p.net, p.f, rows, N_U)[i] for i in (1, 3))
+        bets = moves[0] == RAISE
+        bluff, often = bets & np.repeat(p.f.bluff[rows], N_U), np.repeat(p.f.reach[rows], N_U)
+        rings = {k: d.score(acts[-1][0], bets) > d.level for k, (d, _) in meters.items()}
+        out[name] = {k: {group: {"in play": float(np.average(r[g], weights=often[g])), "every situation alike": float(r[g].mean())} for group, g in (("bluffs", bluff), ("other moves", ~bluff))}
+                     for k, r in rings.items()}
+    return out
 
 
 def _fill(text: str) -> str:
@@ -152,13 +183,14 @@ def assemble() -> str:
 
 
 def write_all() -> None:
+    RATES.write_text(json.dumps(rates(), indent=1) + "\n")
     (PARTS / "networks.json").write_text(json.dumps(networks(), separators=(",", ":")) + "\n")
     PAGE.parent.mkdir(exist_ok=True)
     PAGE.write_text(assemble())
 
 
 def up_to_date() -> bool:
-    return json.loads((PARTS / "networks.json").read_text()) == json.loads(json.dumps(networks())) and PAGE.read_text() == assemble()
+    return json.loads(RATES.read_text()) == rates() and json.loads((PARTS / "networks.json").read_text()) == json.loads(json.dumps(networks())) and PAGE.read_text() == assemble()
 
 
 def visible_text() -> str:
@@ -250,7 +282,7 @@ def python_hand(h: dict) -> dict:
     from pokerface.tree import CALL, CHANCE, DECISION, FOLD, RAISE
     made, (p, meters) = _made(), _made()["players"][h["network"]]
     row_of, us, choices = made["row of"], iter(h["us"]), iter(h["choices"])
-    at, kinds, folded, seen, bluffs, unknown, rang = 0, [], None, set(), set(), set(), {"blue": set(), "red": set()}
+    at, kinds, why, folded, seen, bluffs, unknown, rang = 0, [], [], None, set(), set(), set(), {"blue": set(), "red": set()}
     while (node := made["game"].nodes[at]).kind in (DECISION, CHANCE):
         if node.kind == CHANCE:
             at = node.children[h["board"]]
@@ -272,12 +304,16 @@ def python_hand(h: dict) -> dict:
                         rang[pen].add(k)
             faces_a_bet = FOLD in node.actions
             kinds.append({FOLD: "folds", CALL: "calls" if faces_a_bet else "checks", RAISE: "raises" if faces_a_bet else "bets"}[move])
+            if move == RAISE and k not in unknown:
+                wins = round(100 * float(p.f.strength[row]))
+                said = "whyBluff" if k in bluffs else "whyThin" if wins < _weak_below() else "whySure" if wins == 100 else "whyGood"
+                why.append([said, kinds[-1], len(node.history), h["cards"][node.player] == node.board, wins])
         else:
             move = node.actions[int(next(choices) * len(node.actions))]
         folded = node.player if move == FOLD else None
         at = node.children[list(node.actions).index(move)]
     out = {"kinds": kinds, "truth": "noLabel" if unknown else ("bluffedNot", "bluffedOnce", "bluffedMore")[min(2, len(bluffs))],
-           "pens": {pen: _pen_said(rang[pen], bluffs, seen, not unknown) for pen in rang}}
+           "why": [] if unknown else why, "pens": {pen: _pen_said(rang[pen], bluffs, seen, not unknown) for pen in rang}}
     if h["seat"] is None:
         return out
     its, mine = h["cards"][h["seat"]], h["cards"][1 - h["seat"]]

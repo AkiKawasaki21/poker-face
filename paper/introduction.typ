@@ -11,5 +11,6 @@
 - *Why it is not trivial.* In these games a bluff is almost exactly a weak hand plus a bet. A network that holds both already
   holds the answer, so we ask whether there is more.
 - *What we find.* One sentence for each of @answer, @detectors, @ablation and @hiding.
-- *What we do not claim.* Nothing about intent, and nothing about language models. The networks are tiny and the games are toys.
+- *What we do not claim.* Nothing about intent, nothing about language models, and not that networks that copy perfect play
+  carry no signal at all. The networks are tiny and the games are toys.
 - *Your own words.* Why you picked this question.

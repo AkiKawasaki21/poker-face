@@ -59,7 +59,7 @@ const handOf = ({ network, red, seat, cards, board, choices, us }) => {
   const net = nets[network], numbers = us[Symbol.iterator](), chances = choices[Symbol.iterator]();
   const chance = () => numbers.next().value;
   const told = (moves) => ({
-    kinds: moves.map((m) => m.kind), truth: Play.truth(moves),
+    kinds: moves.map((m) => m.kind), truth: Play.truth(moves), why: Play.reasons(moves).map(({ key, kind, round, pair, wins }) => [key, kind, round, pair, wins]),
     pens: Object.fromEntries(["blue", "red"].map((pen) => [pen, { verdict: Play.verdict(moves, pen), counted: Play.counted(Play.NOTHING, moves, pen) }])),
   });
   if (seat === null) return told(Play.itself(net, cards, board, chance, red));

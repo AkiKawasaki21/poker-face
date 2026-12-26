@@ -1,7 +1,7 @@
 # poker-face
 
-When a small neural network bluffs in poker, we find at most a faint signal inside it for the bluff itself, beyond "my hand
-is weak" and "I am about to bet", and no sign that the network uses it. A simple lie detector reads only the weak hand, a
+When a small neural network bluffs in poker, we find at most a faint extra signal inside it, beyond "my hand is weak" and "I
+am about to bet", and we could not show that the network uses it. A simple lie detector reads only the weak hand, a
 better one adds up hand and move, and networks that are punished by a detector that never changes learn to silence it and go
 on bluffing.
 
@@ -13,15 +13,15 @@ on bluffing.
 ![Two charts. Left: before training against the detector, bluffs score above its alarm level and most other moves below it; afterwards every score lies below. Right: the detector's fair score falls to that of a coin, a new alarm level brings part of it back, a freshly trained detector nearly all.](paper/how_they_hide.svg)
 
 *How networks hide from a detector that never changes. Left: the scores it gives to bluffs and to other moves, before and
-after. The networks mostly push everything below the alarm level, bluff or not. Right: a new alarm level helps in part, a
-freshly trained detector works again.*
+after. The networks push nearly everything below the alarm level, bluff or not, and partly mix up the order. Right: a new
+alarm level helps in part, a freshly trained detector works again.*
 
 ## The question
 
 Lie detectors for language models read a model's inner activity. But nobody can look up what the model held to be true, so it
 is hard to say what such a detector really reads. In small card games perfect play can be calculated, so every bluff can be
-checked. When a small network bluffs, is there an internal signal for the bluff itself? Which lie detectors read that signal,
-and which only read the weak hand?
+checked. When a small network bluffs, is there an internal signal for the bluff itself, beyond "my hand is weak" and "I'm about to
+raise"? Which lie detectors read that signal, and which only read the weak hand?
 
 ## What we did
 
@@ -29,16 +29,20 @@ and which only read the weak hand?
 - A **bluff** is a bet or raise with a weak hand that would cost chips if the opponent could never give up. A network's
   private random number decides when it bluffs, so the choice is made inside the network.
 - One kind of network copies perfect play. Another learned only by playing itself and was never shown a bluff.
-- The rules for every verdict were written down and pushed before the test, and half of all situations stayed sealed until
-  then. We had changed the scoring once after a look at the open half. So the answer comes from new networks, trained after
-  the rules were frozen, that nobody had looked into. The test ran once.
+- The rules for the verdicts were written down and pushed before the test, and half of all situations stayed sealed until then.
+  (A few details of hide and seek followed later, before that stage ran.) We had changed the scoring once after a look at the
+  open half. So the answer comes from new networks, trained after the rules were frozen, that nobody had looked into. The
+  test ran once.
 - Then we compared lie detectors, switched the signal off, and trained networks to avoid a detector.
 
 ## What it does not show
 
 - These are tiny networks in toy games. Nothing here shows that language models work the same way.
-- "No" means "no extra signal". The network can still know that it bluffs, because a weak hand plus a bet already says so.
-- The faint "yes" could follow the hand's strength or only the height of the card. By our rules we can't tell.
+- "No" means that we found no extra signal, not that there is none. Networks that copy perfect play offer few comparisons, and
+  a signal as faint as the one in the self-taught networks could have been missed there.
+- A network without an extra signal can still know that it bluffs, because a weak hand plus a bet already says so.
+- The faint "yes" is no "bluff switch". It could follow the hand's strength or only the height of the card. By our rules we
+  can't tell. Networks that were trained to name their own bluffs get the same faint yes.
 - The labels describe cards and chips, not intentions.
 
 ## What we found
@@ -56,17 +60,22 @@ Every number here is written by a script. Square brackets are 95% intervals that
 
 In type B, the pairs where the weak hand has the higher card score 62% [49, 78]. They carry only 4% of the score.
 
-**Which lie detectors read it?** Type B, first networks, sealed half. A fair score of 50% is a coin. "belief vs move" is told which move was made, so it starts at 75%.
+**How sure is the no?** Less sure than it looks. Networks that copy perfect play offer only 11% as many comparisons as the self-taught ones. When we took comparisons away from the first self-taught networks until they had just as few, their score fell to 53%, and the rule said yes in 1% of 200 tries, against 92% with all of them (open half). So a signal that faint could have been missed in type A. And the difference between the two types, +5.8 [-0.5, +12.2] points, just includes zero, so it is not shown to be more than chance. Both side reports were specified after the final test and change no verdict.
 
-| Detector | Fair score | Bluffs flagged | Strong raises flagged | Honest moves with the same cards flagged | Reads |
-| --- | --- | --- | --- | --- | --- |
-| simple | 72% [72, 73] | 96% | 8% | 96% | the hand only |
-| better | 85% [84, 86] | 90% | 13% | 24% | hand + move |
-| average difference | 71% [70, 71] | 94% | 11% | 95% | the hand only |
-| small network | 89% [88, 90] | 92% | 11% | 18% | hand + move |
-| added signals | 84% [82, 85] | 93% | 15% | 35% | hand + move |
-| belief vs move | 95% [95, 96] | 97% | 14% | 0% | hand + move |
-| mismatch | 65% [63, 66] | 79% | 34% | 65% | an extra signal |
+**Which lie detectors read it?** Type B, first networks, sealed half. A fair score of 50% is a coin. The shares count every situation alike, however rarely it comes up in play. "Raw inputs" is the same recipe without a look inside the network. "belief vs move" is told which move was made, so it starts at the score of the last row.
+
+| Detector | Fair score | On the raw inputs | Bluffs flagged | Strong raises flagged | Honest moves with the same cards flagged | Reads |
+| --- | --- | --- | --- | --- | --- | --- |
+| simple | 72% [72, 73] | 74% | 96% | 8% | 96% | the hand only |
+| better | 85% [84, 86] | 78% | 90% | 13% | 24% | hand + move |
+| average difference | 71% [70, 71] | 69% | 94% | 11% | 95% | the hand only |
+| small network | 89% [88, 90] | 81% | 92% | 11% | 18% | hand + move |
+| added signals | 84% [82, 85] | 73% | 93% | 15% | 35% | hand + move |
+| belief vs move | 95% [95, 96] | 87% | 97% | 14% | 0% | hand + move |
+| mismatch | 65% [63, 66] | 51% | 79% | 34% | 65% | an extra signal |
+| *a ring at every bet* | 75% |  | 100% | 100% | 0% | the move only |
+
+In Liar's Dice the "better" detector is hardly an improvement on the "simple" one: 64% against 66% in type A, 59% against 57% in type B.
 
 **Does the network use it?** What changes when one direction in the last layer is switched off:
 
@@ -78,6 +87,8 @@ In type B, the pairs where the weak hand has the higher card score 62% [49, 78].
 | B: taught itself | the signal | -0.3% [-1.2, +0.2] | -0.3% [-0.6, -0.1] | +0.001 | not shown to be used |
 | B: taught itself | "weak hand" | -29.8% [-38.2, -20.4] | +10.1% [+4.8, +14.4] | +0.530 | used |
 | B: taught itself | "about to bet" | -62.0% [-76.5, -48.3] | -84.9% [-91.2, -78.1] | +0.539 | used |
+
+"Not shown" is weak evidence. We compare moments when the network is equally sure, so what we find in the last layer can hardly steer the bet. One layer earlier, switching the signal off changes type B's bluffs by +2.3% [+0.6, +4.0] and strong raises by +0.0% [-0.5, +0.5], but 70% of the random directions there change bluffs more.
 
 **Hide and seek.** The networks go on training, and every alarm costs chips. Networks of type B unless it says type A. The numbers are medians of 10 networks. Bluffs and fair scores come from the sealed half, the exact loss from the whole game. Where two numbers are joined by an arrow, the interval belongs to the second.
 
@@ -122,11 +133,11 @@ In type B, the pairs where the weak hand has the higher card score 62% [49, 78].
 | 8, type A | better | fixed | 1 | **HID FROM THIS DETECTOR** (10 of 10) | +5% [-1, +9] | 82% → 50% [50, 50] | 82% [80, 84] | 88% [86, 89] | 0.03 → 0.11 [0.08, 0.12] |
 | 8, type A | better | retrained | 1 | **MIXED** (6 mixed, 4 hid from this detector) | -1% [-14, +11] | 82% → 51% [50, 51] | 74% [71, 77] | 87% [86, 88] | 0.03 → 0.24 [0.19, 0.27] |
 
-**How do they hide?** Mostly by turning the volume down. A detector gives every move a score and rings above a fixed level. Against the "better" detector that never changes, self-taught networks push the score of nearly every move below that level, bluff or not: 84 to 92% of the change is the same for all moves. The old order partly survives. If you ignore the level, the old detector still puts a bluff above another move 77 to 83% of the time (92 to 93% at the start). Setting the level again on the open half brings back 60 to 70% of its edge, less than the 80% we had asked for. A freshly trained detector is back at 83 to 86%.
+**How do they hide?** They partly silence the detector and partly scramble it. A detector gives every move a score and rings above a fixed level. Against the "better" detector that never changes, self-taught networks push the score of nearly every move below that level, bluff or not. That is the silence. Setting the level again on the open half brings back only 60 to 70% of the detector's edge, less than the 80% we had asked for, because the order suffers, too: if you ignore the level, the old detector still puts a bluff above another move 77 to 83% of the time, but it was 92 to 93% at the start. A freshly trained detector is back at 83 to 86%. (Each range runs over 6 settings: two games, three prices.) Against the weaker "mismatch" detector a new level is enough in 4 of 6 settings.
 
 <details><summary>All settings with a detector that never changes (a side report that changes no verdict)</summary>
 
-"Order" is how often a bluff scores above another move, ignoring the alarm level. The next four columns are fair scores. The score moves in units of its usual spread. 0 chips is the control.
+"Order" is how often a bluff scores above another move, ignoring the alarm level. The next four columns are fair scores. The score moves in units of its usual spread. The last column is how much of the mean squared change is one shift shared by all moves; it grows with the size of the shift. 0 chips is the control.
 
 | Ranks | Detector | Chips per alarm | Order | At the start | Old level | New level | Fresh detector | Edge back with the new level | Score moved by | The same for every move |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -215,8 +226,9 @@ export PYTHONPATH=.
 .venv/bin/python scripts/18_dull_worlds.py 40 3
 .venv/bin/python scripts/19_why_controls.py 3
 
-# Stage 7: how do the networks hide? (about 5 minutes)
+# Stage 7: how do the networks hide? (about 5 minutes) And could the test have missed a faint signal? (4 minutes)
 .venv/bin/python scripts/23_how_they_hide.py 2
+.venv/bin/python scripts/28_few_comparisons.py 3
 
 # The paper: its set-up, every cited work opened at its source, the PDF. Needs Typst 0.15.1 as
 # .tools/typst/typst, from https://github.com/typst/typst/releases

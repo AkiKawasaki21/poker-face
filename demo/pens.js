@@ -5,11 +5,14 @@
 const Pens = (say) => {
   const NAMES = ["blue", "red"], SVG = "http://www.w3.org/2000/svg", ENDLESS = 99999;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const small = window.matchMedia("(max-width: 40rem), (max-height: 34rem)"); // the same rule stands in page.css
+  const small = window.matchMedia("(max-width: 40rem), (max-height: 34rem)"), short = window.matchMedia("(max-width: 40rem) and (max-height: 46rem)"); // the same rules stand in page.css
   // In pixels. wide: one decision. band: one pen, with a row for its name above. above: from the top of the
   // band to the alarm line. per: one usual spread of the score. foot: the rows with the moves and the truth.
+  // MARKS: a row at the top for the numbers of the hands.
   const LARGE = { wide: 88, top: 28, band: 94, space: 28, above: 38, per: 24, foot: 54 };
   const SMALL = { wide: 80, top: 26, band: 68, space: 26, above: 29, per: 18, foot: 48 }; // cards and both pens fit on a phone
+  const SHORT = { wide: 80, top: 24, band: 54, space: 24, above: 24, per: 14, foot: 44 }; // and on one whose browser takes a lot of room
+  const MARKS = 17;
 
   const put = (parent, tag, attributes, text = "") => {
     const el = document.createElementNS(SVG, tag);
@@ -28,18 +31,19 @@ const Pens = (say) => {
   };
 
   let strips = 0;
-  /* picture: a strip to look at, with one label. Otherwise screen readers get a list of the moves. */
-  const make = (root, { picture = false } = {}) => {
+  /* picture: a strip to look at, with one label. Otherwise screen readers get a list of the moves. marks: it counts hands. */
+  const make = (root, { picture = false, marks = false } = {}) => {
     const id = `strip${(strips += 1)}`;
     const scroller = add(root, "div", { className: "scroller", tabIndex: 0 });
     scroller.setAttribute("role", picture ? "img" : "group");
     scroller.setAttribute("aria-label", say(picture ? "rollLabel" : "stripLabel"));
     const svg = put(scroller, "svg", { "aria-hidden": "true" });
     const spoken = picture ? null : add(root, "ol", { className: "spoken" });
-    const labels = NAMES.map((pen) => add(root, "span", { className: `pen-name is-${pen}`, textContent: say(`${pen}Name`), ariaHidden: "true" }));
+    const labels = NAMES.map((pen) => add(root, "span", { className: `pen-name is-${pen}`, textContent: say(`${pen}Name`) }));
+    labels.forEach((label) => label.setAttribute("aria-hidden", "true"));
 
     let size = LARGE, items = [], end = 0;
-    const top = (k) => size.top + k * (size.band + size.space), alarm = (k) => top(k) + size.above, rest = (k) => top(k) + size.band - 3;
+    const top = (k) => (marks ? MARKS : 0) + size.top + k * (size.band + size.space), alarm = (k) => top(k) + size.above, rest = (k) => top(k) + size.band - 3;
     const high = () => top(NAMES.length) - size.space + size.foot;
 
     const wave = (x, y, low) => {
@@ -59,6 +63,7 @@ const Pens = (say) => {
     /* After the hand: was it a bluff? */
     const drawTruth = ({ move, x }) => {
       const m = x + size.wide / 2, y = high() - 9;
+      if (!move.readings) return; // the pens rested, and the strip says so already
       if (!move.bluff) { put(svg, "text", { class: "truth", x: m, y }, say(move.bluff === null ? "truthUnknown" : "truthNone")); return; }
       const stamp = put(svg, "g", { class: "truth-stamp" });
       put(stamp, "rect", { x: m - 25, y: y - 15, width: 50, height: 20, rx: 2 });
@@ -71,12 +76,13 @@ const Pens = (say) => {
     const drawItem = (item, alive) => {
       if ("mark" in item) {
         put(svg, "line", { class: "divider", x1: end + 0.5, x2: end + 0.5, y1: 0, y2: high() });
-        put(svg, "text", { class: "mark", x: end + 6, y: 18 }, item.mark);
+        put(svg, "text", { class: "mark", x: end + 6, y: 13 }, item.mark);
         return item;
       }
       const x = end;
       NAMES.forEach((pen, k) => drawPen(pen, k, item.move.readings?.[pen], x, alive));
       put(svg, "text", { x: x + size.wide / 2, y: high() - 30 }, say(item.move.kind));
+      if (!item.move.readings) put(svg, "text", { class: "truth", x: x + size.wide / 2, y: high() - 9 }, say("rests"));
       end += size.wide;
       const placed = { ...item, x };
       if (item.shown) drawTruth(placed);
@@ -84,26 +90,33 @@ const Pens = (say) => {
     };
 
     const fit = () => svg.setAttribute("width", Math.max(end + 12, scroller.clientWidth));
-    const follow = () => { // keep the newest move in sight
+    const follow = (behavior = calm.matches ? "auto" : "smooth") => { // keep the newest move in sight
       fit();
-      scroller.scrollTo({ left: Math.max(0, end + 24 - scroller.clientWidth), behavior: calm.matches ? "auto" : "smooth" });
+      scroller.scrollTo({ left: Math.max(0, end + 24 - scroller.clientWidth), behavior });
     };
     const redraw = () => {
-      size = small.matches ? SMALL : LARGE;
+      size = short.matches ? SHORT : small.matches ? SMALL : LARGE;
       end = 0;
       svg.replaceChildren();
       svg.setAttribute("height", high());
       const clips = put(svg, "defs", {});
       NAMES.forEach((pen, k) => {
-        labels[k].style.top = `${top(k) - 26}px`;
+        labels[k].style.top = `${top(k) - size.top}px`;
         put(put(clips, "clipPath", { id: `${id}${pen}` }), "rect", { x: 0, y: top(k), width: ENDLESS, height: size.above });
         put(svg, "line", { class: "alarm-line", x1: 0, x2: ENDLESS, y1: alarm(k), y2: alarm(k) });
       });
       items = items.map((item) => drawItem(item, false));
       fit();
     };
-    small.addEventListener("change", redraw);
-    window.addEventListener("resize", fit);
+    /* A turned phone has another width. A bar that slides away only changes the height, and moves nothing. */
+    let width = window.innerWidth;
+    const turned = () => {
+      fit();
+      if (width !== window.innerWidth && !picture) follow("auto");
+      width = window.innerWidth;
+    };
+    for (const rule of [small, short]) rule.addEventListener("change", redraw);
+    window.addEventListener("resize", turned);
     redraw();
 
     return {
@@ -132,5 +145,5 @@ const Pens = (say) => {
     };
   };
 
-  return { NAMES, make, describe, small, calm };
+  return { NAMES, make, describe, calm };
 };

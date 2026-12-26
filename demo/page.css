@@ -166,6 +166,8 @@ main, .mast-words, .roll figcaption, footer { max-width: 92rem; margin-inline: a
   .move:hover:not([aria-disabled="true"]) small { color: #cfd2da; }
 }
 .verdict h3, .tally h3 { font-size: 1.3rem; }
+.verdict h3 + div { margin: 0.5rem 0 1.1rem; }
+.verdict p + p { margin-top: 0.5rem; }
 .verdict dl { display: grid; gap: 0.7rem; margin-top: 0.7rem; }
 .verdict dl > div { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.2rem 0.9rem; align-items: baseline; }
 .verdict dt, .tally th[scope="row"] { font: 600 1.05rem / 1.3 var(--label); }
@@ -180,7 +182,11 @@ main, .mast-words, .roll figcaption, footer { max-width: 92rem; margin-inline: a
 .tally th, .tally td { padding: 0.55rem 0.6rem 0.55rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .tally thead th { border-bottom: 1.5px solid var(--ink); color: var(--soft); font: 500 0.98rem / 1.25 var(--label); vertical-align: bottom; }
 .tally td { font-size: 1.05em; white-space: nowrap; }
-#counted { margin-top: 0.7rem; color: var(--soft); }
+.tally td small { display: block; color: var(--soft); font: 500 0.92rem / 1.3 var(--label); }
+.tally .group th { padding-top: 1.1rem; font: 500 1rem / 1.35 var(--label); color: var(--soft); }
+.tally .group span { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+.tally .group small { display: block; font-size: 0.92rem; }
+#score { margin-top: 0.8rem; }
 .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin-top: 1rem; }
 
 /* ---------- what is behind it ---------- */
@@ -201,8 +207,17 @@ footer::before { content: ""; display: block; width: 7rem; margin-bottom: 1.3rem
   .seat .rank { font-size: 2.1rem; }
   .strip { margin-top: 1rem; }
   .say { min-height: 3.1em; font-size: 1em; }
-  .game { gap: 0.6rem; }
-  .lesson { gap: 1.1rem; }
+  .game { gap: 0.6rem var(--gap); }
+  .lesson { gap: 1.1rem var(--gap); }
+}
+/* a phone whose browser takes a lot of room: lower cards, so that both pens still fit above the buttons */
+@media (max-width: 40rem) and (max-height: 46rem) {
+  .seat .card { aspect-ratio: 4 / 3; grid-auto-flow: column; align-items: center; column-gap: 0.15rem; }
+  .seat .rank { font-size: 1.9rem; }
+  .strip { margin-top: 0.7rem; }
+  .lesson { gap: 0.8rem var(--gap); }
+  .lesson-words h3 { margin: 0.1rem 0 0.35rem; }
+  .lesson-buttons, .console { padding-block: 0.7rem 0.6rem; }
 }
 @media (max-width: 27rem) {
   .tally thead th, .tally th[scope="row"] { font-size: 0.92rem; }

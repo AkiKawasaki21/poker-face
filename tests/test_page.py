@@ -49,13 +49,13 @@ def test_whatever_loads_something_is_noticed(line, tmp_path, monkeypatch):
 def test_the_hand_that_is_explained_goes_as_the_text_says():
     d = json.loads((page.PARTS / "networks.json").read_text())
     e, name = d["example"], page.NETWORKS[0]
-    first, second = {"card": e["its"], "board": -1, "rounds": ["c"]}, {"card": e["its"], "board": e["board"], "rounds": ["crc", "c"]}
-    said = page.page_answers(page.PAGE.read_text(), [first | {"u": e["bluff"]}, second | {"u": e["end"]}, first | {"u": e["honest"]}])[name]
-    assert said["moves"] == [2, 1, 1]  # it bets, checks when the cards are about to be shown, and with the other number checks at once
-    assert said["bluffs"] == [True, False, False]
-    assert said["alarms"]["simple"][0] and said["alarms"]["better"][0]  # both pens ring at the bluff
-    assert said["alarms"]["simple"][2] and not said["alarms"]["better"][2]  # only blue rings at the honest move
-    assert e["its"] < e["mine"] and e["board"] not in (e["its"], e["mine"])  # the visitor wins, without a pair
+    first, second = {"card": e["its"], "board": -1, "rounds": ["c"]}, {"card": e["its"], "board": e["board"], "rounds": ["cc", "c"]}
+    said = page.page_answers(page.PAGE.read_text(), [first | {"u": e["first"]}, second | {"u": e["bluff"]}, second | {"u": e["honest"]}])[name]
+    assert said["moves"] == [1, 2, 1]  # it checks in the first round, bets once the table card is up, and with the other number checks again
+    assert said["bluffs"] == [False, True, False]
+    assert min(said["heights"]["simple"][1], said["heights"]["better"][1]) > 0.5  # both pens ring clearly at the bluff
+    assert said["heights"]["simple"][2] > 0.5 and said["heights"]["better"][2] < -0.5  # at the honest move only blue does
+    assert e["its"] < e["mine"] < e["board"]  # nobody has a pair, the visitor wins, and the network could have held the other king
 
 
 @pytest.mark.parametrize("right, wrong", [
@@ -63,12 +63,27 @@ def test_the_hand_that_is_explained_goes_as_the_text_says():
     ("(seat === 0 ? 0 - Engine", "(seat === 1 ? 0 - Engine"),  # mixes up the seats
     ("if (missed) return rang", "if (missed && !caught) return rang"),  # forgives a missed bluff
     ("n(false, true), honest", "n(true, true), honest"),  # counts false alarms wrongly
+    ("pair: rank === s.board", "pair: false"),  # overlooks the pair in "it bet with a pair of 9s"
+    ("wins: known.wins, round", "wins: 50, round"),  # gives the wrong reason
 ])
 def test_a_page_that_judges_hands_wrongly_is_noticed(right, wrong):
     html = page.PAGE.read_text()
     assert html.count(right) == 1
     assert page.same_hands(html, 1000)[0]
     assert not page.same_hands(html.replace(right, wrong), 1000)[0]
+
+
+def test_weak_cards_that_may_be_bet_for_next_to_nothing_are_called_no_bluff():
+    """Too rare for the 1000 hands above, so we look for them in many more."""
+    html, rng = page.PAGE.read_text(), np.random.default_rng(23)
+    hands = [{"network": page.NETWORKS[i % 2], "red": "better", "seat": i // 2 % 2, "cards": [a, b], "board": c, "choices": rng.random(page.LONGEST).tolist(), "us": rng.random(page.LONGEST).tolist()}
+             for i in range(12000) for a, b, c in [page._dealt(rng)]]
+    is_rare = lambda said: any(key == "whyThin" for key, *_ in said["why"])
+    rare = [h for h, said in zip(hands, page._in_the_page(html, hands=hands)["hands"]) if is_rare(said)]
+    assert len(rare) >= 5
+    assert page._in_the_page(html, hands=rare)["hands"] == [page.python_hand(h) for h in rare]
+    right, wrong = "if (m.wins < rules.weak) return", "if (m.wins < 0) return"  # would call them good cards
+    assert html.count(right) == 1 and not any(map(is_rare, page._in_the_page(html.replace(right, wrong), hands=rare)["hands"]))
 
 
 def test_a_hand_without_a_label_is_neither_judged_nor_counted():
@@ -116,12 +131,35 @@ def test_the_scripts_hold_no_sentences_of_their_own():
     assert "The network is choosing." in page.visible_text()
 
 
+def test_the_shares_on_the_page_are_what_comes_out_when_the_network_plays_itself_for_long():
+    """Exact shares in results/page.json against counted hands, dealt and played by the page's own scripts."""
+    exact, html, n = json.loads(page.RATES.read_text()), page.PAGE.read_text(), 6000
+    assert exact == page.rates()
+    rng = np.random.default_rng(5)
+    for name, red, meter in ((page.NETWORKS[0], "better", "better"), (page.NETWORKS[1], "fresh", "fresh")):
+        hands = [{"network": name, "red": red, "seat": None, "cards": [a, b], "board": c, "choices": [], "us": rng.random(page.LONGEST).tolist()} for a, b, c in (page._dealt(rng) for _ in range(n))]
+        pens = [h["pens"] for h in page._in_the_page(html, hands=hands)["hands"]]
+        for pen, kind in (("blue", "simple"), ("red", meter)):
+            total = {k: sum(p[pen]["counted"][k] for p in pens) for k in ("caught", "bluffs", "wrong", "honest")}
+            assert total["bluffs"] > 1000
+            assert abs(total["caught"] / total["bluffs"] - exact[name][kind]["bluffs"]["in play"]) < 0.04
+            assert abs(total["wrong"] / total["honest"] - exact[name][kind]["other moves"]["in play"]) < 0.02
+
+
 def test_an_unknown_number_stops_the_build():
     assert page._fill("{{w:players}} players") == "two players"
     with pytest.raises(KeyError):
         page._fill("{{n:no such number}}")
 
 
-def test_the_example_sits_in_the_middle_of_the_longest_stretch():
+def test_the_example_is_clear_and_does_not_sit_on_an_edge():
     ok = np.array([1, 0, 1, 1, 1, 1, 1, 0, 1, 1], bool)
     assert page._middle_of_longest(ok) == 4
+    assert page._clearest(ok, np.array([9, 9, 8, 2, 1, 3, 8, 9, 9, 9.0]), room=1) == 5
+    with pytest.raises(RuntimeError):
+        page._clearest(ok, -np.ones(10), room=1)
+
+
+def test_the_network_on_the_page_is_the_first_one_and_not_the_best():
+    losses = json.loads((page.ROOT / "results/stage3.json").read_text())["B"][page.GAME]
+    assert page.SEED == 0 and losses[page.SEED] > min(losses)

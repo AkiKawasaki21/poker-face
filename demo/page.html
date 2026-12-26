@@ -22,7 +22,7 @@
   </div>
   <figure class="roll">
     <div class="strip strip-roll" id="roll"></div>
-    <figcaption>Real readings: the network plays itself. A <span class="stamp">bluff</span> is marked as soon as the cards are shown.</figcaption>
+    <figcaption>Real readings from hands that the network played against itself. A pen above the dashed line rings. The real bluffs are marked: <span class="stamp">bluff</span></figcaption>
   </figure>
 </header>
 
@@ -49,7 +49,7 @@
     <div class="play-head">
       <h2 id="play-title">Your turn</h2>
       <div>
-        <p>Play as many hands as you like. After each hand the cards are shown, and you see which pen was right.</p>
+        <p>Play as many hands as you like. After each hand you see the network's card, whether it bluffed, and which pen was right. Not every hand is as clear as the one above.</p>
         <details class="rules"><summary>The rules in short</summary><ul id="rules"></ul></details>
       </div>
     </div>
@@ -66,46 +66,46 @@
     <div class="game">
       <div class="game-stage" id="game-stage"></div>
       <div class="console">
-        <p class="say"><span id="say" role="status"></span> <span id="turn" role="status"></span></p>
+        <p class="say"><span id="say" role="log"></span> <span id="turn" role="status"></span></p>
         <div class="moves" id="moves" role="group" aria-label="Your moves"></div>
       </div>
       <div class="after" aria-live="polite"><div class="verdict" id="verdict" hidden>
+        <h3>Was it a bluff?</h3>
+        <div id="why"></div>
         <h3>Which pen was right?</h3>
         <dl>
           <div class="pen-blue"><dt></dt><dd></dd></div>
           <div class="pen-red"><dt></dt><dd></dd></div>
         </dl>
-        <p class="rule">A pen is right about a hand if it rings at every bluff and at nothing else.</p>
+        <p class="rule">Both pens were built to ring at every bluff and at nothing else. The blue pen only learned to spot weak cards.</p>
       </div></div>
     </div>
 
     <div class="tally">
       <h3>So far</h3>
-      <table>
-        <thead><tr><th scope="col">Pen</th><th scope="col">Bluffs caught</th><th scope="col">False alarms at honest moves</th></tr></thead>
-        <tbody id="tally">
-          <tr class="pen-blue"><th scope="row">blue, reads the weak hand</th><td></td><td></td></tr>
-          <tr class="pen-red"><th scope="row">red, reads the bluff</th><td></td><td></td></tr>
-        </tbody>
+      <table id="tally">
+        <thead><tr><th scope="col">Pen</th><th scope="col">Bluffs caught</th><th scope="col">False alarms at other moves</th></tr></thead>
       </table>
-      <p id="counted"></p>
-      <p class="quick"><button type="button" class="button ghost" id="quick">Fast-forward {{n:quick}} hands</button> <span>The network plays itself, and the pens keep counting.</span></p>
+      <p id="score"></p>
+      <p class="quick"><button type="button" class="button ghost" id="quick">Fast-forward {{n:quick}} hands</button> <span>A few hands can mislead. Here the network plays itself, and the pens keep counting.</span></p>
     </div>
   </section>
 
   <section class="behind" aria-labelledby="behind-title">
     <h2 id="behind-title">What is behind this</h2>
     <div class="facts">
-      <h3>The blue pen reads the hand</h3>
-      <p>It was trained on bluffs and on bets with strong hands, so for it a bluff and a weak hand are the same thing. Over the self-taught networks we tested it on, it rings at {{n:simple.bluffs}} of the bluffs, but also at {{n:simple.honest}} of the honest moves with the same cards.</p>
-      <h3>The red pen adds up hand and move</h3>
-      <p>It also saw honest moves with weak hands in training. It rings at {{n:better.bluffs}} of the bluffs and at {{n:better.honest}} of those honest moves. In this game a weak hand plus a bet is almost exactly what a bluff is.</p>
-      <h3>Networks can learn to silence it</h3>
-      <p>We trained {{n:frozen.of}} self-taught networks against a red pen that never changes. All of them silenced it and went on bluffing. Mostly they push its whole reading below the line, bluff or not: {{n:how.same}} of the change is the same for every move. A freshly trained pen works again.</p>
-      <h3>Is there a sign of the bluff itself?</h3>
-      <p>That is, something inside beyond "my hand is weak" and "I am about to bet". In networks that copy perfect play we found none. In networks that taught themselves we found a faint one, and no sign that they use it.</p>
+      <h3>The blue pen spots weak cards</h3>
+      <p>It learned from bluffs and from bets with strong cards. There, every bluff came with weak cards, so it learned to spot weak cards. Over the self-taught networks we tested it on, it rings at {{n:simple.bluffs}} of the bluffs. But it also rings at {{n:simple.honest}} of the checks, calls and folds with the same cards.</p>
+      <h3>The red pen looks at the cards and the move</h3>
+      <p>It also learned from checks, calls and folds with weak cards. It rings at {{n:better.bluffs}} of the bluffs, and at {{n:better.honest}} of those other moves. In this game, weak cards plus a bet are almost exactly what a bluff is.</p>
+      <h3>Why your table looks different</h3>
+      <p>These shares count every situation in the game once, however rare it is. In your table the common ones count more, and there this network is harder to read. When it plays itself for long, the red pen catches {{n:page.red.bluffs}} of its bluffs and the blue pen {{n:page.blue.bluffs}}. Their false alarms are at {{n:page.red.other}} and {{n:page.blue.other}} of all other moves.</p>
+      <h3>Networks can learn to silence the red pen</h3>
+      <p>We let {{n:frozen.networks}} self-taught networks train against a red pen that never changes, at {{w:prices}} different prices per ring. At every price, all of them silenced it and went on bluffing. They push nearly every reading below the line, bluff or not, and partly mix up the order. A freshly trained pen works again.</p>
+      <h3>Is there more inside than that?</h3>
+      <p>We also asked whether anything inside says more than "my cards are weak" and "I am about to bet". In networks that taught themselves, like this one, we found a faint sign, but could not show that they use it. In networks that were trained to copy perfect play we found none. There our test could have missed a faint one.</p>
       <h3>What this does not show</h3>
-      <p>This is a tiny network in a toy game, the first of our {{w:networks}} and not the best one. The pens read activity, not intentions. Nothing here shows that the same holds for chatbots.</p>
+      <p>This is a tiny network in a toy game. It is the first one we trained for this deck, not the best one. The pens read activity, not intentions. Nothing here shows that the same holds for chatbots.</p>
     </div>
     <p class="more"><a class="button" href="paper.pdf">Read the paper</a> <a class="quiet-link" href="https://github.com/AkiKawasaki21/poker-face">Code, results and the log of what failed</a></p>
   </section>
@@ -123,6 +123,14 @@
     <figure class="seat" data-seat="mine"><div class="card"></div><figcaption><span>you</span><span class="paid"></span></figcaption></figure>
   </div>
   <div class="strip"></div>
+</template>
+
+<template id="group">
+  <tbody>
+    <tr class="group"><th scope="rowgroup" colspan="3"><span></span> <small></small></th></tr>
+    <tr class="pen-blue"><th scope="row"></th><td></td><td></td></tr>
+    <tr class="pen-red"><th scope="row"></th><td></td><td></td></tr>
+  </tbody>
 </template>
 
 <script type="application/json" id="texts">[[texts]]</script>

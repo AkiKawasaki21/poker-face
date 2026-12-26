@@ -439,3 +439,18 @@ practice game with 6 ranks, before stage 6 ran on any network of the study.
       move, measured in its usual spread at the start? How much of that is the same for every move? How much did the
       gap between bluffs and other moves shrink? Does the move come from units that raise the score or from units that
       lower it? And how closely does a fresh detector's score follow the old one?
+
+**26 December 2026, stage 7, after a strict review of the paper.** A fresh Claude agent attacked the finished paper. Its main
+point: type A offers far fewer comparisons than type B, and we never compared the two types with each other.
+
+29. **Could the test have missed it in type A?** Two side reports, written down here before they were run. They change no
+    verdict, only the words around it. Nothing looks inside a network on the sealed half again, and the final test is not
+    repeated.
+    - *Difference.* From the stored points of the final test, new networks: the score of type B minus the score of type A, with
+      the same spots drawn for both and a 97.5% interval. If it includes zero, we say that the types are not shown to differ.
+      (The reviewer's own estimate from the published numbers was about -0.6 to +12 points.)
+    - *Few comparisons.* First networks, open half only. From every type B network, hands are taken away at random until it has
+      no more comparisons than the type A network with the same seed. Then the test runs as in stage 4 on the open half, with
+      all controls, and the full rule decides. This is repeated, each time with other hands and with spots and networks drawn
+      again. With all comparisons a faint yes came out in 92% of such tries. If it now comes out in less than 80%, the bar of
+      section 7 for planted signals, we say that a signal as faint as type B's could have been missed in type A.

@@ -17,7 +17,7 @@ const Hands = (D) => {
     const { move, activity } = Engine.decide(rules, net, s, rank, u), known = Engine.label(rules, net, D.spots, s, rank);
     const canRaise = Engine.legal(rules, s).includes(RAISE), read = (meter) => Engine.reading(net.meters[meter], activity);
     return {
-      move, kind: nameOf(s, move), wins: known.wins,
+      move, kind: nameOf(s, move), wins: known.wins, round: s.rounds.length, pair: rank === s.board,
       readings: canRaise ? { blue: read("simple"), red: read(redMeter) } : null,
       bluff: canRaise ? known.bluff && (move === RAISE) : false,
     };
@@ -64,6 +64,12 @@ const Hands = (D) => {
     if (!isJudged(moves)) return "noLabel";
     return ["bluffedNot", "bluffedOnce", "bluffedMore"][Math.min(2, moves.filter((m) => m.bluff).length)];
   };
+  /* One reason for each bet or raise of the network. Weak cards that may be bet for next to nothing are no bluff. */
+  const reasons = (moves) => (isJudged(moves) ? moves.filter((m) => m.move === RAISE) : []).map((m) => {
+    if (m.bluff) return { ...m, key: "whyBluff" };
+    if (m.wins < rules.weak) return { ...m, key: "whyThin" };
+    return { ...m, key: m.wins === 100 ? "whySure" : "whyGood" };
+  });
   /* A pen is right about a hand if it rings at every bluff and at nothing else. */
   const verdict = (moves, pen) => {
     if (!isJudged(moves)) return "notJudged";
@@ -82,5 +88,5 @@ const Hands = (D) => {
     return { caught: before.caught + n(true, true), bluffs: before.bluffs + n(true), wrong: before.wrong + n(false, true), honest: before.honest + n(false) };
   };
 
-  return { choose, begin, next, turnUp, visitor, network, itself, won, ending, truth, verdict, counted, NOTHING };
+  return { choose, begin, next, turnUp, visitor, network, itself, won, ending, truth, reasons, verdict, counted, NOTHING };
 };

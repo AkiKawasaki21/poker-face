@@ -10,12 +10,12 @@
 
   const $ = (id) => document.getElementById(id);
   const say = (key, values = {}) => TEXTS[key].replace(/\{([a-z]+)\}/g, (_, k) => values[k]);
-  const rankName = (r) => TEXTS[`rank${RANKS[r]}`] ?? RANKS[r];
+  const rankName = (r) => TEXTS[`rank${RANKS[r]}`] ?? RANKS[r], cardsOf = (r, pair) => say(pair ? "aPair" : "oneCard", { rank: rankName(r) });
   const chips = (n) => say(n === 1 ? "chip" : "chips", { n });
   const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
   const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
   const add = (parent, tag, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
-  const { NAMES: PENS, make: makeStrip, describe, small, calm } = Pens(say);
+  const { NAMES: PENS, make: makeStrip, describe, calm } = Pens(say);
   // Switched off, but still there for the keyboard: a disabled button would lose its place.
   const isOff = (button) => button.getAttribute("aria-disabled") === "true", setOff = (button, off) => button.setAttribute("aria-disabled", String(off));
   const onPress = (button, go) => button.addEventListener("click", () => { if (!isOff(button)) go(); });
@@ -45,11 +45,15 @@
     if (before && state !== "none" && !calm.matches) el.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 340, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   };
 
-  const makeStage = (root) => {
+  const makeStage = (root, options) => {
     root.append($("stage").content.cloneNode(true));
     const seat = (name) => root.querySelector(`[data-seat="${name}"]`);
     return {
-      strip: makeStrip(root.querySelector(".strip")),
+      strip: makeStrip(root.querySelector(".strip"), options),
+      clear: () => ["its", "table", "mine"].forEach((name) => {
+        showCard(seat(name).querySelector(".card"), null, "none");
+        seat(name).querySelector(".paid").textContent = "";
+      }),
       show: ({ its, mine, table, itsUp = false, paid }) => {
         showCard(seat("its").querySelector(".card"), its, itsUp ? "up" : "down");
         showCard(seat("mine").querySelector(".card"), mine, "up");
@@ -59,6 +63,17 @@
         seat("table").querySelector(".paid").textContent = say("pot", { n: paid.its + paid.mine });
       },
     };
+  };
+
+  /* Where the buttons stick to the bottom of the screen, the cards and the pens may have left the view, or lie behind the
+     buttons. top: what has to be in view, down to the chart in it. */
+  const sticks = (bar) => getComputedStyle(bar).position === "sticky";
+  const bringIntoView = (top, stage, buttons) => {
+    if (!sticks(buttons)) return;
+    const chart = stage.querySelector(".strip").getBoundingClientRect(), behavior = calm.matches ? "auto" : "smooth";
+    const hiddenBelow = chart.bottom - buttons.getBoundingClientRect().top + 4, above = top.getBoundingClientRect().top;
+    if (above < 0) top.scrollIntoView({ block: "start", behavior });
+    else if (chart.height && hiddenBelow > 0) window.scrollBy({ top: Math.min(above, hiddenBelow), behavior }); // but never past the top
   };
 
   /* A whole hand of the network against itself. */
@@ -99,19 +114,20 @@
     for (let i = 0; i < RANKS.length * SUITS.length; i += 1) showCard(add(deck, "div", { className: "card" }), Math.floor(i / RANKS.length) + (i % RANKS.length) * SUITS.length, "up");
     $("lesson-stage").prepend(deck);
 
-    const dealt = Play.begin(1, e.mine, e.its, e.board), checked = Play.visitor(dealt, CALL), bet = Play.network(checked, net, e.bluff, "better");
-    const called = Play.turnUp(Play.visitor(bet, CALL)), over = Play.network(Play.visitor(called, CALL), net, e.end, "better"), again = Play.network(checked, net, e.honest, "better");
-    const words = { low: RANKS[0], high: rankName(RANKS.length - 1), mine: rankName(e.mine), its: rankName(e.its), bet: RULES.bets[0], wins: bet.moves[0].wins, chips: Play.won(over) };
+    const dealt = Play.begin(1, e.mine, e.its, e.board), passed = Play.network(Play.visitor(dealt, CALL), net, e.first, "better"), opened = Play.turnUp(passed), checked = Play.visitor(opened, CALL);
+    const bet = Play.network(checked, net, e.bluff, "better"), over = Play.visitor(bet, CALL), again = Play.network(checked, net, e.honest, "better");
+    const words = { low: RANKS[0], high: rankName(RANKS.length - 1), mine: rankName(e.mine), its: rankName(e.its), table: rankName(e.board), bet: chips(RULES.bets[1]), wins: bet.moves[1].wins, chips: chips(Play.won(over)) };
     const steps = [
       { key: "Deck", deck: true },
       { key: "Deal", hand: dealt },
-      { key: "Bet", hand: bet, silent: true },
-      { key: "Pens", hand: bet },
-      { key: "Call", hand: called, table },
-      { key: "Show", hand: over, table, up: true },
-      { key: "Again", hand: again, up: true, anew: true },
+      { key: "First", hand: passed },
+      { key: "Table", hand: opened, table },
+      { key: "Bet", hand: bet, table },
+      { key: "Pens", hand: bet, table, pens: true },
+      { key: "Show", hand: over, table, up: true, pens: true },
+      { key: "Again", hand: again, table, up: true, pens: true, anew: true },
     ];
-    const drawn = (step) => (step.silent || step.deck ? [] : step.hand.moves);
+    const drawn = (step) => (step.pens ? step.hand.moves.slice(1) : []); // the pens come in with the bet
     let at = 0;
     const render = (alive) => {
       const step = steps[at], before = at > 0 ? drawn(steps[at - 1]).length : 0;
@@ -129,13 +145,14 @@
       drawn(step).forEach((m, i) => stage.strip.add(m, alive && (step.anew || i >= before)));
       if (step.up) stage.strip.reveal(drawn(step).length);
     };
-    const move = (by) => { at += by; render(by > 0); };
+    const move = (by) => { at += by; render(by > 0); bringIntoView($("step-title"), $("lesson-stage"), document.querySelector(".lesson-buttons")); };
     onPress($("step-back"), () => move(-1));
     onPress($("step-next"), () => {
       if (at < steps.length - 1) { move(1); return; }
       $("play").scrollIntoView();
       $("play").focus({ preventScroll: true });
     });
+    document.querySelector('a[href="#learn"]').addEventListener("click", () => { at = 0; render(false); }); // whoever comes back wants to see it again
     render(false);
   };
 
@@ -145,133 +162,181 @@
   const NO_COUNT = { own: 0, quick: 0, up: 0, blue: Play.NOTHING, red: Play.NOTHING };
   const counted = (tally, moves) => ({ ...tally, blue: Play.counted(tally.blue, moves, "blue"), red: Play.counted(tally.red, moves, "red") });
 
-  const game = () => {
-    const stage = makeStage($("game-stage"));
-    // cards: what lies on the table. hand: the course of the hand, in ranks. tallies: one per network and red pen.
-    let hiding = false, fresh = false, hands = 0, run = 0, cards = null, hand = null, tallies = {};
-    const net = () => NETS[hiding ? HIDING : TAUGHT], redMeter = () => (hiding && fresh ? "fresh" : "better");
-    const which = () => `${hiding}${fresh}`, tally = () => tallies[which()] ?? NO_COUNT;
-    /* What happened, and what comes next. Only what changes is written, so that it is read out once. */
-    const tell = (happened, comes = "") => Object.entries({ say: happened, turn: comes }).forEach(([id, text]) => { if ($(id).textContent !== text) $(id).textContent = text; });
+  const SETUPS = ["taught", "hiding", "fresh"], GROUPS = { taught: "groupTaught", hiding: "groupHiding", fresh: "groupFresh" };
+  const HELP = { taught: "helpFirst", hiding: "helpHiding", fresh: "helpFresh" };
 
-    const showTable = () => {
+  const game = () => {
+    const stage = makeStage($("game-stage"), { marks: true });
+    // setup: which network and which red pen. cards: what lies on the table. hand: the course of the hand, in ranks.
+    let setup = "taught", hands = 0, run = 0, cards = null, hand = null, tallies = {};
+    let playing = false; // has the visitor pressed anything? Before that the page never scrolls by itself
+    const net = () => NETS[setup === "taught" ? TAUGHT : HIDING], redMeter = () => (setup === "fresh" ? "fresh" : "better");
+    const tallyOf = (which) => tallies[which] ?? NO_COUNT, tally = () => tallyOf(setup);
+    /* What has happened since the visitor's last press stays on the screen. New lines are added, so that only they are read out. */
+    const tell = (text) => add($("say"), "span", { textContent: `${text} ` }), hush = () => $("say").replaceChildren();
+    const comes = (text) => { if ($("turn").textContent !== text) $("turn").textContent = text; };
+    const inView = () => { if (playing) bringIntoView($("game-stage"), $("game-stage"), document.querySelector(".console")); };
+
+    /* open: only when the hand is told and counted does the network's card turn up. */
+    const showTable = (open = false) => {
       const { s, seat } = hand;
-      stage.show({ ...cards, table: s.board < 0 ? null : cards.table, itsUp: s.over, paid: { its: s.pot[seat], mine: s.pot[1 - seat] } });
+      stage.show({ ...cards, table: s.board < 0 ? null : cards.table, itsUp: open, paid: { its: s.pot[seat], mine: s.pot[1 - seat] } });
+    };
+
+    /* One part of the table for each network and red pen that was played, so that they can be compared. */
+    const count = (n) => say(n === 1 ? "countHand" : "countHands", { n });
+    const parts = Object.fromEntries(SETUPS.map((which) => {
+      const part = $("group").content.cloneNode(true).querySelector("tbody");
+      part.querySelector(".group span").textContent = say(GROUPS[which]);
+      PENS.forEach((pen) => { part.querySelector(`.pen-${pen} th`).textContent = say(which === "fresh" && pen === "red" ? "newRed" : pen); });
+      return [which, $("tally").appendChild(part)];
+    }));
+    const showShare = (cell, a, b) => {
+      cell.replaceChildren(b ? say("share", { n: Math.round((100 * a) / b) }) : "\u2013");
+      if (b) add(cell, "small", { textContent: say("ofCount", { a, b }) });
     };
     const showTally = () => {
-      const t = tally(), { rows } = $("tally"), empty = !t.own && !t.quick;
-      PENS.forEach((pen, k) => {
-        const c = t[pen], cells = rows[k].querySelectorAll("td"), of = (a, b) => (empty ? "\u2013" : say("ofCount", { a, b }));
-        [of(c.caught, c.bluffs), of(c.wrong, c.honest)].forEach((text, i) => { cells[i].textContent = text; });
+      SETUPS.forEach((which) => {
+        const t = tallyOf(which), part = parts[which];
+        part.hidden = which !== setup && !t.own && !t.quick;
+        part.querySelector(".group small").textContent = say(which === setup ? "countedNow" : "counted", { own: count(t.own), quick: count(t.quick) });
+        PENS.forEach((pen) => {
+          const c = t[pen], [caught, wrong] = part.querySelectorAll(`.pen-${pen} td`);
+          showShare(caught, c.caught, c.bluffs);
+          showShare(wrong, c.wrong, c.honest);
+        });
       });
-      const some = (n) => say(n === 1 ? "countHand" : "countHands", { n });
-      const score = t.up > 0 ? say("score", { n: chips(t.up) }) : t.up < 0 ? say("scoreDown", { n: chips(-t.up) }) : say("scoreEven");
-      $("counted").textContent = empty ? say("emptyTally") : [say("counted", { own: some(t.own), quick: some(t.quick) }), t.own ? score : ""].join(" ");
+      const all = SETUPS.map(tallyOf), own = all.reduce((n, t) => n + t.own, 0), up = all.reduce((n, t) => n + t.up, 0);
+      const key = up > 0 ? "score" : up < 0 ? "scoreDown" : "scoreEven";
+      $("score").textContent = own ? say(key, { n: chips(Math.abs(up)), hands: count(own) }) : say("scoreNone");
     };
 
-    /* Buttons under the text. The keyboard stays where it was. */
+    /* Buttons under the text. The keyboard stays there, on the button marked as first. */
     const offer = (list) => {
       const had = $("moves").contains(document.activeElement), since = performance.now();
-      $("moves").replaceChildren(...list.map(({ text, hint, main, go }) => {
+      const buttons = list.map(({ text, hint, main, go }) => {
         const b = Object.assign(document.createElement("button"), { type: "button", className: main ? "move main" : "move" });
         b.append(text, Object.assign(document.createElement("small"), { textContent: hint }));
         onPress(b, () => { if (performance.now() - since > SETTLE) go(); });
         return b;
-      }));
-      if (had) $("moves").querySelector("button").focus({ preventScroll: true });
+      });
+      $("moves").replaceChildren(...buttons);
+      if (had) buttons[Math.max(0, list.findIndex((x) => x.first))].focus({ preventScroll: true });
     };
     $("moves").addEventListener("keydown", (event) => { if (event.repeat) event.preventDefault(); }); // a held key is one press
     const wait = () => $("moves").querySelectorAll("button").forEach((b) => setOff(b, true));
     const offerMoves = () => {
-      const { s } = hand, size = RULES.bets[s.rounds.length - 1], owed = Math.abs(s.pot[0] - s.pot[1]);
-      const pick = (move) => () => { hand = Play.visitor(hand, move); wait(); showTable(); bringIntoView(); go(""); };
+      const { s } = hand, owed = Math.abs(s.pot[0] - s.pot[1]), more = owed + RULES.bets[s.rounds.length - 1];
+      const pick = (move) => () => { playing = true; hand = Play.visitor(hand, move); hush(); wait(); showTable(); inView(); go(); };
       offer(Engine.legal(RULES, s).map((move) => {
         if (move === FOLD) return { text: say("fold"), hint: say("foldHint"), go: pick(move) };
-        if (move === CALL) return { text: s.facing ? say("call", { n: owed }) : say("check"), hint: say(s.facing ? "callHint" : "checkHint"), go: pick(move) };
-        return { text: say(s.facing ? "raise" : "bet", { n: size }), hint: say(s.facing ? "raiseHint" : "betHint"), go: pick(move) };
+        if (move === CALL) return { text: say(s.facing ? "call" : "check"), hint: s.facing ? say("callHint", { n: chips(owed) }) : say("checkHint"), first: true, go: pick(move) };
+        return { text: say(s.facing ? "raise" : "bet"), hint: say(s.facing ? "raiseHint" : "betHint", { n: chips(more) }), go: pick(move) };
       }));
     };
 
-    /* On a small screen the chart may lie behind the buttons. Then the table moves to the top. */
-    const bringIntoView = () => {
-      const chart = $("game-stage").querySelector(".strip").getBoundingClientRect(), buttons = document.querySelector(".console").getBoundingClientRect();
-      if (small.matches && chart.bottom > buttons.top + 4) $("game-stage").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
-    };
-
     /* Go on until it is the visitor's turn or the hand is over. run: a newer hand stops an older one. */
-    const go = async (before) => {
+    const go = async () => {
       const mineToRun = (run += 1), late = () => mineToRun !== run;
-      let line = before;
       for (;;) {
         const next = Play.next(hand);
         if (next === "over") { finish(); return; }
-        if (next === "visitor") { tell(line, say("yourTurn")); offerMoves(); return; }
-        tell(line, next === "network" ? say("thinking") : "");
+        if (next === "visitor") { comes(say("yourTurn")); offerMoves(); inView(); return; }
+        comes(next === "network" ? say("thinking") : "");
         await pause(next === "network" ? 700 : 450);
         if (late()) return;
         if (next === "table") {
           hand = Play.turnUp(hand);
-          line = say("tableCard", { table: rankName(hand.table), who: say(hand.table === hand.mine ? "pairYou" : "pairNo") });
+          tell(say("tableCard", { table: rankName(hand.table), who: say(hand.table === hand.mine ? "pairYou" : "pairNo") }));
         } else {
           const size = RULES.bets[hand.s.rounds.length - 1];
           hand = Play.network(hand, net(), random(), redMeter());
           const made = hand.moves[hand.moves.length - 1];
           stage.strip.add(made);
-          line = [say(`did_${made.kind}`, { n: chips(size) }), describe(made.readings)].join(" ");
+          tell([say(`did_${made.kind}`, { n: chips(size) }), describe(made.readings)].join(" "));
+          comes("");
         }
         showTable();
-        tell(line);
         await pause(700);
         if (late()) return;
       }
     };
 
+    /* Why it was a bluff or not, bet by bet. */
+    const explain = (moves) => {
+      const lines = Play.reasons(moves).map((m) => say(m.key, { when: say(m.round === 1 ? "beforeTable" : "afterTable"), did: say(`past_${m.kind}`, { hand: cardsOf(hand.its, m.pair) }), act: say(`act_${m.kind}`), wins: m.wins }));
+      const truth = Play.truth(moves), other = truth === "noLabel" ? say("noLabel") : say("whyQuiet");
+      $("why").replaceChildren();
+      (lines.length ? lines : [other]).forEach((textContent) => add($("why"), "p", { textContent }));
+    };
     const finish = () => {
-      const { moves } = hand, won = Play.won(hand), words = { mine: rankName(hand.mine), its: rankName(hand.its), n: chips(Math.abs(won)) };
-      showTable();
+      const { moves, s } = hand, won = Play.won(hand), words = { mine: rankName(hand.mine), its: rankName(hand.its), hand: cardsOf(hand.its, hand.its === s.board), n: chips(Math.abs(won)) };
+      showTable(true);
       stage.strip.reveal(moves.length);
+      comes("");
       tell([say(Play.ending(hand), words), say(Play.truth(moves))].join(" "));
+      explain(moves);
       PENS.forEach((pen) => {
         const row = $("verdict").querySelector(`.pen-${pen}`);
-        row.querySelector("dt").textContent = say(pen);
+        row.querySelector("dt").textContent = say(setup === "fresh" && pen === "red" ? "newRed" : pen);
         row.querySelector("dd").textContent = say(Play.verdict(moves, pen));
       });
       $("verdict").hidden = false;
-      tallies = { ...tallies, [which()]: { ...counted(tally(), moves), own: tally().own + 1, up: tally().up + won } };
+      tallies = { ...tallies, [setup]: { ...counted(tally(), moves), own: tally().own + 1, up: tally().up + won } };
       showTally();
       offer([{ text: say("next"), hint: say("nextHint"), main: true, go: deal }]);
+      inView();
     };
 
-    const deal = () => {
+    const start = () => {
       const take = shuffled(random);
       hands += 1;
       cards = { mine: take(), its: take(), table: take() };
       hand = Play.begin(hands % 2, rankOf(cards.mine), rankOf(cards.its), rankOf(cards.table));
       $("verdict").hidden = true;
-      if (!stage.strip.isEmpty()) stage.strip.mark(say("handMark", { n: hands }));
+      stage.strip.mark(say("handMark", { n: hands }));
       showTable();
       wait();
-      go(say(Play.next(hand) === "visitor" ? "youStart" : "itStarts", { mine: rankName(hand.mine) }));
+      hush();
+      tell(say(Play.next(hand) === "visitor" ? "youStart" : "itStarts", { mine: rankName(hand.mine) }));
+      go();
     };
+    const deal = () => { playing = true; start(); inView(); };
 
-    const change = () => {
-      $("hiding").setAttribute("aria-checked", String(hiding));
-      $("hiding-help").textContent = say(!hiding ? "helpFirst" : fresh ? "helpFresh" : "helpHiding");
-      $("fresh").hidden = !hiding;
-      $("fresh").textContent = say(fresh ? "freshOff" : "freshOn");
-      stage.strip.clear();
+    const show = () => {
+      $("hiding").setAttribute("aria-checked", String(setup !== "taught"));
+      $("hiding-help").textContent = say(HELP[setup]);
+      $("fresh").hidden = setup === "taught";
+      $("fresh").textContent = say(setup === "fresh" ? "freshOff" : "freshOn");
       showTally();
     };
-    onPress($("hiding"), () => { hiding = !hiding; fresh = false; change(); deal(); });
-    onPress($("fresh"), () => { fresh = !fresh; change(); deal(); });
+    /* Another network or another red pen: the running hand is dropped, and nothing starts before the visitor says so. */
+    const change = (to, news) => {
+      const dropped = hand !== null && $("verdict").hidden; // a hand counts from the moment its verdict is there
+      run += 1;
+      hand = null;
+      setup = to;
+      show();
+      stage.clear();
+      stage.strip.clear();
+      $("verdict").hidden = true;
+      hush();
+      tell(dropped ? `${say(news)} ${say("dropped")}` : say(news));
+      comes("");
+      offer([{ text: say("deal"), hint: say("dealHint"), main: true, go: deal }]);
+      const bar = document.querySelector(".console"), below = bar.getBoundingClientRect().bottom - window.innerHeight; // the new button may lie under the edge
+      if (sticks(bar) && below > 0) window.scrollBy({ top: Math.min(below, $("hiding").getBoundingClientRect().top), behavior: calm.matches ? "auto" : "smooth" });
+    };
+    onPress($("hiding"), () => (setup === "taught" ? change("hiding", "newOpponent") : change("taught", "oldOpponent")));
+    onPress($("fresh"), () => (setup === "hiding" ? change("fresh", "newPen") : change("hiding", "oldPen")));
     onPress($("quick"), () => {
       let t = tally();
       for (let i = 0; i < QUICK; i += 1) t = counted(t, itself(net(), redMeter(), random));
-      tallies = { ...tallies, [which()]: { ...t, quick: t.quick + QUICK } };
+      tallies = { ...tallies, [setup]: { ...t, quick: t.quick + QUICK } };
       showTally();
     });
-    change();
-    deal();
+    show();
+    start();
   };
 
   /* The tab's icon is drawn here. Without one, a browser would ask the server for it. */
@@ -280,7 +345,7 @@
   add(document.head, "link", { rel: "icon", href: `data:image/svg+xml,${encodeURIComponent(icon)}` });
 
   const values = { low: RANKS[0], high: rankName(RANKS.length - 1), first: RULES.bets[0], second: RULES.bets[1], most: RULES.maxRaises };
-  for (const key of ["ruleDeck", "ruleDeal", "ruleBets", "ruleWin"]) add($("rules"), "li", { textContent: say(key, values) });
+  for (const key of ["ruleDeck", "ruleDeal", "ruleMoves", "ruleBets", "ruleWin", "ruleBluff"]) add($("rules"), "li", { textContent: say(key, values) });
   unroll();
   lesson();
   game();

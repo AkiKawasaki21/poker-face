@@ -74,6 +74,19 @@ def how_they_hide(check) -> None:
     check("EXPLAIN.md says how they hide", "alarm level" in text and "How they hide" in text)
 
 
+def few_comparisons(check) -> None:
+    """Could the test have missed a faint signal in type A? (PLAN.md, section 13, item 29)"""
+    from stage7 import few_comparisons as few, paper as p
+    from pokerface.study import REAL
+    r = load("results/few_comparisons.json")
+    again = few.difference(*([few.stored(kind, g) for g in REAL.games] for kind in ("A", "B")))
+    check("type B minus type A comes from the stored points of the final test", all(r["difference"][k] == again[k] for k in again) and has_interval(again), f"{100 * again['score']:+.1f} [{100 * again['low']:+.1f}, {100 * again['high']:+.1f}] points")
+    f, missed = r["few comparisons"], r["few comparisons"]["could have been missed"]
+    check("the words follow the rule that was written down first", missed == (f["a yes"] < 0.8) and f["tries"] >= 200, f"a yes in {100 * f['a yes']:.0f}% of {f['tries']} tries")
+    told = {name: " ".join(text.split()) for name, text in (("the paper", p.pdf_text(p.PDF)), ("README.md", (ROOT / "README.md").read_text()), ("EXPLAIN.md", (ROOT / "EXPLAIN.md").read_text()))}
+    check("the paper, README.md and EXPLAIN.md say that a faint signal could have been missed", all("missed" in t for t in told.values()) if missed else True)
+
+
 def typed_numbers(text: str, allowed: str) -> list:
     """Numbers that stand in the text itself and don't come from a script. allowed: what is taken out first."""
     rest = re.sub(allowed, " ", text, flags=re.S | re.M)
@@ -176,7 +189,7 @@ def personal(check, told: str) -> None:
 
 
 def run(check) -> None:
-    for part in (same_verdicts, how_they_hide, paper, references, page, release):
+    for part in (same_verdicts, how_they_hide, few_comparisons, paper, references, page, release):
         print(f"  {part.__name__.replace('_', ' ')}")
         try:
             part(check)

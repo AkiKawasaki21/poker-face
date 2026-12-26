@@ -1,7 +1,7 @@
 # Related work
 
 **Has someone already answered our question? No, as far as I could find.** Nobody I found asks whether a network that plays a
-*solved* game with hidden cards carries a signal for the bluff itself, separate from "my hand is weak" and "I'm about to raise".
+*solved* game with hidden cards carries a signal for its bluffs that goes beyond "my hand is weak" and "I'm about to raise".
 
 **But each half of our story has neighbours.**
 
@@ -48,7 +48,7 @@ Last searched: 26 December 2026. "Full" means the whole text was read, by me or 
 |---|---|
 | **Alignment via training against probes**, [2609.38645](https://arxiv.org/abs/2609.38645) (full) | **Closest on how networks hide.** Shows in figures that a frozen probe is evaded because the scores of both classes shift across its boundary. Probes that are updated during training improve the behavior instead. |
 | **Probe-based fine-tuning**, [2510.21531](https://arxiv.org/abs/2510.21531) (full) | Suggested the same shift a year earlier, without a number. |
-| **RL-Obfuscation**, [2506.14261](https://arxiv.org/abs/2506.14261) (full) | Language models learn to evade frozen probes that average over tokens. Probes with attention hold. |
+| **RL-Obfuscation**, [2506.14261](https://arxiv.org/abs/2506.14261) (full) | Language models learn to evade frozen probes that average over tokens, from a reward alone, without gradients through the probe. Probes with attention hold. The Obfuscation Atlas above saw no such hiding from a reward alone, so that point is open. |
 | **Neural Chameleons**, [2512.11949](https://arxiv.org/abs/2512.11949) (full) | Models learn to silence whichever probe a trigger names, even ones trained later. Here one shift for everything is no way out, because other alarms must stay on. |
 | **Evading monitors from feedback alone**, [2609.36490](https://arxiv.org/abs/2609.36490) (full) | A monitor trained again on normal activations is still evaded. One trained on labelled evasions works. Ours works because the solved game gives us the labels. |
 | **How robust are activation probes?**, [2612.33942](https://arxiv.org/abs/2612.33942), **obfuscated activations**, [2412.09565](https://arxiv.org/abs/2412.09565) (both full), and a [toy model](https://www.lesswrong.com/posts/a5hkSyi9JDjkMdNBa/toy-model-of-activation-obfuscation) (full) | Evasion can also succeed against probes that learn again. |
@@ -57,13 +57,13 @@ Last searched: 26 December 2026. "Full" means the whole text was read, by me or 
 
 ## What we add
 
-1. **The question.** A signal for the bluff itself, tested so that adding up "weak hand" and "about to bet" can't pass.
+1. **The question.** A signal beyond the weak hand and the bet, tested so that adding up the two can't pass.
 2. **An exact answer key in a game with hidden cards.** Hand strength, perfect odds, and what each bluff is worth.
 3. **The network makes the choice itself.** Same cards, same betting; only a private number differs, and we control it.
 4. **Networks never shown a bluff** (type B), next to networks that copy perfect play (type A).
 5. **A price in chips** for removing the signal, for stopping bluffing, and for hiding.
-6. **How much of the hiding is a shift** (84 to 92% of the change), what is left of the order, and what a new alarm level brings back.
-   The shift itself was known.
+6. **Both parts of the hiding**: how much a new alarm level brings back (60 to 70% of the edge), and how much of the order is lost.
+   The shift that silences a frozen probe was known.
 
 ## Methods we borrow
 

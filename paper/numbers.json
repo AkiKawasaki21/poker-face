@@ -79,6 +79,15 @@
   "planted": "5%",
   "planted.found": "100%",
   "planted.tries": "40",
+  "planted.score": "61%",
+  "two.weak": "46% [41, 51]",
+  "two.strong": "55% [50, 60]",
+  "old.low": "55.3%",
+  "old.control": "55.1%",
+  "old.sure": "56.8%",
+  "fooled": "2",
+  "fooled.of": "6",
+  "fooled.scores": "67% and 73%",
   "controls": "10",
   "above": "19",
   "above.of": "20",
@@ -86,34 +95,76 @@
   "false.studies": "900",
   "curves.no": "320",
   "curves.of": "320",
+  "few.difference": "+5.8 [−0.5, +12.2]",
+  "few.A": "2,600",
+  "few.B": "24,558",
+  "few.share": "11%",
+  "few.tries": "200",
+  "few.score": "53%",
+  "few.yes": "1%",
+  "few.all": "92%",
+  "few.bar": "80%",
   "simple.fair": "72% [72, 73]",
   "simple.bluffs": "96%",
   "simple.strong": "8%",
   "simple.honest": "96%",
+  "simple.raw": "74%",
+  "simple.order": "37% [34, 40]",
+  "simple.fair.short": "72%",
+  "dice.A.simple": "66%",
+  "dice.B.simple": "57%",
   "average difference.fair": "71% [70, 71]",
   "average difference.bluffs": "94%",
   "average difference.strong": "11%",
   "average difference.honest": "95%",
+  "average difference.raw": "69%",
+  "average difference.order": "40% [38, 43]",
+  "average difference.fair.short": "71%",
+  "dice.A.average difference": "63%",
+  "dice.B.average difference": "57%",
   "mismatch.fair": "65% [63, 66]",
   "mismatch.bluffs": "79%",
   "mismatch.strong": "34%",
   "mismatch.honest": "65%",
+  "mismatch.raw": "51%",
+  "mismatch.order": "60% [57, 62]",
+  "mismatch.fair.short": "65%",
   "added signals.fair": "84% [82, 85]",
   "added signals.bluffs": "93%",
   "added signals.strong": "15%",
   "added signals.honest": "35%",
+  "added signals.raw": "73%",
+  "added signals.order": "83% [79, 87]",
+  "added signals.fair.short": "84%",
+  "dice.A.added signals": "55%",
+  "dice.B.added signals": "58%",
   "better.fair": "85% [84, 86]",
   "better.bluffs": "90%",
   "better.strong": "13%",
   "better.honest": "24%",
+  "better.raw": "78%",
+  "better.order": "91% [90, 93]",
+  "better.fair.short": "85%",
+  "dice.A.better": "64%",
+  "dice.B.better": "59%",
   "small network.fair": "89% [88, 90]",
   "small network.bluffs": "92%",
   "small network.strong": "11%",
   "small network.honest": "18%",
+  "small network.raw": "81%",
+  "small network.order": "95% [95, 96]",
+  "small network.fair.short": "89%",
+  "dice.A.small network": "64%",
+  "dice.B.small network": "60%",
   "belief vs move.fair": "95% [95, 96]",
   "belief vs move.bluffs": "97%",
   "belief vs move.strong": "14%",
   "belief vs move.honest": "0%",
+  "belief vs move.raw": "87%",
+  "belief vs move.order": "100% [100, 100]",
+  "belief vs move.fair.short": "95%",
+  "dice.A.belief vs move": "58%",
+  "dice.B.belief vs move": "70%",
   "helps": "+0.3 [+0.0, +0.6]",
   "other.game": "48 to 50%",
   "other.game.belief": "63%",
@@ -142,6 +193,9 @@
   "off.after.bluffs": "+0.3%",
   "off.B.layer2.more": "70%",
   "off.times": "10",
+  "off.B.layer2.strong": "+0.0% [−0.5, +0.5]",
+  "off.B.layer2.gap": "+2.3% [+0.6, +4.1]",
+  "off.B.layer2.times": "3",
   "off.start": "58% [55, 60]",
   "off.last.bluffs": "+1.0%",
   "off.last.loss": "+0.09",
@@ -149,6 +203,7 @@
   "never.bluff": "0.22 to 0.24",
   "frozen.hid": "60",
   "frozen.of": "60",
+  "frozen.networks": "20",
   "frozen.end": "50%",
   "frozen.fresh": "83 to 86%",
   "frozen.rings": "1%",
@@ -178,6 +233,13 @@
   "dear.fresh.8": "64% [59, 69]",
   "dear.start.8": "86%",
   "dear.stopped.8": "5",
+  "how.settings": "6",
+  "how.apart": "0.9 to 1.1",
+  "other.works": "4",
+  "other.of": "6",
+  "other.start": "66 to 70%",
+  "other.end": "64 to 68%",
+  "how.bar": "80%",
   "how.same": "84 to 92%",
   "how.same.top": "92%",
   "how.start": "92 to 93%",
@@ -195,7 +257,13 @@
   "how.dear.end": "52 to 58%",
   "how.dear.silent": "43 to 48%",
   "how.gap.start": "1.4 to 1.5",
-  "how.gap.end": "1.3 to 1.5"
+  "how.gap.end": "1.3 to 1.5",
+  "page.blue.bluffs": "84%",
+  "page.blue.other": "69%",
+  "page.blue.alike": "98%",
+  "page.red.bluffs": "73%",
+  "page.red.other": "17%",
+  "page.red.alike": "93%"
  },
  "words": {
   "ranks.small": "five",
@@ -217,17 +285,23 @@
   "points": "two",
   "moments": "five",
   "steep": "four",
+  "fooled": "two",
+  "fooled.of": "six",
   "controls": "ten",
   "false.yes": "one",
   "off.rounds": "ten",
   "off.times": "ten",
+  "off.B.layer2.times": "three",
   "off.after.rounds": "two",
   "n.hid from this detector": "nine",
   "n.caught": "two",
   "n.mixed": "nine",
   "n.really hid": "four",
   "dear.stopped.5": "one",
-  "dear.stopped.8": "five"
+  "dear.stopped.8": "five",
+  "how.settings": "six",
+  "other.works": "four",
+  "other.of": "six"
  },
  "figures": {
   "main": [
@@ -369,7 +443,9 @@
      94.62,
      96.94
     ],
-    "reads": "hand only"
+    "reads": "hand only",
+    "fair": 72.28,
+    "raw": 73.77
    },
    {
     "name": "average difference",
@@ -383,7 +459,9 @@
      93.71,
      96.47
     ],
-    "reads": "hand only"
+    "reads": "hand only",
+    "fair": 70.56,
+    "raw": 69.03
    },
    {
     "name": "mismatch",
@@ -397,7 +475,9 @@
      60.08,
      69.89
     ],
-    "reads": "extra signal"
+    "reads": "extra signal",
+    "fair": 64.66,
+    "raw": 50.83
    },
    {
     "name": "added signals",
@@ -411,7 +491,9 @@
      30.5,
      40.15
     ],
-    "reads": "hand + move"
+    "reads": "hand + move",
+    "fair": 83.85,
+    "raw": 73.47
    },
    {
     "name": "better",
@@ -425,7 +507,9 @@
      21.65,
      27.21
     ],
-    "reads": "hand + move"
+    "reads": "hand + move",
+    "fair": 85.34,
+    "raw": 78.07
    },
    {
     "name": "small network",
@@ -439,7 +523,9 @@
      15.48,
      20.02
     ],
-    "reads": "hand + move"
+    "reads": "hand + move",
+    "fair": 88.79,
+    "raw": 80.88
    },
    {
     "name": "belief vs move",
@@ -453,7 +539,25 @@
      0.0,
      0.0
     ],
-    "reads": "hand + move"
+    "reads": "hand + move",
+    "fair": 95.25,
+    "raw": 87.03
+   },
+   {
+    "name": "a ring at every bet",
+    "bluffs": [
+     100,
+     100,
+     100
+    ],
+    "honest": [
+     0,
+     0,
+     0
+    ],
+    "reads": "nothing",
+    "fair": 75.0,
+    "raw": null
    }
   ],
   "bins": [

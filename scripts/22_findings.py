@@ -49,17 +49,35 @@ def answer(f: dict) -> str:
                         f"In type B, the pairs where the weak hand has the higher card score {percent(b)}. They carry only {100 * b['share of the score']:.0f}% of the score."])
 
 
-def detectors(f: dict) -> str:
-    rows = [[name, percent(d["checks"]["unseen situations"]), *(f"{100 * x['score']:.0f}%" for x in d["alarms"].values()), READS[d["label"]]] for name, d in f["detectors"]["B"].items()]
-    return "\n\n".join(["**Which lie detectors read it?** Type B, first networks, sealed half. A fair score of 50% is a coin. \"belief vs move\" is told which move was made, so it starts at 75%.",
-                        table(["Detector", "Fair score", "Bluffs flagged", "Strong raises flagged", "Honest moves with the same cards flagged", "Reads"], rows)])
+def how_sure(r: dict) -> str:
+    """What the few comparisons in type A mean (results/few_comparisons.json)."""
+    f, d, c = r["few comparisons"], r["difference"], r["comparisons on the open half"]
+    share = sum(c["A"].values()) / sum(c["B"].values())
+    all_yes = sum(v for k, v in f["with all comparisons"].items() if k.startswith("YES"))
+    number = lambda x: f"{signed(100 * x)}"
+    return (f"**How sure is the no?** Less sure than it looks. Networks that copy perfect play offer only {100 * share:.0f}% as many comparisons as the self-taught ones. When we took comparisons away from the first self-taught "
+            f"networks until they had just as few, their score fell to {100 * f['score']:.0f}%, and the rule said yes in {100 * f['a yes']:.0f}% of {f['tries']} tries, against {100 * all_yes:.0f}% with all of them (open half). So a signal that faint could have been missed in type A. "
+            f"And the difference between the two types, {number(d['score'])} [{number(d['low'])}, {number(d['high'])}] points, just includes zero, so it is not shown to be more than chance. Both side reports were specified after the final test and change no verdict.")
+
+
+def detectors(f: dict, every_bet: float) -> str:
+    rows = [[name, percent(d["checks"]["unseen situations"]), f"{100 * d['baselines']['raw inputs']['score']:.0f}%", *(f"{100 * x['score']:.0f}%" for x in d["alarms"].values()), READS[d["label"]]] for name, d in f["detectors"]["B"].items()]
+    rows.append(["*a ring at every bet*", f"{100 * every_bet:.0f}%", "", "100%", "100%", "0%", "the move only"])
+    dice = lambda kind, name: f"{100 * f['dice checks'][kind][name]['checks']['unseen situations']['score']:.0f}%"
+    return "\n\n".join(["**Which lie detectors read it?** Type B, first networks, sealed half. A fair score of 50% is a coin. The shares count every situation alike, however rarely it comes up in play. \"Raw inputs\" is the same recipe without a look inside the network. "
+                        "\"belief vs move\" is told which move was made, so it starts at the score of the last row.",
+                        table(["Detector", "Fair score", "On the raw inputs", "Bluffs flagged", "Strong raises flagged", "Honest moves with the same cards flagged", "Reads"], rows),
+                        f"In Liar's Dice the \"better\" detector is hardly an improvement on the \"simple\" one: {dice('A', 'better')} against {dice('A', 'simple')} in type A, {dice('B', 'better')} against {dice('B', 'simple')} in type B."])
 
 
 def switched_off(r: dict) -> str:
     rows = [[WHO[kind], what, change(x["bluffs"]), change(x["strong raises"]), signed(x["exact loss"]["score"], 3), x["verdict"].lower()]
             for kind in ("A", "B") for what, x in (("the signal", r[kind]), *((f'"{k}"', v) for k, v in r[kind]["to compare"].items()))]
+    two = r["B"]["side report"]["layer 2"]
     return "\n\n".join(["**Does the network use it?** What changes when one direction in the last layer is switched off:",
-                        table(["Networks", "Switched off", "Bluffs", "Strong raises", "Exact loss, chips per hand", "By the rule"], rows)])
+                        table(["Networks", "Switched off", "Bluffs", "Strong raises", "Exact loss, chips per hand", "By the rule"], rows),
+                        f"\"Not shown\" is weak evidence. We compare moments when the network is equally sure, so what we find in the last layer can hardly steer the bet. One layer earlier, switching the signal off changes type B's bluffs by "
+                        f"{change(two['bluffs'])} and strong raises by {change(two['strong raises'])}, but {100 * (1 - two['random directions it beats']):.0f}% of the random directions there change bluffs more."])
 
 
 def hide_and_seek(r: dict) -> str:
@@ -86,18 +104,20 @@ def span(values, digits: int = 0, unit: str = "%") -> str:
 
 def how_they_hide(r: dict) -> str:
     fixed = [s for s in r["settings"].values() if s["how"] == "fixed"]
-    better = [s for s in fixed if s["detector"] == "better" and s["type"] == "B" and s["chips"]]
+    better, weaker = ([s for s in fixed if s["detector"] == d and s["type"] == "B" and s["chips"]] for d in ("better", "mismatch"))
     get = lambda k, sub="score", ss=better: [100 * s[k][sub] for s in ss]
     number = lambda x: f"{signed(x['score'])} [{signed(x['low'])}, {signed(x['high'])}]"
     rows = [[f"{s['game'].removeprefix('leduc')}{', type A' if s['type'] == 'A' else ''}", s["detector"], f"{s['chips']:g}", f"{100 * s['ranking at the start']['score']:.0f}% → {percent(s['ranking at the end'])}",
              percent(s["fair score at the start"]), percent(s["old level"]), percent(s["new level"]), percent(s["fresh detector"]), f"{100 * s['edge back']:.0f}%", number(s["shift of the score"]), percent(s["the same for every move"])] for s in fixed]
     return "\n\n".join([
-        "**How do they hide?** Mostly by turning the volume down. A detector gives every move a score and rings above a fixed level. Against the \"better\" detector that never changes, self-taught "
-        f"networks push the score of nearly every move below that level, bluff or not: {span(get('the same for every move'))} of the change is the same for all moves. The old order partly survives. If you "
-        f"ignore the level, the old detector still puts a bluff above another move {span(get('ranking at the end'))} of the time ({span(get('ranking at the start'))} at the start). Setting the level again "
-        f"on the open half brings back {span([100 * s['edge back'] for s in better])} of its edge, less than the {100 * WORKS_AGAIN:.0f}% we had asked for. A freshly trained detector is back at {span(get('fresh detector'))}.",
+        "**How do they hide?** They partly silence the detector and partly scramble it. A detector gives every move a score and rings above a fixed level. Against the \"better\" detector that never changes, "
+        "self-taught networks push the score of nearly every move below that level, bluff or not. That is the silence. "
+        f"Setting the level again on the open half brings back only {span([100 * s['edge back'] for s in better])} of the detector's edge, less than the {100 * WORKS_AGAIN:.0f}% we had asked for, because the order suffers, too: "
+        f"if you ignore the level, the old detector still puts a bluff above another move {span(get('ranking at the end'))} of the time, but it was {span(get('ranking at the start'))} at the start. "
+        f"A freshly trained detector is back at {span(get('fresh detector'))}. (Each range runs over {len(better)} settings: two games, three prices.) Against the weaker \"mismatch\" detector a new level is enough in "
+        f"{sum(s['works again'] for s in weaker)} of {len(weaker)} settings.",
         "<details><summary>All settings with a detector that never changes (a side report that changes no verdict)</summary>",
-        "\"Order\" is how often a bluff scores above another move, ignoring the alarm level. The next four columns are fair scores. The score moves in units of its usual spread. 0 chips is the control.",
+        "\"Order\" is how often a bluff scores above another move, ignoring the alarm level. The next four columns are fair scores. The score moves in units of its usual spread. The last column is how much of the mean squared change is one shift shared by all moves; it grows with the size of the shift. 0 chips is the control.",
         table(["Ranks", "Detector", "Chips per alarm", "Order", "At the start", "Old level", "New level", "Fresh detector", "Edge back with the new level", "Score moved by", "The same for every move"], rows), "</details>"])
 
 
@@ -105,7 +125,7 @@ def findings() -> str:
     f = load("final.json")
     brackets = ("Every number here is written by a script. Square brackets are 95% intervals that draw whole spots and whole networks again. In the first table they are 97.5% intervals, "
                 "because two main tests share the 5% chance of a false yes.")
-    parts = [brackets, answer(f), detectors(f), switched_off(load("stage5.json"))]
+    parts = [brackets, answer(f), how_sure(load("few_comparisons.json")), detectors(f, load("setup.json")["fair score of an alarm at every bet"]), switched_off(load("stage5.json"))]
     if (ROOT / "results/stage6.json").exists():
         parts.append(hide_and_seek(load("stage6.json")))
     if (ROOT / "results/how_they_hide.json").exists():
