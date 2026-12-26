@@ -580,3 +580,10 @@ try to start it was stopped by a permission check before anything ran.
   main process, not its helpers. One such process needs up to 2 GB. The two runs on the open half, the final test and
   stage 5 also used three, so they may have peaked at up to 6 GB. The numbers are not affected. Now two processes run at
   most, under a guard that counts all of them and stops the run at 4.7 GB.
+
+## 2026-12-26 Stage 7: the paper and the demo page
+
+- **Checks first.** `stage7/checks.py` was written before any of the work, and all but the first few fail for now. Everything
+  new lives in its own folder, `stage7/`, so the code behind the verdicts stays byte for byte what it was at STOP 2.
+- **The side report on hiding was defined first** (PLAN.md, section 13, item 28). Known by then: a detector that never changes
+  ends up silent. It rings at 0 to 1% of the bluffs, the strong raises and the honest moves alike.

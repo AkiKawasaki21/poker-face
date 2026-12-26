@@ -424,3 +424,18 @@ practice game with 6 ranks, before stage 6 ran on any network of the study.
     A fresh small network (detector 4), the most able detector we have. A fresh detector 2 one layer earlier.
 27. **Intervals.** Stage 6 reports medians of 10 networks. Their 95% intervals draw whole spots and whole networks
     again, as section 11 says. They were added after the outcomes were known, and change none of them.
+28. **Stage 7: how do the networks hide?** A side report the author asked for on 26 December 2026. It was written down
+    here before anything but the alarm rates was known, and it changes no verdict. It covers every network that trained against a
+    detector that never changes, the control without a penalty, and for comparison the versions trained against a
+    detector that learns again. Everything that learns or gets adjusted uses the open half only, and everything is
+    judged on the sealed half.
+    - *Order.* How often does the old detector's score put a bluff above a strong raise, and above an honest move with the
+      same cards? The average of the two is its ranking score. It ignores the alarm level, and 50% is guessing. We say
+      it "still ranks" bluffs if the whole 95% interval lies above 50%.
+    - *New alarm level.* The same detector, but its level is set again on the open half of the finished network, by the
+      rule of section 6. We say it "works again" if its fair score gets back at least 80% of its edge at the start.
+      That is the bar section 9 sets for a fresh detector.
+    - *What changed inside.* The same situations and private numbers before and after. How far did the detector's score
+      move, measured in its usual spread at the start? How much of that is the same for every move? How much did the
+      gap between bluffs and other moves shrink? Does the move come from units that raise the score or from units that
+      lower it? And how closely does a fresh detector's score follow the old one?

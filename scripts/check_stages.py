@@ -1,5 +1,5 @@
 """Prove which stages are finished. Usage: check_stages.py 1   or   check_stages.py 2 3 3new 4open
-or   check_stages.py 2 3 4 5 6. "4open" is stage 4 without the sealed half: detectors on the
+or   check_stages.py 2 3 4 5 6 7. "4open" is stage 4 without the sealed half: detectors on the
 open half and a full rehearsal of the final test on 6 ranks. It also proves the seal is shut.
 "3new" is about the 40 new networks that give the answer: trained after the rules were frozen,
 and nothing has looked inside them yet. Stage 4 checks that too.
@@ -307,6 +307,12 @@ def stage6():
     check("10 networks in every setting, none with a missing number", all(len(s["networks"]) == 10 and s["networks with a missing number"] == 0 for s in everything))
     spread = [x for s in everything for k, v in s["intervals"].items() for x in (v.values() if k in ("exact loss", "fair score") else [v])]
     check("95% intervals for every number of every setting", len(spread) == 12 * len(everything) and all(map(has_interval, spread)), f"{len(spread)} intervals")
+
+
+def stage7():
+    """The paper, the demo page and everything for the release. The checks are in stage7/checks.py."""
+    from stage7.checks import run
+    run(check)
 
 
 def tidy():

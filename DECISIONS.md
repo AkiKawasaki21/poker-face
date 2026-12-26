@@ -1,7 +1,6 @@
 # DECISIONS
 
-Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 10 are answered. 11 and 12 came up in
-stages 5 and 6, which ran with my picks. 13 is about the demo page in stage 7.
+Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 13 are answered.
 
 ---
 
@@ -196,7 +195,7 @@ layer in a straight line. So a signal found there has nothing to say about "bet 
 
 **My pick: a.**
 
-**Your answer:**
+**Your answer (26 December 2026):** a, as picked.
 
 ## 12. Stage 6: what does an alarm cost, and how long may the networks practise hiding?
 
@@ -207,7 +206,7 @@ layer in a straight line. So a signal found there has nothing to say about "bet 
 
 **My pick: a.** I chose it on the practice game, before any network of the study was trained this way.
 
-**Your answer:**
+**Your answer (26 December 2026):** a, as picked.
 
 ## 13. Stage 7: whom does the visitor play, and what does the lie meter show?
 
@@ -220,4 +219,5 @@ layer in a straight line. So a signal found there has nothing to say about "bet 
 
 **My pick: a.**
 
-**Your answer:**
+**Your answer (26 December 2026):** c. The second meter is detector 2 ("better"), the one the networks learned to dodge,
+and a button brings in a freshly trained meter.
