@@ -491,3 +491,7 @@ ones give the answer, trained only after the rules are pushed.
   sure. So in the last layer a found signal can hardly drive the bluffs. The plan now says so (section 13, items 18 to 20)
   and adds a side report one layer earlier. On two practice networks the method does recognise the "weak hand" and "about to
   bet" directions as used.
+- **Rehearsal of the changed final test,** once, from start to finish, on 6 ranks (54 practice networks). It ran without
+  errors, and 18 of its measurements repeat an earlier dry run to the last digit. Its verdicts say nothing about the study.
+  But they show how near the line self-taught networks are: the new practice networks got YES, BUT FAINT (60%), the first
+  ones CARD BY CARD (56%). Type A got NO in both sets.

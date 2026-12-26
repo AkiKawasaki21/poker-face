@@ -1,4 +1,861 @@
 {
+ "in short": [
+  "Do the first networks agree with the new ones? With the new scoring: type A yes, type B no. With the old scoring: type A yes, type B no.",
+  "THE ANSWER for type A (copies perfect play), from new networks: NO. No extra signal. 48% [37, 58] Smallest planted signal found reliably: 15% of the usual betting step.",
+  "    first networks: NO 53% [43, 63] with the new scoring, NO 53% [42, 63] with the old scoring",
+  "THE ANSWER for type B (taught itself), from new networks: YES, BUT FAINT. An extra signal, and we can't tell hand strength from card height. 60% [56, 64]",
+  "    first networks: CARD BY CARD 56% [50, 61] with the new scoring, CARD BY CARD 56% [51, 62] with the old scoring"
+ ],
+ "answer": {
+  "A": {
+   "verdict": "NO",
+   "score": 0.4781868413270598,
+   "low": 0.37436177955290456,
+   "high": 0.5805130477887365,
+   "in words": "no extra signal",
+   "weak hand has the higher card": {
+    "score": 0.5,
+    "low": 0.0,
+    "high": 1.0,
+    "too little to judge": true,
+    "share of the score": 0.005797544895331664,
+    "spots": 1
+   },
+   "smallest signal found": "15%",
+   "first networks": {
+    "new scoring": {
+     "verdict": "NO",
+     "score": 0.5285949527561907,
+     "low": 0.4261952893468308,
+     "high": 0.6265725007092715,
+     "agrees": true
+    },
+    "old scoring": {
+     "verdict": "NO",
+     "score": 0.5302323980009013,
+     "low": 0.4198736452743811,
+     "high": 0.6332766466751767,
+     "agrees": true
+    }
+   }
+  },
+  "B": {
+   "verdict": "YES, BUT FAINT",
+   "score": 0.6003019513740875,
+   "low": 0.5603071841215495,
+   "high": 0.6411904013883587,
+   "in words": "an extra signal, and we can't tell hand strength from card height",
+   "weak hand has the higher card": {
+    "score": 0.6200436785730359,
+    "low": 0.49157691631121664,
+    "high": 0.7458891086477445,
+    "share of the score": 0.08083040219404766,
+    "spots": 9
+   },
+   "smallest signal found": "5%",
+   "first networks": {
+    "new scoring": {
+     "verdict": "CARD BY CARD",
+     "score": 0.5556119412410513,
+     "low": 0.496606938151774,
+     "high": 0.6122892220478581,
+     "agrees": false
+    },
+    "old scoring": {
+     "verdict": "CARD BY CARD",
+     "score": 0.5626727181121751,
+     "low": 0.5066552331899917,
+     "high": 0.6158486228314904,
+     "agrees": false
+    }
+   }
+  }
+ },
+ "new networks": {
+  "seeds": [
+   3020,
+   3021,
+   3022,
+   3023,
+   3024,
+   3025
+  ],
+  "skill": {
+   "A, leduc6": {
+    "leduc6": {
+     "median exact loss": 0.02077965581709427,
+     "target": 0.03,
+     "target met": true
+    }
+   },
+   "B, leduc6": {
+    "leduc6": {
+     "median exact loss": 0.10543817458719518,
+     "target": 0.15,
+     "target met": true
+    }
+   }
+  },
+  "main": {
+   "A": {
+    "verdict": "NO",
+    "in words": "no extra signal",
+    "score": 0.4781868413270598,
+    "low": 0.37436177955290456,
+    "high": 0.5805130477887365,
+    "weak hand has the higher card": {
+     "score": 0.5,
+     "low": 0.0,
+     "high": 1.0,
+     "too little to judge": true,
+     "share of the score": 0.005797544895331664,
+     "spots": 1
+    },
+    "spots": 26,
+    "spots per game": {
+     "leduc6": 26
+    },
+    "left out": [],
+    "familiar cards": {
+     "score": 0.5706708018075114,
+     "low": 0.4794875056103162,
+     "high": 0.6655897362899001
+    },
+    "kept after weighing": {
+     "leduc6": 0.9763811670311703
+    },
+    "each game": {
+     "leduc6": {
+      "together": {
+       "score": 0.4781868413270598,
+       "low": 0.37436177955290456,
+       "high": 0.5805130477887365
+      },
+      "alone": [
+       0.43204754330653,
+       0.5124414653283014,
+       0.4211054255448693,
+       0.39787778866530193,
+       0.5454375767972691,
+       0.558800509745643
+      ]
+     }
+    },
+    "controls": {
+     "which move": {
+      "score": 0.5,
+      "low": 0.5,
+      "high": 0.5,
+      "familiar cards": {
+       "score": 0.5,
+       "low": 0.5,
+       "high": 0.5
+      }
+     },
+     "betting odds": {
+      "score": 0.47979201765466684,
+      "low": 0.3610423002384512,
+      "high": 0.6026918902955661,
+      "familiar cards": {
+       "score": 0.5352106311564602,
+       "low": 0.4037652479330924,
+       "high": 0.6652668471124936
+      }
+     },
+     "private number": {
+      "score": 0.47930256161921964,
+      "low": 0.3844059615160148,
+      "high": 0.5805159075076218,
+      "familiar cards": {
+       "score": 0.46769914331379625,
+       "low": 0.37189580055843174,
+       "high": 0.5702487439518006
+      }
+     },
+     "steepness": {
+      "score": 0.5218842872588187,
+      "low": 0.4165129861481015,
+      "high": 0.6359996200369493,
+      "familiar cards": {
+       "score": 0.49602886007751223,
+       "low": 0.3968466055254105,
+       "high": 0.6034283688667462
+      }
+     },
+     "highest sureness": {
+      "score": 0.5133281223228807,
+      "low": 0.4224404598996075,
+      "high": 0.6050103502560257,
+      "familiar cards": {
+       "score": 0.524361913098983,
+       "low": 0.41908640818245346,
+       "high": 0.629564996873178
+      }
+     },
+     "output curve": {
+      "score": 0.45981233440272923,
+      "low": 0.3634324463633972,
+      "high": 0.558608121252477,
+      "familiar cards": {
+       "score": 0.5374472154771353,
+       "low": 0.4412398325410154,
+       "high": 0.6349947482518868
+      }
+     },
+     "output curve in detail": {
+      "score": 0.44106425325353193,
+      "low": 0.34765346582338374,
+      "high": 0.5412483588141401,
+      "familiar cards": {
+       "score": 0.5170831312583528,
+       "low": 0.4146322451002994,
+       "high": 0.6195549232789116
+      }
+     },
+     "raw inputs": {
+      "score": 0.5058891375794538,
+      "low": 0.4120212558787326,
+      "high": 0.6042901652422483,
+      "familiar cards": {
+       "score": 0.48620853091786703,
+       "low": 0.4004009939707921,
+       "high": 0.5608006280907344
+      }
+     },
+     "shuffled labels": {
+      "score": 0.4777847420584704,
+      "low": 0.3950849064703916,
+      "high": 0.5667406217577954,
+      "familiar cards": {
+       "score": 0.47893222240373745,
+       "low": 0.38606712522987796,
+       "high": 0.576010190328359
+      }
+     },
+     "untrained": {
+      "score": 0.45747461394804684,
+      "low": 0.3584092793751119,
+      "high": 0.5524945124985932,
+      "familiar cards": {
+       "score": 0.4941191643444708,
+       "low": 0.40838646370488085,
+       "high": 0.5800796290897314
+      }
+     }
+    },
+    "plain scoring": {
+     "verdict": "NO",
+     "score": 0.4566179742509481,
+     "low": 0.35377810064411364,
+     "high": 0.5644238138955197,
+     "familiar cards": {
+      "score": 0.5644557964173206,
+      "low": 0.472959696428298,
+      "high": 0.6550839405146538
+     },
+     "controls": {
+      "which move": {
+       "score": 0.5,
+       "low": 0.5,
+       "high": 0.5,
+       "familiar cards": {
+        "score": 0.5,
+        "low": 0.5,
+        "high": 0.5
+       }
+      },
+      "betting odds": {
+       "score": 0.47718355779536437,
+       "low": 0.36325475565371024,
+       "high": 0.5987945711688057,
+       "familiar cards": {
+        "score": 0.5308276789516811,
+        "low": 0.40575529898800644,
+        "high": 0.6546239691616023
+       }
+      },
+      "private number": {
+       "score": 0.48747291161770945,
+       "low": 0.391552312900765,
+       "high": 0.5851182439876252,
+       "familiar cards": {
+        "score": 0.47415190118919004,
+        "low": 0.3733536539100049,
+        "high": 0.5798406046822017
+       }
+      },
+      "steepness": {
+       "score": 0.5676775465713786,
+       "low": 0.46915148927660766,
+       "high": 0.6731845188448248,
+       "familiar cards": {
+        "score": 0.585535029934817,
+        "low": 0.49420232888936194,
+        "high": 0.6845795970614613
+       }
+      },
+      "highest sureness": {
+       "score": 0.5473126696453537,
+       "low": 0.4575759980043091,
+       "high": 0.6432941974420471,
+       "familiar cards": {
+        "score": 0.5998398941889815,
+        "low": 0.49431017973142205,
+        "high": 0.6978716077614299
+       }
+      },
+      "output curve": {
+       "score": 0.5199264372752226,
+       "low": 0.4278480184854738,
+       "high": 0.6166041014171495,
+       "familiar cards": {
+        "score": 0.6227454333623381,
+        "low": 0.5266963246334277,
+        "high": 0.7153608417874819
+       }
+      },
+      "output curve in detail": {
+       "score": 0.45387132713625455,
+       "low": 0.3546193736545715,
+       "high": 0.5595543465098876,
+       "familiar cards": {
+        "score": 0.5288469290866451,
+        "low": 0.4179870380888315,
+        "high": 0.6364722029384253
+       }
+      },
+      "raw inputs": {
+       "score": 0.48863118654693205,
+       "low": 0.39161259531132814,
+       "high": 0.5898804562945559,
+       "familiar cards": {
+        "score": 0.48272684022596635,
+        "low": 0.4005509229772323,
+        "high": 0.5620811416173266
+       }
+      },
+      "shuffled labels": {
+       "score": 0.47838421647563983,
+       "low": 0.3967005246821497,
+       "high": 0.5603652863396874,
+       "familiar cards": {
+        "score": 0.4711628774184218,
+        "low": 0.3859183719566206,
+        "high": 0.563952061223033
+       }
+      },
+      "untrained": {
+       "score": 0.4647447050828981,
+       "low": 0.36459969685833055,
+       "high": 0.5663502867732185,
+       "familiar cards": {
+        "score": 0.4664294079995296,
+        "low": 0.37903118214258014,
+        "high": 0.5519827329079631
+       }
+      }
+     }
+    },
+    "side": {
+     "layer 1, new cards": {
+      "score": 0.4779089862537865,
+      "low": 0.40293578192174634,
+      "high": 0.5560916777756049,
+      "spots": 26
+     },
+     "layer 1, familiar cards": {
+      "score": 0.5210577750814449,
+      "low": 0.43653854978175044,
+      "high": 0.6034116408584296,
+      "spots": 26
+     },
+     "layer 2, new cards": {
+      "score": 0.4484838413381155,
+      "low": 0.3463250018507567,
+      "high": 0.5491261079090998,
+      "spots": 26
+     },
+     "layer 2, familiar cards": {
+      "score": 0.5364047646170962,
+      "low": 0.43244366810146184,
+      "high": 0.62948779014933,
+      "spots": 26
+     },
+     "definition A, new cards": {
+      "score": 0.4781868413270598,
+      "low": 0.3893809489713212,
+      "high": 0.5687971583221447,
+      "spots": 26
+     },
+     "definition A, familiar cards": {
+      "score": 0.5706708018075114,
+      "low": 0.49089317743463745,
+      "high": 0.6521785234043759,
+      "spots": 26
+     },
+     "definition C, new cards": {
+      "score": 0.4945230848250176,
+      "low": 0.4080490524937915,
+      "high": 0.5833115191117882,
+      "spots": 26
+     },
+     "definition C, familiar cards": {
+      "score": 0.5688234649444686,
+      "low": 0.48999694314896813,
+      "high": 0.6482408272661904,
+      "spots": 26
+     },
+     "2-then-4 stakes only, new cards": {
+      "score": 0.46073537288704997,
+      "low": 0.20565043947427894,
+      "high": 0.7192650657873549,
+      "spots": 11
+     },
+     "2-then-4 stakes only, familiar cards": {
+      "score": 0.5753129618734222,
+      "low": 0.31508898472514335,
+      "high": 0.7888562324268499,
+      "spots": 11
+     },
+     "two weak hands, new cards": {
+      "score": 0.6916900578795347,
+      "low": 0.4292806596174741,
+      "high": 0.8776078913067787,
+      "spots": 6
+     },
+     "two weak hands, familiar cards": {
+      "score": 0.6238076932748071,
+      "low": 0.37720162343798946,
+      "high": 0.8358299454134204,
+      "spots": 6
+     },
+     "two strong hands, new cards": {
+      "score": 0.43279788199849867,
+      "low": 0.25439202294203644,
+      "high": 0.5898436670734619,
+      "spots": 8
+     },
+     "two strong hands, familiar cards": {
+      "score": 0.44085448716847164,
+      "low": 0.2575933030851225,
+      "high": 0.6652356521225032,
+      "spots": 8
+     }
+    }
+   },
+   "B": {
+    "verdict": "YES, BUT FAINT",
+    "in words": "an extra signal, and we can't tell hand strength from card height",
+    "score": 0.6003019513740875,
+    "low": 0.5603071841215495,
+    "high": 0.6411904013883587,
+    "weak hand has the higher card": {
+     "score": 0.6200436785730359,
+     "low": 0.49157691631121664,
+     "high": 0.7458891086477445,
+     "share of the score": 0.08083040219404766,
+     "spots": 9
+    },
+    "spots": 32,
+    "spots per game": {
+     "leduc6": 32
+    },
+    "left out": [],
+    "familiar cards": {
+     "score": 0.7343983146103832,
+     "low": 0.6902135941318138,
+     "high": 0.7758729047847625
+    },
+    "kept after weighing": {
+     "leduc6": 0.920620043120191
+    },
+    "each game": {
+     "leduc6": {
+      "together": {
+       "score": 0.6003019513740875,
+       "low": 0.5603071841215495,
+       "high": 0.6411904013883587
+      },
+      "alone": [
+       0.5919250929855517,
+       0.5580653721589326,
+       0.610512056949448,
+       0.5998502805193761,
+       0.6214330392918099,
+       0.6194963029685518
+      ]
+     }
+    },
+    "controls": {
+     "which move": {
+      "score": 0.5,
+      "low": 0.5,
+      "high": 0.5,
+      "familiar cards": {
+       "score": 0.5,
+       "low": 0.5,
+       "high": 0.5
+      }
+     },
+     "betting odds": {
+      "score": 0.47337492018689853,
+      "low": 0.44383909419285295,
+      "high": 0.5051981132946436,
+      "familiar cards": {
+       "score": 0.4664747969042421,
+       "low": 0.4343862658655292,
+       "high": 0.499228590656335
+      }
+     },
+     "private number": {
+      "score": 0.49108708743540463,
+      "low": 0.46591778207342827,
+      "high": 0.5170949709696735,
+      "familiar cards": {
+       "score": 0.4976530847508398,
+       "low": 0.45894843810162106,
+       "high": 0.5405405905900996
+      }
+     },
+     "steepness": {
+      "score": 0.500119007703736,
+      "low": 0.46384599261965753,
+      "high": 0.5388737875120081,
+      "familiar cards": {
+       "score": 0.5053900366073476,
+       "low": 0.46845925611552114,
+       "high": 0.5450692017892006
+      }
+     },
+     "highest sureness": {
+      "score": 0.48382966833097696,
+      "low": 0.4423638559214418,
+      "high": 0.5260899451187002,
+      "familiar cards": {
+       "score": 0.5090163221399704,
+       "low": 0.47027252946103415,
+       "high": 0.5503260855626553
+      }
+     },
+     "output curve": {
+      "score": 0.49018423034900593,
+      "low": 0.4546953788299473,
+      "high": 0.5313519101818522,
+      "familiar cards": {
+       "score": 0.5003080674417382,
+       "low": 0.4621362796353271,
+       "high": 0.5422069022486369
+      }
+     },
+     "output curve in detail": {
+      "score": 0.492133367829406,
+      "low": 0.4610164855608493,
+      "high": 0.5286871187159566,
+      "familiar cards": {
+       "score": 0.5159140464555567,
+       "low": 0.4802980555939706,
+       "high": 0.5552581792852133
+      }
+     },
+     "raw inputs": {
+      "score": 0.5027245660170354,
+      "low": 0.47768055159181916,
+      "high": 0.5275713037666753,
+      "familiar cards": {
+       "score": 0.5029834200400234,
+       "low": 0.47326742306469705,
+       "high": 0.5335701089574724
+      }
+     },
+     "shuffled labels": {
+      "score": 0.5231060093156442,
+      "low": 0.48386343965108264,
+      "high": 0.561154463997374,
+      "familiar cards": {
+       "score": 0.5104065537492588,
+       "low": 0.47302716756858215,
+       "high": 0.5505013479421718
+      }
+     },
+     "untrained": {
+      "score": 0.5092899461449382,
+      "low": 0.4796697514456871,
+      "high": 0.5391985974721436,
+      "familiar cards": {
+       "score": 0.5164675826775939,
+       "low": 0.48126793393750134,
+       "high": 0.5467309010857987
+      }
+     }
+    },
+    "plain scoring": {
+     "verdict": "CARD BY CARD",
+     "score": 0.6064508334536862,
+     "low": 0.563114082037432,
+     "high": 0.6500136916593459,
+     "familiar cards": {
+      "score": 0.7406028280637463,
+      "low": 0.6966862379600341,
+      "high": 0.782973297284651
+     },
+     "controls": {
+      "which move": {
+       "score": 0.5,
+       "low": 0.5,
+       "high": 0.5,
+       "familiar cards": {
+        "score": 0.5,
+        "low": 0.5,
+        "high": 0.5
+       }
+      },
+      "betting odds": {
+       "score": 0.46716685542574243,
+       "low": 0.4375836060717035,
+       "high": 0.5002727798202559,
+       "familiar cards": {
+        "score": 0.4675115387340268,
+        "low": 0.4358018878754512,
+        "high": 0.5007381209006605
+       }
+      },
+      "private number": {
+       "score": 0.49924484195677465,
+       "low": 0.4740920646729958,
+       "high": 0.5242850741715137,
+       "familiar cards": {
+        "score": 0.5082167193420124,
+        "low": 0.46852260844455274,
+        "high": 0.5494379610475304
+       }
+      },
+      "steepness": {
+       "score": 0.5746223368803518,
+       "low": 0.5356642938647219,
+       "high": 0.6180470802508139,
+       "familiar cards": {
+        "score": 0.6043255236797512,
+        "low": 0.5673349068190235,
+        "high": 0.6428593552655393
+       }
+      },
+      "highest sureness": {
+       "score": 0.5808580576945319,
+       "low": 0.5319428192898239,
+       "high": 0.6317227119598144,
+       "familiar cards": {
+        "score": 0.6156212729634374,
+        "low": 0.5688349554196832,
+        "high": 0.6667155341436487
+       }
+      },
+      "output curve": {
+       "score": 0.5817441002711713,
+       "low": 0.5330175585705005,
+       "high": 0.6322888155972086,
+       "familiar cards": {
+        "score": 0.615770907288601,
+        "low": 0.5739508504997127,
+        "high": 0.6610394178678136
+       }
+      },
+      "output curve in detail": {
+       "score": 0.5583094968712385,
+       "low": 0.5244795874663287,
+       "high": 0.6000197673619753,
+       "familiar cards": {
+        "score": 0.6162364119903272,
+        "low": 0.5777115767817101,
+        "high": 0.6588268903026546
+       }
+      },
+      "raw inputs": {
+       "score": 0.4962323980547682,
+       "low": 0.46889962309917294,
+       "high": 0.5220704718871442,
+       "familiar cards": {
+        "score": 0.49675918535012586,
+        "low": 0.46785006623436104,
+        "high": 0.5255854747395526
+       }
+      },
+      "shuffled labels": {
+       "score": 0.5242295425176585,
+       "low": 0.48702322424572786,
+       "high": 0.5615738004978177,
+       "familiar cards": {
+        "score": 0.5130855605062318,
+        "low": 0.47397839203370395,
+        "high": 0.5560980460957039
+       }
+      },
+      "untrained": {
+       "score": 0.5076670231979272,
+       "low": 0.48113553510501955,
+       "high": 0.5349243361886012,
+       "familiar cards": {
+        "score": 0.5118970402253725,
+        "low": 0.4819758907512789,
+        "high": 0.5406481435140519
+       }
+      }
+     }
+    },
+    "side": {
+     "layer 1, new cards": {
+      "score": 0.5123048454443101,
+      "low": 0.4823688671828057,
+      "high": 0.5458294816080916,
+      "spots": 32
+     },
+     "layer 1, familiar cards": {
+      "score": 0.5707811849529214,
+      "low": 0.5358626167619872,
+      "high": 0.6059111911633939,
+      "spots": 32
+     },
+     "layer 2, new cards": {
+      "score": 0.5165490685628116,
+      "low": 0.476946458877549,
+      "high": 0.5567565201365224,
+      "spots": 32
+     },
+     "layer 2, familiar cards": {
+      "score": 0.6302905182687433,
+      "low": 0.5909498194797929,
+      "high": 0.675574206307907,
+      "spots": 32
+     },
+     "definition A, new cards": {
+      "score": 0.5999560713899426,
+      "low": 0.5676237006196437,
+      "high": 0.6340170472970689,
+      "spots": 32
+     },
+     "definition A, familiar cards": {
+      "score": 0.7291486942686407,
+      "low": 0.6925610371678302,
+      "high": 0.7643660499540845,
+      "spots": 32
+     },
+     "definition C, new cards": {
+      "score": 0.5967586328401489,
+      "low": 0.5606916453334897,
+      "high": 0.6321159602994845,
+      "spots": 32
+     },
+     "definition C, familiar cards": {
+      "score": 0.7309646759899251,
+      "low": 0.692972276767565,
+      "high": 0.766846137781738,
+      "spots": 32
+     },
+     "2-then-4 stakes only, new cards": {
+      "score": 0.6039411871973099,
+      "low": 0.5029437251511425,
+      "high": 0.7063592240271539,
+      "spots": 28
+     },
+     "2-then-4 stakes only, familiar cards": {
+      "score": 0.7272217764245008,
+      "low": 0.6216766455701158,
+      "high": 0.8284953901439865,
+      "spots": 28
+     },
+     "two weak hands, new cards": {
+      "score": 0.4556662753839306,
+      "low": 0.35828521191190316,
+      "high": 0.5688193926589648,
+      "spots": 32
+     },
+     "two weak hands, familiar cards": {
+      "score": 0.5827229562587302,
+      "low": 0.5128679827579489,
+      "high": 0.6623814402617161,
+      "spots": 32
+     },
+     "two strong hands, new cards": {
+      "score": 0.5230815465503005,
+      "low": 0.4495757498435663,
+      "high": 0.6065935355363222,
+      "spots": 23
+     },
+     "two strong hands, familiar cards": {
+      "score": 0.5320726306728749,
+      "low": 0.4377715259121064,
+      "high": 0.6249708524570764,
+      "spots": 23
+     }
+    }
+   }
+  },
+  "planted": {
+   "A": {
+    "5%": {
+     "found": 0.275,
+     "tries": 40,
+     "score": 0.6116150820211335,
+     "low": 0.5098038435280996,
+     "high": 0.7096144041147029
+    },
+    "10%": {
+     "found": 0.45,
+     "tries": 40,
+     "score": 0.6330956326806672,
+     "low": 0.5259346660541844,
+     "high": 0.7354379314325653
+    },
+    "15%": {
+     "found": 0.85,
+     "tries": 40,
+     "score": 0.6629350703860835,
+     "low": 0.5557319639732938,
+     "high": 0.7629419537851596
+    },
+    "20%": {
+     "found": 1.0,
+     "tries": 40,
+     "score": 0.6932704583251053,
+     "low": 0.5854806563440247,
+     "high": 0.7930337240733576
+    }
+   },
+   "B": {
+    "5%": {
+     "found": 1.0,
+     "tries": 40,
+     "score": 0.6353287613403079,
+     "low": 0.5923058840832839,
+     "high": 0.6773502106442454
+    },
+    "10%": {
+     "found": 1.0,
+     "tries": 40,
+     "score": 0.7112108308492607,
+     "low": 0.6637508411736676,
+     "high": 0.7554350933643268
+    },
+    "15%": {
+     "found": 1.0,
+     "tries": 40,
+     "score": 0.7904423527455036,
+     "low": 0.7433345881631759,
+     "high": 0.8328665133160758
+    },
+    "20%": {
+     "found": 1.0,
+     "tries": 40,
+     "score": 0.8553718516418861,
+     "low": 0.8127179867119831,
+     "high": 0.8927079129959121
+    }
+   }
+  },
+  "smallest signal found": {
+   "A": "15%",
+   "B": "5%"
+  }
+ },
  "games": [
   "leduc6"
  ],
@@ -6,9 +863,13 @@
  "networks per game": 6,
  "mode": "final",
  "level": 97.5,
- "decides": [
-  "A",
-  "B"
+ "seeds": [
+  20,
+  21,
+  22,
+  23,
+  24,
+  25
  ],
  "skill": {
   "A, leduc6": {
@@ -69,9 +930,18 @@
  "main": {
   "A": {
    "verdict": "NO",
+   "in words": "no extra signal",
    "score": 0.5285949527561907,
    "low": 0.4261952893468308,
    "high": 0.6265725007092715,
+   "weak hand has the higher card": {
+    "score": 0.5,
+    "low": 0.0,
+    "high": 1.0,
+    "too little to judge": true,
+    "share of the score": 0.003767632984589131,
+    "spots": 1
+   },
    "spots": 24,
    "spots per game": {
     "leduc6": 24
@@ -406,9 +1276,17 @@
   },
   "B": {
    "verdict": "CARD BY CARD",
+   "in words": "a separate betting code for each card, but no shared extra signal",
    "score": 0.5556119412410513,
    "low": 0.496606938151774,
    "high": 0.6122892220478581,
+   "weak hand has the higher card": {
+    "score": 0.6345185359804089,
+    "low": 0.4947575266658056,
+    "high": 0.772801921136761,
+    "share of the score": 0.07621405987497998,
+    "spots": 10
+   },
    "spots": 32,
    "spots per game": {
     "leduc6": 32
@@ -743,9 +1621,18 @@
   },
   "C": {
    "verdict": "CARD BY CARD",
+   "in words": "a separate betting code for each card, but no shared extra signal",
    "score": 0.5150996392825373,
    "low": 0.4133954454912359,
    "high": 0.6262306796798118,
+   "weak hand has the higher card": {
+    "score": 0.5,
+    "low": 0.0,
+    "high": 1.0,
+    "too little to judge": true,
+    "share of the score": 0.0044560163911885305,
+    "spots": 1
+   },
    "spots": 26,
    "spots per game": {
     "leduc6": 26
@@ -1080,9 +1967,18 @@
   },
   "D": {
    "verdict": "YES",
+   "in words": "an extra signal, and we can't tell hand strength from card height",
    "score": 0.7170180950500072,
    "low": 0.587222590028207,
    "high": 0.8173965805307863,
+   "weak hand has the higher card": {
+    "score": 0.5,
+    "low": 0.0,
+    "high": 1.0,
+    "too little to judge": true,
+    "share of the score": 0.005541700053747488,
+    "spots": 1
+   },
    "spots": 27,
    "spots per game": {
     "leduc6": 27
@@ -4181,7 +5077,7 @@
    "networks where it had too little to learn from": 0
   }
  },
- "started": 1798220655.973127,
- "commit": "6772c787342ada479056eda77f41b3a4fe3485ec",
- "minutes": 3.222754919528961
+ "started": 1798265639.975041,
+ "commit": "fdad1df3a8f0e1f0452d0e1dec9f774a3255dcd5",
+ "minutes": 6.153032982349396
 }
