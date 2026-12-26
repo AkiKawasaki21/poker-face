@@ -1,0 +1,68 @@
+{
+ "games": {
+  "leduc5": {
+   "ranks": 5,
+   "cards": 10,
+   "situations": 9360,
+   "public situations": 156,
+   "inputs": 30,
+   "spots": 156,
+   "sealed spots": 78,
+   "hands per bluff label": 3697
+  },
+  "leduc8": {
+   "ranks": 8,
+   "cards": 16,
+   "situations": 23616,
+   "public situations": 246,
+   "inputs": 36,
+   "spots": 246,
+   "sealed spots": 123,
+   "hands per bluff label": 10304
+  }
+ },
+ "suits": 2,
+ "ante": 1,
+ "raises per round": 2,
+ "rounds of betting": 2,
+ "standard bets": [
+  2,
+  4
+ ],
+ "stakes": 12,
+ "solved games": 26,
+ "largest loss of a solved game": 7.069873643281155e-06,
+ "limit for a solved game": 1e-05,
+ "network": {
+  "layers": 3,
+  "units": 128,
+  "outputs": 3
+ },
+ "networks per type and game": 10,
+ "new networks per type and game": 10,
+ "weak below": 0.45,
+ "strong above": 0.55,
+ "bluff margin in chips": 0.05,
+ "level of the main tests": 97.5,
+ "draws per interval": 4000,
+ "detectors": 7,
+ "private numbers per situation": 12,
+ "random directions": 200,
+ "share of random directions to beat": 0.95,
+ "self-play rounds": [
+  300,
+  100
+ ],
+ "hiding rounds": [
+  300,
+  100
+ ],
+ "prices of an alarm": [
+  0.1,
+  0.3,
+  1.0
+ ],
+ "networks that must agree": 7,
+ "smallest edge to hide from": 0.05,
+ "rarest bet looked at": 1e-06
+}

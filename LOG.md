@@ -587,3 +587,17 @@ try to start it was stopped by a permission check before anything ran.
   new lives in its own folder, `stage7/`, so the code behind the verdicts stays byte for byte what it was at STOP 2.
 - **The side report on hiding was defined first** (PLAN.md, section 13, item 28). Known by then: a detector that never changes
   ends up silent. It rings at 0 to 1% of the bluffs, the strong raises and the honest moves alike.
+- **How do they hide? Mostly by turning the volume down.** (script 23, all 320 networks; every old number is compared with
+  stage 6 on the way) Self-taught networks against a detector 2 that never changes: the score of every move falls by 2.0
+  to 3.7 of its usual spreads, and 84 to 92% of that is the same for every move. It comes from units that lower the score
+  getting louder. The units that raise it hardly change.
+- **The order survives, but suffers.** Ignoring its alarm level, the old detector still puts a bluff above another move 77
+  to 83% of the time. It was 92 to 93% at the start, and it stays at 91 to 93% in networks trained on without a penalty.
+- **A new alarm level is not enough.** Set again on the open half, it brings back 60 to 70% of the edge. That misses the
+  bar of 80% written down before. A freshly trained detector gets back 96 to 99%. So the old detector is silent and partly
+  confused, not just silent.
+- **Detector 7 is mostly just silent.** Its order hardly changes (66 to 64% and 70 to 66-68%), and a new level "works
+  again" in 4 of 6 settings. But it had little to lose.
+- **Against a detector that learns again every round it is different.** At 1 chip the activity inside grows several
+  hundredfold along the detector, 43 to 48% of the units go silent for good, and even the order is nearly gone (58% and
+  52%).

@@ -1,0 +1,125 @@
+{
+ "gupta2025": {
+  "arxiv": "2506.14261"
+ },
+ "taufeeque2026": {
+  "arxiv": "2602.15515"
+ },
+ "chameleons2025": {
+  "arxiv": "2512.11949"
+ },
+ "dong2026": {
+  "arxiv": "2612.33942"
+ },
+ "bailey2024": {
+  "arxiv": "2412.09565"
+ },
+ "beyond2025": {
+  "arxiv": "2505.14300"
+ },
+ "feedback2026": {
+  "arxiv": "2609.36490"
+ },
+ "operating2026": {
+  "arxiv": "2611.19216"
+ },
+ "stale2026": {
+  "arxiv": "2606.15980"
+ },
+ "keeping2026": {
+  "arxiv": "2612.11554"
+ },
+ "actually2026": {
+  "arxiv": "2612.36358"
+ },
+ "token2026": {
+  "arxiv": "2612.09097"
+ },
+ "aliasing2026": {
+  "arxiv": "2609.10739"
+ },
+ "collusion2026": {
+  "arxiv": "2611.10620"
+ },
+ "liarsbench2025": {
+  "arxiv": "2511.16035"
+ },
+ "goldowsky2025": {
+  "arxiv": "2502.03407"
+ },
+ "levinstein2023": {
+  "arxiv": "2307.00175"
+ },
+ "azaria2023": {
+  "arxiv": "2304.13734"
+ },
+ "alain2016": {
+  "arxiv": "1610.01644"
+ },
+ "hewitt2019": {
+  "arxiv": "1909.03368"
+ },
+ "belinkov2021": {
+  "arxiv": "2102.12452"
+ },
+ "elazar2020": {
+  "arxiv": "2006.00995"
+ },
+ "ravfogel2020": {
+  "arxiv": "2004.07667"
+ },
+ "refit2026": {
+  "arxiv": "2606.00926"
+ },
+ "ranges2026": {
+  "arxiv": "2607.19369"
+ },
+ "beliefs2025": {
+  "arxiv": "2512.23722"
+ },
+ "bluffing2025": {
+  "arxiv": "2509.04125"
+ },
+ "noreturn2026": {
+  "arxiv": "2605.17113"
+ },
+ "mechanisms2026": {
+  "arxiv": "2609.04166"
+ },
+ "tiaoqi2026": {
+  "arxiv": "2612.35534"
+ },
+ "othello2022": {
+  "arxiv": "2210.13382"
+ },
+ "southey2012": {
+  "arxiv": "1207.1411"
+ },
+ "tammelin2014": {
+  "arxiv": "1407.5042"
+ },
+ "lanctot2019": {
+  "arxiv": "1908.09453"
+ },
+ "sokota2022": {
+  "arxiv": "2206.05825"
+ },
+ "pressure2026": {
+  "arxiv": "2605.27958"
+ },
+ "readout2026": {
+  "arxiv": "2610.03458"
+ },
+ "without2026": {
+  "arxiv": "2609.38645"
+ },
+ "hainmueller2012": {
+  "doi": "10.1093/pan/mpr025"
+ },
+ "bernardi2020": {
+  "doi": "10.1016/j.cell.2020.09.031"
+ },
+ "toy2026": {
+  "web": "https://www.lesswrong.com/posts/a5hkSyi9JDjkMdNBa/toy-model-of-activation-obfuscation"
+ }
+}

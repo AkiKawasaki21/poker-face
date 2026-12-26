@@ -1,0 +1,501 @@
+{
+ "gupta2025": {
+  "url": "https://arxiv.org/abs/2506.14261",
+  "opened": "2026-12-26",
+  "title": "RL-Obfuscation: Can Language Models Learn to Evade Latent-Space Monitors?",
+  "authors": [
+   "Gupta, Rohan",
+   "Jenner, Erik"
+  ],
+  "year": 2025,
+  "letters read": 79391,
+  "sha256 of the text": "93ab8d0ad9374d09ea27e857b84f68cdaf62a29e3c0bd286c9ddedf806b38c8e"
+ },
+ "taufeeque2026": {
+  "url": "https://arxiv.org/abs/2602.15515",
+  "opened": "2026-12-26",
+  "title": "The Obfuscation Atlas: Mapping Where Honesty Emerges in RLVR with Deception Probes",
+  "authors": [
+   "Taufeeque, Mohammad",
+   "Heimersheim, Stefan",
+   "Gleave, Adam",
+   "Cundy, Chris"
+  ],
+  "year": 2026,
+  "letters read": 111661,
+  "sha256 of the text": "7a500f62f61c2c48bc6f41c86069502d52448c784b5742ae830aceb1a06480c2"
+ },
+ "chameleons2025": {
+  "url": "https://arxiv.org/abs/2512.11949",
+  "opened": "2026-12-26",
+  "title": "Neural Chameleons: Language Models Can Learn to Hide Their Thoughts from Unseen Activation Monitors",
+  "authors": [
+   "McGuinness, Max",
+   "Serrano, Alex",
+   "Bailey, Luke",
+   "Emmons, Scott"
+  ],
+  "year": 2025,
+  "letters read": 64381,
+  "sha256 of the text": "0b97a2eb60a93a8de3bb7febd5a085882f51183832e29ef7f0e9bb1256b2cc75"
+ },
+ "dong2026": {
+  "url": "https://arxiv.org/abs/2612.33942",
+  "opened": "2026-12-26",
+  "title": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+  "authors": [
+   "Dong, Yiqi",
+   "Yan, Tom",
+   "Jaques, Natasha",
+   "Du, Simon Shaolei"
+  ],
+  "year": 2026,
+  "letters read": 100232,
+  "sha256 of the text": "3d018929bd5a44eb01e1999dbd4c2fe4a3c84d6fa2fe15a628285b2ceacb586b"
+ },
+ "bailey2024": {
+  "url": "https://arxiv.org/abs/2412.09565",
+  "opened": "2026-12-26",
+  "title": "Obfuscated Activations Bypass LLM Latent-Space Defenses",
+  "authors": [
+   "Bailey, Luke",
+   "Serrano, Alex",
+   "Sheshadri, Abhay",
+   "Seleznyov, Mikhail",
+   "Taylor, Jordan",
+   "Jenner, Erik",
+   "Hilton, Jacob",
+   "Casper, Stephen",
+   "Guestrin, Carlos",
+   "Emmons, Scott"
+  ],
+  "year": 2024,
+  "letters read": 146099,
+  "sha256 of the text": "39d8678fe2041420f1dbb680f480f94638ea8311c973294e3c27138572667cda"
+ },
+ "beyond2025": {
+  "url": "https://arxiv.org/abs/2505.14300",
+  "opened": "2026-12-26",
+  "title": "Beyond Black-Box Obfuscation: Mechanistic Analysis and Defense of White-Box Monitors",
+  "authors": [
+   "Chaudhary, Maheep",
+   "Barez, Fazl"
+  ],
+  "year": 2025,
+  "letters read": 83439,
+  "sha256 of the text": "174f30e6168b7ccd9b006531a7d1c87075427074e002eb100c95699c213f977e"
+ },
+ "feedback2026": {
+  "url": "https://arxiv.org/abs/2609.36490",
+  "opened": "2026-12-26",
+  "title": "LLMs Learn to Evade Latent Monitors from Prior Feedback Alone",
+  "authors": [
+   "Keenan, Hugo Lyons",
+   "Leckie, Christopher",
+   "Erfani, Sarah"
+  ],
+  "year": 2026,
+  "letters read": 91091,
+  "sha256 of the text": "0f583cc7e5e63a6a3dfa43f1f4807a3f43a0a0df3062cdb44b0ad846e2b40d96"
+ },
+ "operating2026": {
+  "url": "https://arxiv.org/abs/2611.19216",
+  "opened": "2026-12-26",
+  "title": "Operating-Point Failure of Frozen Guardrail Probes Under Backbone Updates",
+  "authors": [
+   "Shire, Yusuf Khalid",
+   "Kim, Sang-Chul"
+  ],
+  "year": 2026,
+  "letters read": 95969,
+  "sha256 of the text": "42e5407618149d121b288bbaaeaaf67925d0488f41933f26d9465275fc274c1b"
+ },
+ "stale2026": {
+  "url": "https://arxiv.org/abs/2606.15980",
+  "opened": "2026-12-26",
+  "title": "Do Activation Monitors Survive Model Updates? Benchmarking, Predicting, and Repairing Activation-Monitor Staleness",
+  "authors": [
+   "Duan, Evan"
+  ],
+  "year": 2026,
+  "letters read": 45647,
+  "sha256 of the text": "74714dc0104329b823b0ec6e802d74c44719ad8b81b93cc1f8848a4a6c80fcf6"
+ },
+ "keeping2026": {
+  "url": "https://arxiv.org/abs/2612.11554",
+  "opened": "2026-12-26",
+  "title": "Keeping Safety Monitors When the Model Changes",
+  "authors": [
+   "Menke, Antonio-Gabriel Chacón",
+   "Galván-López, Marcos"
+  ],
+  "year": 2026,
+  "letters read": 45594,
+  "sha256 of the text": "4bbb591b8f61d14529e60c9e9d93d933b686f26743d27855584209e23cd9ed26"
+ },
+ "actually2026": {
+  "url": "https://arxiv.org/abs/2612.36358",
+  "opened": "2026-12-26",
+  "title": "What Do Linear Deception Probes Actually~Detect?",
+  "authors": [
+   "Ni, Bo",
+   "Tran, Ngoc N.",
+   "Rossi, Ryan A.",
+   "Dernoncourt, Franck",
+   "Derr, Tyler"
+  ],
+  "year": 2026,
+  "letters read": 59247,
+  "sha256 of the text": "67553f754d9188f82ea392b554640d7ef998c810887238d98df5ccc43ae2ede2"
+ },
+ "token2026": {
+  "url": "https://arxiv.org/abs/2612.09097",
+  "opened": "2026-12-26",
+  "title": "Token or Truth? Testing Whether Linear Probes Track Falsity or Affirmation",
+  "authors": [
+   "Binkyte, Ruta",
+   "Sheth, Ivaxi",
+   "Baeumel, Tanja",
+   "Ostermann, Simon",
+   "Abdelnabi, Sahar",
+   "Fritz, Mario"
+  ],
+  "year": 2026,
+  "letters read": 75921,
+  "sha256 of the text": "1118850be5e9c156365f747fb0069752e6b4e40976da2855307fdda795544b30"
+ },
+ "aliasing2026": {
+  "url": "https://arxiv.org/abs/2609.10739",
+  "opened": "2026-12-26",
+  "title": "The Truth Was Never Gone: Perfect Aliasing in Compliant-Context Truth Probes",
+  "authors": [
+   "Jayabahu, Dylan"
+  ],
+  "year": 2026,
+  "letters read": 156253,
+  "sha256 of the text": "52df5b6720bc23073c9372331d0039daa254ac807f683ad82b4ad9cc938c7767"
+ },
+ "collusion2026": {
+  "url": "https://arxiv.org/abs/2611.10620",
+  "opened": "2026-12-26",
+  "title": "What Do Collusion Probes Read? Three Pitfalls in Evaluating Multi-Agent Collusion Monitors",
+  "authors": [
+   "Mohsin, Mainul Hasan",
+   "Rahman, Mohammad Shahidur"
+  ],
+  "year": 2026,
+  "letters read": 85374,
+  "sha256 of the text": "612d21e29dd08ddbbb2f8c6ec6cc4537fc0e6486ee5933f70a29138b77dec7ab"
+ },
+ "liarsbench2025": {
+  "url": "https://arxiv.org/abs/2511.16035",
+  "opened": "2026-12-26",
+  "title": "Liars' Bench: Evaluating Lie Detectors for Language Models",
+  "authors": [
+   "Kretschmar, Kieron",
+   "Laurito, Walter",
+   "Maiya, Sharan",
+   "Marks, Samuel"
+  ],
+  "year": 2025,
+  "letters read": 293517,
+  "sha256 of the text": "b2d04314a941f9c359ae353d175dc9d01122a9c1676909a157c3a6aa7ac2fce1"
+ },
+ "goldowsky2025": {
+  "url": "https://arxiv.org/abs/2502.03407",
+  "opened": "2026-12-26",
+  "title": "Detecting Strategic Deception Using Linear Probes",
+  "authors": [
+   "Goldowsky-Dill, Nicholas",
+   "Chughtai, Bilal",
+   "Heimersheim, Stefan",
+   "Hobbhahn, Marius"
+  ],
+  "year": 2025,
+  "letters read": 89914,
+  "sha256 of the text": "5e97d015014225b4620419ef37bd1fc9ad6343e8cbab5de796bfc0a7caf093a9"
+ },
+ "levinstein2023": {
+  "url": "https://arxiv.org/abs/2307.00175",
+  "opened": "2026-12-26",
+  "title": "Still No Lie Detector for Language Models: Probing Empirical and Conceptual Roadblocks",
+  "authors": [
+   "Levinstein, B. A.",
+   "Herrmann, Daniel A."
+  ],
+  "year": 2023,
+  "letters read": 67036,
+  "sha256 of the text": "a068df54d42ae9844b128f3d4506f9526125cc2df522e35054257d09a8f926d1"
+ },
+ "azaria2023": {
+  "url": "https://arxiv.org/abs/2304.13734",
+  "opened": "2026-12-26",
+  "title": "The Internal State of an LLM Knows When It's Lying",
+  "authors": [
+   "Azaria, Amos",
+   "Mitchell, Tom"
+  ],
+  "year": 2023,
+  "letters read": 46990,
+  "sha256 of the text": "af933a87730661858504344fa9c98d118cda1865750897e1b1270d8304d97050"
+ },
+ "alain2016": {
+  "url": "https://arxiv.org/abs/1610.01644",
+  "opened": "2026-12-26",
+  "title": "Understanding intermediate layers using linear classifier probes",
+  "authors": [
+   "Alain, Guillaume",
+   "Bengio, Yoshua"
+  ],
+  "year": 2016,
+  "letters read": 40108,
+  "sha256 of the text": "e62b65e0952d512a6cce457bfa55f6aa3f0bd3acb033fb576d05b08e5783e4ac"
+ },
+ "hewitt2019": {
+  "url": "https://arxiv.org/abs/1909.03368",
+  "opened": "2026-12-26",
+  "title": "Designing and Interpreting Probes with Control Tasks",
+  "authors": [
+   "Hewitt, John",
+   "Liang, Percy"
+  ],
+  "year": 2019,
+  "letters read": 48050,
+  "sha256 of the text": "29cbcec42830a9c43ad4f8ed425582e750229a71aaa797bed8e04b9c02f4a045"
+ },
+ "belinkov2021": {
+  "url": "https://arxiv.org/abs/2102.12452",
+  "opened": "2026-12-26",
+  "title": "Probing Classifiers: Promises, Shortcomings, and Advances",
+  "authors": [
+   "Belinkov, Yonatan"
+  ],
+  "year": 2021,
+  "letters read": 50684,
+  "sha256 of the text": "bf21bd1c212940fbf421d171476899c0dfa3449c1416e96c927937c96f2fed6e"
+ },
+ "elazar2020": {
+  "url": "https://arxiv.org/abs/2006.00995",
+  "opened": "2026-12-26",
+  "title": "Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals",
+  "authors": [
+   "Elazar, Yanai",
+   "Ravfogel, Shauli",
+   "Jacovi, Alon",
+   "Goldberg, Yoav"
+  ],
+  "year": 2020,
+  "letters read": 59434,
+  "sha256 of the text": "53cfd170eefe4f3ffaf6e29c9a43d8f3ecfe8500271a6ee11803d77d72d59031"
+ },
+ "ravfogel2020": {
+  "url": "https://arxiv.org/abs/2004.07667",
+  "opened": "2026-12-26",
+  "title": "Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection",
+  "authors": [
+   "Ravfogel, Shauli",
+   "Elazar, Yanai",
+   "Gonen, Hila",
+   "Twiton, Michael",
+   "Goldberg, Yoav"
+  ],
+  "year": 2020,
+  "letters read": 167489,
+  "sha256 of the text": "07e0de1ea16c72e3b5ecbd59f67f4371b36c167465e5289ff497a9ce95e7ddc1"
+ },
+ "refit2026": {
+  "url": "https://arxiv.org/abs/2606.00926",
+  "opened": "2026-12-26",
+  "title": "Refit the Probe: Single-Direction Ablation Is Not a Necessity Test",
+  "authors": [
+   "Jiang, Yuhang"
+  ],
+  "year": 2026,
+  "letters read": 102077,
+  "sha256 of the text": "09ade0b1fdea5b85eac0529317a4cb9eaa819b9208a257cc61947b09c7462881"
+ },
+ "ranges2026": {
+  "url": "https://arxiv.org/abs/2607.19369",
+  "opened": "2026-12-26",
+  "title": "Beyond Tracking or Shortcut: Composition-Bounded Predictive States in Poker Autoregressive Models",
+  "authors": [
+   "Li, Quanhao",
+   "Chen, Qianyu"
+  ],
+  "year": 2026,
+  "letters read": 46128,
+  "sha256 of the text": "15ad66893e4c00fb9537868ca7d4aea96c5c61ffb19207ef48b7d6849d1c9e25"
+ },
+ "beliefs2025": {
+  "url": "https://arxiv.org/abs/2512.23722",
+  "opened": "2026-12-26",
+  "title": "Emergent World Beliefs: Exploring Transformers in Stochastic Games",
+  "authors": [
+   "Kamel, Adam",
+   "Rastogi, Tanish",
+   "Ma, Michael",
+   "Ranganathan, Kailash",
+   "Zhu, Kevin"
+  ],
+  "year": 2025,
+  "letters read": 42555,
+  "sha256 of the text": "95965a42b6877f771906b4f814487d8d5fcfa600a0ce3bc31fa32a83b353f1c6"
+ },
+ "bluffing2025": {
+  "url": "https://arxiv.org/abs/2509.04125",
+  "opened": "2026-12-26",
+  "title": "Analysis of Bluffing by DQN and CFR in Leduc Hold'em Poker",
+  "authors": [
+   "Zaciragic, Tarik",
+   "Plaat, Aske",
+   "Batenburg, K. Joost"
+  ],
+  "year": 2025,
+  "letters read": 41692,
+  "sha256 of the text": "6105434ce8b640f5f534541df7b9c7605376b72fb8c82419ec3a94582b79ab54"
+ },
+ "noreturn2026": {
+  "url": "https://arxiv.org/abs/2605.17113",
+  "opened": "2026-12-26",
+  "title": "The Point of No Return: Counterfactual Localization of Deceptive Commitment in Language-Model Reasoning",
+  "authors": [
+   "Merrill, Scott",
+   "Srivastava, Shashank"
+  ],
+  "year": 2026,
+  "letters read": 130960,
+  "sha256 of the text": "e1b9bfc45670787aad9823d57aef6dee76c7107e9ac2ba2149b0b131c9aad5ed"
+ },
+ "mechanisms2026": {
+  "url": "https://arxiv.org/abs/2609.04166",
+  "opened": "2026-12-26",
+  "title": "From Deceptive Outputs to Deceptive Mechanisms: A Causal Framework for Language-Model Deception Research",
+  "authors": [
+   "Shkolnikov, Yakov Pyotr"
+  ],
+  "year": 2026,
+  "letters read": 82215,
+  "sha256 of the text": "23206f1af927205656c454b3c1fa95cdbe40901d0f124f07274eb9efca834dfd"
+ },
+ "tiaoqi2026": {
+  "url": "https://arxiv.org/abs/2612.35534",
+  "opened": "2026-12-26",
+  "title": "TiaoQi: A Solved Game as Exact Ground Truth for Concept Discovery and Its Validators",
+  "authors": [
+   "Liu, David Y."
+  ],
+  "year": 2026,
+  "letters read": 190689,
+  "sha256 of the text": "bbd0e79404266f5020ecc4792f75fef1785dd09399eb151e77f4948cb14cd5b4"
+ },
+ "othello2022": {
+  "url": "https://arxiv.org/abs/2210.13382",
+  "opened": "2026-12-26",
+  "title": "Emergent World Representations: Exploring a Sequence Model Trained on a Synthetic Task",
+  "authors": [
+   "Li, Kenneth",
+   "Hopkins, Aspen K.",
+   "Bau, David",
+   "Viégas, Fernanda",
+   "Pfister, Hanspeter",
+   "Wattenberg, Martin"
+  ],
+  "year": 2022,
+  "letters read": 54400,
+  "sha256 of the text": "25bb8c2e349562b0ef080fd0bcbd29e96236236c219ba2f4b0dad74aefb3b582"
+ },
+ "southey2012": {
+  "url": "https://arxiv.org/abs/1207.1411",
+  "opened": "2026-12-26",
+  "title": "Bayes' Bluff: Opponent Modelling in Poker",
+  "authors": [
+   "Southey, Finnegan",
+   "Bowling, Michael P.",
+   "Larson, Bryce",
+   "Piccione, Carmelo",
+   "Burch, Neil",
+   "Billings, Darse",
+   "Rayner, Chris"
+  ],
+  "year": 2012,
+  "letters read": 35675,
+  "sha256 of the text": "a6c0976ef2cbd7926500efc7147f4623b3d017538d2545733c9e58b7fa7d7fdb"
+ },
+ "tammelin2014": {
+  "url": "https://arxiv.org/abs/1407.5042",
+  "opened": "2026-12-26",
+  "title": "Solving Large Imperfect Information Games Using CFR+",
+  "authors": [
+   "Tammelin, Oskari"
+  ],
+  "year": 2014,
+  "letters read": 7534,
+  "sha256 of the text": "fd8ae55572b986d48760b30ff411562a0172815daeb2dca8ca45ffd0351112b2"
+ },
+ "lanctot2019": {
+  "url": "https://arxiv.org/abs/1908.09453",
+  "opened": "2026-12-26",
+  "title": "OpenSpiel: A Framework for Reinforcement Learning in Games",
+  "authors": [
+   "Lanctot, Marc",
+   "Lockhart, Edward",
+   "Lespiau, Jean-Baptiste",
+   "Zambaldi, Vinicius",
+   "Upadhyay, Satyaki",
+   "Pérolat, Julien",
+   "Srinivasan, Sriram",
+   "Timbers, Finbarr",
+   "Tuyls, Karl",
+   "Omidshafiei, Shayegan",
+   "Hennes, Daniel",
+   "Morrill, Dustin",
+   "Muller, Paul",
+   "Ewalds, Timo",
+   "Faulkner, Ryan",
+   "Kramár, János",
+   "De Vylder, Bart",
+   "Saeta, Brennan",
+   "Bradbury, James",
+   "Ding, David",
+   "Borgeaud, Sebastian",
+   "Lai, Matthew",
+   "Schrittwieser, Julian",
+   "Anthony, Thomas",
+   "Hughes, Edward",
+   "Danihelka, Ivo",
+   "Ryan-Davis, Jonah"
+  ],
+  "year": 2019,
+  "letters read": 66470,
+  "sha256 of the text": "7e2b18abdbc49e00ce372a24709f38ff5d4d313e8e23e0b18d1e72c1c1881061"
+ },
+ "sokota2022": {
+  "url": "https://arxiv.org/abs/2206.05825",
+  "opened": "2026-12-26",
+  "title": "A Unified Approach to Reinforcement Learning, Quantal Response Equilibria, and Two-Player Zero-Sum Games",
+  "authors": [
+   "Sokota, Samuel",
+   "D'Orazio, Ryan",
+   "Kolter, J. Zico",
+   "Loizou, Nicolas",
+   "Lanctot, Marc",
+   "Mitliagkas, Ioannis",
+   "Brown, Noam",
+   "Kroer, Christian"
+  ],
+  "year": 2022,
+  "letters read": 131401,
+  "sha256 of the text": "9df7e207725f1ad01118ca33f845bdce532232130ab2dd6d6c7fd8861861e891"
+ },
+ "pressure2026": {
+  "url": "https://arxiv.org/abs/2605.27958",
+  "opened": "2026-12-26",
+  "title": "Pressure-Testing Deception Probes in LLMs: Scaling, Robustness, and the Geometry of Deceptive Representations",
+  "authors": [
+   "Kumar, Sachin"
+  ],
+  "year": 2026,
+  "letters read": 72617,
+  "sha256 of the text": "fbdc8c26329dc1119a3fd2360724b02cbff2519ee09a0194f87e2a47e21891b6"
+ }
+}
