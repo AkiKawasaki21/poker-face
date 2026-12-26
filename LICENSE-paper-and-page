@@ -1,0 +1,20 @@
+The paper and the demo page
+Copyright (c) 2026 Aleksa Vujosevic
+
+This covers the paper (site/paper.pdf and the files in paper/ it is made of) and
+the demo page (site/index.html and the files in demo/ it is made of). They are
+licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0).
+
+You may share and adapt them for any purpose, also commercially, as long as you
+give appropriate credit, link to the license and say if you changed something.
+A good way to give credit:
+
+    Aleksa Vujosevic, "What Do Lie Detectors Read When a Network Bluffs?
+    Linear Probes in Solved Poker Games", 2026, CC BY 4.0,
+    https://github.com/AkiKawasaki21/poker-face
+
+Summary:         https://creativecommons.org/licenses/by/4.0/
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The code of the project is under the MIT license, see LICENSE.

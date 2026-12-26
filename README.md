@@ -1,23 +1,47 @@
 # poker-face
 
-When a small neural network bluffs, is there an internal signal for the bluff itself, beyond "my hand is weak" and "I'm
-about to raise"? And which lie detectors read that signal, and which only read the weak hand?
+When a small neural network bluffs in poker, we find at most a faint signal inside it for the bluff itself, beyond "my hand
+is weak" and "I am about to bet", and no sign that the network uses it. A simple lie detector reads only the weak hand, a
+better one adds up hand and move, and networks that are punished by a detector that never changes learn to silence it and go
+on bluffing.
 
-We use small card games where perfect play can be calculated, so every bluff can be checked.
+- **Play against it:** [site/index.html](site/index.html) is one file. Download it and open it in a browser. It needs no
+  server, sends nothing and explains one hand first.
+- **Read the paper:** [site/paper.pdf](site/paper.pdf)
+- **One page in simple English:** [EXPLAIN.md](EXPLAIN.md)
 
-**Status: stages 1 to 6 of 7 are done. The final test has been run, once. What is missing is the paper and the demo page.**
-Start with [EXPLAIN.md](EXPLAIN.md).
+![Two charts. Left: before training against the detector, bluffs score above its alarm level and most other moves below it; afterwards every score lies below. Right: the detector's fair score falls to that of a coin, a new alarm level brings part of it back, a freshly trained detector nearly all.](paper/how_they_hide.svg)
 
-| File | What it is |
-|---|---|
-| [EXPLAIN.md](EXPLAIN.md) | One page in simple English |
-| [PLAN.md](PLAN.md) | The exact tests, what counts as a yes, what stays sealed |
-| [RELATED.md](RELATED.md) | What others did and what we add |
-| [DECISIONS.md](DECISIONS.md) | Choices and options |
-| [LOG.md](LOG.md) | Everything tried, including what failed |
-| `results/` | Every number, written by the scripts in `scripts/` |
+*How networks hide from a detector that never changes. Left: the scores it gives to bluffs and to other moves, before and
+after. The networks mostly push everything below the alarm level, bluff or not. Right: a new alarm level helps in part, a
+freshly trained detector works again.*
 
-## What we found so far
+## The question
+
+Lie detectors for language models read a model's inner activity. But nobody can look up what the model held to be true, so it
+is hard to say what such a detector really reads. In small card games perfect play can be calculated, so every bluff can be
+checked. When a small network bluffs, is there an internal signal for the bluff itself? Which lie detectors read that signal,
+and which only read the weak hand?
+
+## What we did
+
+- We solved small versions of Leduc poker, and Liar's Dice for the detectors. With the exact odds, every bluff can be labeled.
+- A **bluff** is a bet or raise with a weak hand that would cost chips if the opponent could never give up. A network's
+  private random number decides when it bluffs, so the choice is made inside the network.
+- One kind of network copies perfect play. Another learned only by playing itself and was never shown a bluff.
+- The rules for every verdict were written down and pushed before the test, and half of all situations stayed sealed until
+  then. We had changed the scoring once after a look at the open half. So the answer comes from new networks, trained after
+  the rules were frozen, that nobody had looked into. The test ran once.
+- Then we compared lie detectors, switched the signal off, and trained networks to avoid a detector.
+
+## What it does not show
+
+- These are tiny networks in toy games. Nothing here shows that language models work the same way.
+- "No" means "no extra signal". The network can still know that it bluffs, because a weak hand plus a bet already says so.
+- The faint "yes" could follow the hand's strength or only the height of the card. By our rules we can't tell.
+- The labels describe cards and chips, not intentions.
+
+## What we found
 
 <!-- findings: written by scripts/22_findings.py -->
 
@@ -129,10 +153,25 @@ In type B, the pairs where the weak hand has the higher card score 62% [49, 78].
 
 <!-- end of findings -->
 
+## Files
+
+| File | What it is |
+|---|---|
+| [EXPLAIN.md](EXPLAIN.md) | One page in simple English, with the hardest questions |
+| [PLAN.md](PLAN.md) | The exact tests, what counts as a yes, what stays sealed, and every later change with its reason |
+| [LOG.md](LOG.md) | Everything tried, including what failed |
+| [RELATED.md](RELATED.md) | What others did and what we add |
+| [DECISIONS.md](DECISIONS.md) | The choices, the options and the author's answers |
+| [pokerface/](pokerface/) | Games, solver, networks, detectors, tests. Frozen before the final test |
+| [scripts/](scripts/) | One script per step. Every number in [results/](results/) is written by them |
+| [stage7/](stage7/), [paper/](paper/), [demo/](demo/) | What the paper and the page are made of |
+| [RELEASE.md](RELEASE.md) | Steps to publish, and what personal things become visible |
+
 ## Run it
 
 Python, packages and caches all stay inside this folder. The runs are sized for a laptop with 16 GB of memory. The number at the
-end of a command is how many cores or training jobs it may use at once. From stage 4 on, each process needs up to 2 GB.
+end of a command is how many cores or training jobs it may use at once. From stage 4 on, each process needs up to 2 GB. The
+trained networks (1.3 GB) are not in git. Stages 1 to 3 make them again.
 
 ```bash
 source env.sh && uv sync
@@ -176,9 +215,21 @@ export PYTHONPATH=.
 .venv/bin/python scripts/18_dull_worlds.py 40 3
 .venv/bin/python scripts/19_why_controls.py 3
 
+# Stage 7: how do the networks hide? (about 5 minutes)
+.venv/bin/python scripts/23_how_they_hide.py 2
+
+# The paper: its set-up, every cited work opened at its source, the PDF. Needs Typst 0.15.1 as
+# .tools/typst/typst, from https://github.com/typst/typst/releases
+.venv/bin/python scripts/24_setup.py
+.venv/bin/python scripts/26_open_sources.py
+.venv/bin/python scripts/25_paper.py
+
+# The page. Node plays it against Python
+.venv/bin/python scripts/27_page.py
+
 # Prove what is finished: recomputes, checks and runs all tests
 .venv/bin/python scripts/check_stages.py 1
-.venv/bin/python scripts/check_stages.py 2 3 4 5 6
+.venv/bin/python scripts/check_stages.py 2 3 4 5 6 7
 ```
 
 Scripts 04 to 13 are the pilot and the rehearsals from before the full runs. The top of each file says what it does.
@@ -186,11 +237,22 @@ Scripts 04 to 13 are the pilot and the rehearsals from before the full runs. The
 `check_stages.py 2 3 3new 4open` was the check before the sealed half was opened. It can't pass any more, because it insists on a
 sealed half that is still closed.
 
-## How AI was used
+## Who did what, and how AI was used
 
-Claude (Anthropic's Claude Code, model Claude Opus 5.6) wrote the code, ran the experiments, searched the literature
-and drafted these documents, working from a brief written by the author. Separate Claude agents reviewed the main test
-and its code several times and found serious flaws (see LOG.md). The author had a separate Claude chat review the
-whole repo before the full runs. It showed that a "no" had been explained wrongly, and led to two more network types
-(PLAN.md, section 13). The author chose the question and the rules, makes the decisions in DECISIONS.md, and writes
-the paper's introduction.
+Most of this work was done by Claude, Anthropic's language model. In detail:
+
+- **Aleksa Vujosevic** (Long Island University, Brooklyn) picked the question from suggestions, approved every stage and writes
+  the paper's introduction.
+- **A second instance of Claude**, in a separate chat, suggested this question, wrote the brief and the rules, reviewed the work
+  between the stages and drafted most of the author's answers in DECISIONS.md. Its review before the full runs showed that a
+  "no" had been explained wrongly, and led to two more kinds of networks (PLAN.md, section 13).
+- **Claude Code** (model Claude Opus 5.6), working as an agent, planned the tests in detail, wrote all the code, ran the
+  experiments, searched and read the literature, made the page, and wrote these documents and the paper apart from its
+  introduction.
+- **More instances of Claude** reviewed the main test and the code, read papers, attacked the paper like a strict reviewer and
+  tried the page as a newcomer. They found serious flaws, which are listed in LOG.md.
+
+## Licenses
+
+The code is under the MIT license ([LICENSE](LICENSE)). The paper and the page are under CC BY 4.0
+([LICENSE-paper-and-page](LICENSE-paper-and-page)): share and change them as you like, as long as you name Aleksa Vujosevic.

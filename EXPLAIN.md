@@ -55,6 +55,10 @@ detector gets back nearly all of it. So the old detector is silent, and partly c
 **What could still be wrong.** The faint signal could be about the height of the card and not about the hand. The test only
 sees hands that are sometimes bet and sometimes checked. And tiny card players are not chatbots.
 
+**See it yourself.** Open [site/index.html](site/index.html) in a browser. It explains one hand, lets you play against a
+self-taught network with two lie detectors switched on, and brings in the network that learned to hide. The paper is
+[site/paper.pdf](site/paper.pdf).
+
 ---
 
 ## The five hardest interview questions
