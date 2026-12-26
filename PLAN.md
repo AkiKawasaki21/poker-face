@@ -390,3 +390,18 @@ These are the last changes to the rules.
     card, so a faint yes could just mean "lower card". A side report on the other pairs now decides what a yes is called. It
     never changes the verdict.
 17. **Frozen** (section 10). From this push on, the rule, the controls and the scoring don't change.
+
+**26 December 2026, before the final test: details of stage 5.** Section 8 stays as it is. These points were still open, and
+are settled here before the sealed half is opened and before stage 5 runs on any network of the study.
+
+18. **What we expect, and why.** The main reader compares two hands at moments when the network is equally sure whether to
+    bet. The output reads the last layer in a straight line. So whatever the reader finds there has nothing to say about
+    "bet or check", and switching it off can hardly change the bluffs. We expect NOT SHOWN TO BE USED, and that result alone
+    will not mean much.
+19. **Side report in layer 2.** One layer earlier, a signal can still be used on the way to the output. So the same is done
+    there, with a reader and random directions from that layer. It never decides the verdict of stage 5.
+20. **How it is counted.** All hands count, open and sealed, because "per 100 hands" is about the whole game. The sealed
+    half alone is reported next to it. The shares are taken from the totals of all networks and both games. A random
+    direction is a sum of the network's own activity patterns with random weights. Most of these share a lot with the two
+    readers, which makes the bar high, so we also report random directions without that part. As a check of the method, the
+    same rule is applied to the two readers' own directions.

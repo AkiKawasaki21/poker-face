@@ -483,3 +483,11 @@ ones give the answer, trained only after the rules are pushed.
   2,600.
 - **Dry run before the push,** on 6 ranks with 4 seeds, to find crashes while the code could still change. There were none.
   Twelve practice networks (types A and B, seeds 3020 to 3025) were trained for the rehearsal.
+- **The 40 new networks are trained,** all under the commit that froze the rules (896db76). They play as well as the first
+  ones. Median exact loss with 5 and 8 ranks: type A 0.013 and 0.030, type B 0.101 and 0.148. All four meet their targets.
+  Nothing else about them was looked at.
+- **Stage 5 is nearly decided before it runs.** I noticed this while writing it. The steps the main reader learns from have
+  exactly nothing along the output's "bet or check" direction, because both hands are compared when the network is equally
+  sure. So in the last layer a found signal can hardly drive the bluffs. The plan now says so (section 13, items 18 to 20)
+  and adds a side report one layer earlier. On two practice networks the method does recognise the "weak hand" and "about to
+  bet" directions as used.
