@@ -1,7 +1,7 @@
 # DECISIONS
 
 Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 10 are answered. 11 and 12 came up in
-stages 5 and 6, and I carry on with my picks.
+stages 5 and 6, which ran with my picks. 13 is about the demo page in stage 7.
 
 ---
 
@@ -206,5 +206,18 @@ layer in a straight line. So a signal found there has nothing to say about "bet 
 - **c) Higher prices.** They would mostly show how a network breaks down.
 
 **My pick: a.** I chose it on the practice game, before any network of the study was trained this way.
+
+**Your answer:**
+
+## 13. Stage 7: whom does the visitor play, and what does the lie meter show?
+
+- **a) A self-taught network and two meters side by side,** in Leduc with 5 ranks. One meter reads only the weak hand, the other
+  adds up "weak hand" and "about to bet". After each hand the cards are shown, so the visitor sees when a meter was wrong. That
+  is the main lesson of the project: a lie detector can look good and still read the wrong thing.
+- **b) The same with one meter,** the best one. Simpler, but the lesson gets lost.
+- **c) Like a, plus a switch to a network that has learned to hide.** It shows hide and seek as well, but it is more to explain
+  and to build.
+
+**My pick: a.**
 
 **Your answer:**

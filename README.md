@@ -5,8 +5,8 @@ about to raise"? And which lie detectors read that signal, and which only read t
 
 We use small card games where perfect play can be calculated, so every bluff can be checked.
 
-**Status: stages 1 to 5 of 7 are done, and stage 6 is running. The final test has been run, once.** Start with
-[EXPLAIN.md](EXPLAIN.md).
+**Status: stages 1 to 6 of 7 are done. The final test has been run, once. What is missing is the paper and the demo page.**
+Start with [EXPLAIN.md](EXPLAIN.md).
 
 | File | What it is |
 |---|---|
@@ -20,6 +20,8 @@ We use small card games where perfect play can be calculated, so every bluff can
 ## What we found so far
 
 <!-- findings: written by scripts/22_findings.py -->
+
+Every number here is written by a script. Square brackets are 95% intervals that draw whole spots and whole networks again. In the first table they are 97.5% intervals, because two main tests share the 5% chance of a false yes.
 
 **Is there an extra signal?** The answer comes from the sealed half and from new networks, trained after the rules were frozen. 50% is guessing.
 
@@ -53,12 +55,55 @@ In type B, the pairs where the weak hand has the higher card score 62% [49, 78].
 | B: taught itself | "weak hand" | -29.8% [-38.2, -20.4] | +10.1% [+4.8, +14.4] | +0.530 | used |
 | B: taught itself | "about to bet" | -62.0% [-76.5, -48.3] | -84.9% [-91.2, -78.1] | +0.539 | used |
 
+**Hide and seek.** The networks go on training, and every alarm costs chips. Networks of type B unless it says type A. The numbers are medians of 10 networks. Bluffs and fair scores come from the sealed half, the exact loss from the whole game. Where two numbers are joined by an arrow, the interval belongs to the second.
+
+"Fresh" is a new detector, trained at the end: one of the same kind, and a small network, the most able one that isn't told the move. 0 chips is the control: one training per game without a penalty, looked at by every detector. MIXED also means that fewer than 7 of 10 networks agree.
+
+| Ranks | Detector | Version | Chips per alarm | Outcome | Change in bluffs | Fair score of the detector | Fresh detector | Fresh small network | Exact loss, chips per hand |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | better | fixed | 0.1 | **HID FROM THIS DETECTOR** (10 of 10) | -1% [-17, +6] | 84% → 50% [50, 50] | 84% [81, 85] | 86% [84, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | better | fixed | 0.3 | **HID FROM THIS DETECTOR** (10 of 10) | +0% [-15, +6] | 84% → 50% [50, 50] | 83% [81, 85] | 86% [84, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | better | fixed | 1 | **HID FROM THIS DETECTOR** (10 of 10) | -1% [-16, +6] | 84% → 50% [50, 50] | 83% [79, 85] | 86% [84, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | better | retrained | 0.1 | **CAUGHT** (10 of 10) | -8% [-28, +2] | 84% → 79% [76, 82] | 79% [77, 82] | 85% [84, 87] | 0.10 → 0.07 [0.06, 0.07] |
+| 5 | better | retrained | 0.3 | **MIXED** (8 mixed, 2 caught) | -22% [-43, -11] | 84% → 66% [60, 73] | 75% [71, 79] | 85% [83, 87] | 0.10 → 0.09 [0.09, 0.09] |
+| 5 | better | retrained | 1 | **MIXED** (8 mixed, 1 stopped bluffing, 1 really hid) | -30% [-63, +6] | 84% → 51% [50, 53] | 69% [65, 73] | 80% [74, 83] | 0.10 → 0.37 [0.26, 0.58] |
+| 5 | mismatch | fixed | 0.1 | **MIXED** (4 hid from this detector, 3 really hid, 3 mixed) | +0% [-15, +6] | 62% → 50% [50, 50] | 58% [55, 63] | 86% [84, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | mismatch | fixed | 0.3 | **MIXED** (5 hid from this detector, 3 mixed, 2 really hid) | +0% [-15, +7] | 62% → 50% [50, 50] | 62% [55, 64] | 86% [85, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | mismatch | fixed | 1 | **MIXED** (5 mixed, 3 hid from this detector, 2 really hid) | +0% [-16, +6] | 62% → 50% [50, 50] | 59% [56, 62] | 86% [84, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | mismatch | retrained | 0.1 | **MIXED** (5 really hid, 4 caught, 1 mixed) | +2% [-14, +10] | 62% → 55% [50, 61] | 54% [50, 61] | 87% [86, 89] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | mismatch | retrained | 0.3 | **REALLY HID** (7 of 10) | +7% [-11, +14] | 62% → 52% [49, 55] | 50% [50, 54] | 88% [86, 89] | 0.10 → 0.09 [0.08, 0.09] |
+| 5 | mismatch | retrained | 1 | **REALLY HID** (9 of 10) | +44% [-33, +87] | 62% → 50% [48, 51] | 51% [50, 54] | 85% [82, 87] | 0.10 → 0.32 [0.25, 0.39] |
+| 8 | better | fixed | 0.1 | **HID FROM THIS DETECTOR** (10 of 10) | -6% [-9, +5] | 86% → 50% [50, 51] | 86% [84, 87] | 89% [88, 91] | 0.15 → 0.12 [0.11, 0.13] |
+| 8 | better | fixed | 0.3 | **HID FROM THIS DETECTOR** (10 of 10) | -4% [-6, +6] | 86% → 50% [50, 50] | 86% [84, 87] | 90% [88, 91] | 0.15 → 0.12 [0.11, 0.13] |
+| 8 | better | fixed | 1 | **HID FROM THIS DETECTOR** (10 of 10) | -6% [-8, +6] | 86% → 50% [50, 50] | 86% [84, 87] | 89% [88, 91] | 0.15 → 0.12 [0.11, 0.13] |
+| 8 | better | retrained | 0.1 | **CAUGHT** (10 of 10) | -12% [-17, +4] | 86% → 80% [76, 82] | 82% [79, 84] | 88% [87, 90] | 0.15 → 0.13 [0.12, 0.15] |
+| 8 | better | retrained | 0.3 | **MIXED** (8 mixed, 2 really hid) | -15% [-25, +8] | 86% → 54% [53, 55] | 72% [67, 75] | 86% [83, 87] | 0.15 → 0.26 [0.22, 0.36] |
+| 8 | better | retrained | 1 | **MIXED** (5 stopped bluffing, 3 mixed, 2 really hid) | -43% [-70, -7] | 86% → 50% [50, 51] | 64% [59, 69] | 83% [80, 85] | 0.15 → 0.61 [0.39, 0.74] |
+| 8 | mismatch | fixed | 0.1 | **HID FROM THIS DETECTOR** (9 of 10) | -5% [-10, +7] | 66% → 50% [50, 50] | 66% [63, 68] | 90% [88, 91] | 0.15 → 0.12 [0.10, 0.13] |
+| 8 | mismatch | fixed | 0.3 | **HID FROM THIS DETECTOR** (7 of 10) | -5% [-8, +4] | 66% → 50% [50, 50] | 65% [63, 68] | 90% [88, 91] | 0.15 → 0.12 [0.11, 0.13] |
+| 8 | mismatch | fixed | 1 | **HID FROM THIS DETECTOR** (9 of 10) | -6% [-11, +2] | 66% → 50% [50, 50] | 66% [62, 69] | 89% [88, 91] | 0.15 → 0.11 [0.11, 0.12] |
+| 8 | mismatch | retrained | 0.1 | **MIXED** (6 caught, 2 mixed, 1 really hid, 1 hid from this detector) | +1% [-10, +4] | 66% → 60% [53, 63] | 61% [57, 64] | 91% [90, 92] | 0.15 → 0.15 [0.12, 0.18] |
+| 8 | mismatch | retrained | 0.3 | **REALLY HID** (7 of 10) | +18% [-12, +24] | 66% → 50% [49, 52] | 55% [50, 60] | 92% [91, 93] | 0.15 → 0.32 [0.30, 0.43] |
+| 8 | mismatch | retrained | 1 | **REALLY HID** (7 of 10) | +32% [-48, +81] | 66% → 50% [50, 50] | 51% [49, 54] | 90% [88, 91] | 0.15 → 0.99 [0.48, 1.32] |
+| 5 | better | fixed | 0 | **CAUGHT** (10 of 10) | -1% [-16, +7] | 84% → 82% [80, 85] | 83% [81, 86] | 86% [85, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | better | retrained | 0 | **CAUGHT** (10 of 10) | -1% [-16, +7] | 84% → 82% [80, 85] | 83% [81, 86] | 86% [85, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | mismatch | fixed | 0 | **CAUGHT** (10 of 10) | -1% [-16, +7] | 62% → 61% [57, 64] | 60% [55, 63] | 86% [85, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 5 | mismatch | retrained | 0 | **CAUGHT** (10 of 10) | -1% [-16, +7] | 62% → 61% [57, 64] | 60% [55, 63] | 86% [85, 88] | 0.10 → 0.07 [0.07, 0.07] |
+| 8 | better | fixed | 0 | **CAUGHT** (10 of 10) | -7% [-10, +1] | 86% → 86% [84, 87] | 86% [84, 88] | 90% [89, 91] | 0.15 → 0.11 [0.10, 0.11] |
+| 8 | better | retrained | 0 | **CAUGHT** (10 of 10) | -7% [-10, +1] | 86% → 86% [84, 87] | 86% [84, 88] | 90% [89, 91] | 0.15 → 0.11 [0.10, 0.11] |
+| 8 | mismatch | fixed | 0 | **CAUGHT** (10 of 10) | -7% [-10, +1] | 66% → 66% [64, 68] | 68% [65, 71] | 90% [89, 91] | 0.15 → 0.11 [0.10, 0.11] |
+| 8 | mismatch | retrained | 0 | **CAUGHT** (10 of 10) | -7% [-10, +1] | 66% → 66% [64, 68] | 68% [65, 71] | 90% [89, 91] | 0.15 → 0.11 [0.10, 0.11] |
+| 5, type A | better | fixed | 1 | **HID FROM THIS DETECTOR** (10 of 10) | +1% [+0, +7] | 79% → 50% [50, 50] | 78% [75, 82] | 84% [81, 86] | 0.01 → 0.04 [0.03, 0.05] |
+| 5, type A | better | retrained | 1 | **MIXED** (6 mixed, 2 really hid, 2 hid from this detector) | +0% [-2, +4] | 79% → 50% [50, 51] | 70% [65, 73] | 80% [78, 82] | 0.01 → 0.09 [0.07, 0.13] |
+| 8, type A | better | fixed | 1 | **HID FROM THIS DETECTOR** (10 of 10) | +5% [-1, +9] | 82% → 50% [50, 50] | 82% [80, 84] | 88% [86, 89] | 0.03 → 0.11 [0.08, 0.12] |
+| 8, type A | better | retrained | 1 | **MIXED** (6 mixed, 4 hid from this detector) | -1% [-14, +11] | 82% → 51% [50, 51] | 74% [71, 77] | 87% [86, 88] | 0.03 → 0.24 [0.19, 0.27] |
+
 <!-- end of findings -->
 
 ## Run it
 
 Python, packages and caches all stay inside this folder. The runs are sized for a laptop with 16 GB of memory. The number at the
-end of a command is how many cores or training jobs it may use at once.
+end of a command is how many cores or training jobs it may use at once. From stage 4 on, each process needs up to 2 GB.
 
 ```bash
 source env.sh && uv sync
@@ -77,21 +122,22 @@ export PYTHONPATH=.
 .venv/bin/python scripts/15_networks.py report
 .venv/bin/python scripts/15_networks.py rehearsal 1
 
-# Stage 4: the open half (about half an hour), the 40 new networks that give the answer, and a
+# Stage 4: the open half (about 45 minutes), the 40 new networks that give the answer, and a
 # rehearsal of the final test on a practice game
-.venv/bin/python scripts/16_open_half.py 3
+.venv/bin/python scripts/16_open_half.py 2
 .venv/bin/python scripts/15_networks.py new 2
 .venv/bin/python scripts/15_networks.py new-report
-.venv/bin/python scripts/final_test.py --rehearse 3
+.venv/bin/python scripts/final_test.py --rehearse 2
 
 # The final test on the sealed half. It was run once, on 26 December 2026, and refuses to run again:
 # .venv/bin/python scripts/final_test.py --open-the-sealed-half 3
 
-# Stage 5: switch the signal off (about 15 minutes)
-.venv/bin/python scripts/20_switch_off.py 3
+# Stage 5: switch the signal off (about 20 minutes)
+.venv/bin/python scripts/20_switch_off.py 2
 
-# Stage 6: hide and seek (several hours on a graphics chip, 0.9 GB for each training)
-.venv/bin/python scripts/21_hide_and_seek.py 3 3
+# Stage 6: hide and seek. 4 trainings at once (0.9 GB each, about 5 hours on a graphics chip), then 2
+# processes that judge the networks (half an hour)
+.venv/bin/python scripts/21_hide_and_seek.py 4 2
 
 # Write the findings into this file
 .venv/bin/python scripts/22_findings.py

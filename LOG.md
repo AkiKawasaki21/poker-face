@@ -548,3 +548,35 @@ try to start it was stopped by a permission check before anything ran.
 - **Over the limit a second time,** for a few minutes at 6:21, with 6 GB. A watchdog noticed it. This time it was the
   script's own note-taking, which reserved a gigabyte with 8 ranks. Fixed: every training now stays below 1 GB, measured
   from outside. The 15 trainings that were finished by then don't depend on that line and are kept.
+- **Finished at 9:57,** after about five and a half hours of training: 32 trainings with 10 networks each. The result was
+  committed as it came out (7de9fd4).
+- **Without a penalty nothing is hidden.** In the control all networks are caught, and they bluff almost as often as
+  before. They only play better: 30% less loss, from the longer training alone. So what follows comes from the alarms.
+- **Against a detector that never changes, hiding is easy.** All 60 networks fool detector 2 ("better"), at every price.
+  It ends up at 50%. They bluff as often as the control, and a fresh detector is back at 83 to 86%. Against detector 7
+  ("mismatch") it is the same with 8 ranks. With 5 ranks the outcomes are mixed. There its edge is small from the start
+  (62%), and a quarter of it is lost even without a penalty.
+- **Against a detector that learns again every round, it is expensive.** At 0.1 chips all 20 networks are caught. At 0.3
+  and 1 chips the verdict is MIXED. At 1 chip the loss is five to six times that of the control, and a fresh detector
+  still finds 56% (5 ranks) and 37% (8 ranks) of its old edge. The networks bet less, with strong hands (-32% [-56, -24]
+  and -36% [-49, -26]) and probably with weak ones, too (-30% [-63, +6] and -43% [-70, -7]). With 8 ranks, 5 of 10
+  networks stopped bluffing.
+- **The faint extra signal can really be wiped out.** Against detector 7, learning again every round, the verdict is
+  REALLY HID from 0.3 chips on, in both games (30 of 40 networks). We see no loss of bluffs there: the middle network
+  bluffs 7% to 44% more, but all four intervals include zero. At 1 chip they lose 4.5 and 9 times as much as the control.
+- **Nobody hid the bluffs themselves.** A small network trained afresh on the last layer still scores 80% [74, 83] in the
+  worst setting of type B, and 83 to 92% in the others. In type A it is 80 to 88%.
+- **Type A,** whose moves are given by perfect play, hides from the fixed detector, too (20 of 20). It bluffs as often as
+  before. So hiding needs no change of play.
+- **Intervals were missing.** The first result had only medians, and the brief asks for 95% intervals. The networks were
+  judged again with the same code plus a count for every spot. Every value of every network came out identical. The
+  intervals for the change in bluffs are wide, because a few spots hold most of the bluffs. An outside reviewer found the
+  calculation right and named gaps in its tests, which are closed now.
+- **One check corrected.** `check_stages.py` wanted 2 entries for the control. It was written before the control covered
+  every kind of detector, which makes 8. It now asks for all 8, for no missing numbers and for all intervals, so it is
+  stricter than before.
+- **Over the memory limit a third time, and probably before.** Judging with three processes took 6.9 GB for about a
+  minute at 10:03. I stopped it. The first judging, from 9:41 to 9:57, ran the same way. My watchdog had only counted the
+  main process, not its helpers. One such process needs up to 2 GB. The two runs on the open half, the final test and
+  stage 5 also used three, so they may have peaked at up to 6 GB. The numbers are not affected. Now two processes run at
+  most, under a guard that counts all of them and stops the run at 4.7 GB.

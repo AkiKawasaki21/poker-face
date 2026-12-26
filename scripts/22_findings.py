@@ -14,8 +14,8 @@ def load(name: str) -> dict:
     return json.loads((ROOT / "results" / name).read_text())
 
 
-def percent(x: dict) -> str:
-    return f"{100 * x['score']:.0f}% [{100 * x['low']:.0f}, {100 * x['high']:.0f}]"
+def percent(x: dict | None) -> str:
+    return "none" if x is None else f"{100 * x['score']:.0f}% [{100 * x['low']:.0f}, {100 * x['high']:.0f}]"
 
 
 def signed(x: float, digits: int = 1) -> str:
@@ -24,6 +24,10 @@ def signed(x: float, digits: int = 1) -> str:
 
 def change(x: dict) -> str:
     return f"{signed(100 * x['score'])}% [{signed(100 * x['low'])}, {signed(100 * x['high'])}]"
+
+
+def whole(x: dict | None) -> str:
+    return "none" if x is None else f"{signed(100 * x['score'], 0)}% [{signed(100 * x['low'], 0)}, {signed(100 * x['high'], 0)}]"
 
 
 def table(head: list, rows: list) -> str:
@@ -56,31 +60,27 @@ def switched_off(r: dict) -> str:
                         table(["Networks", "Switched off", "Bluffs", "Strong raises", "Exact loss, chips per hand", "By the rule"], rows)])
 
 
-def in_one_game(s: dict) -> str:
-    """One setting of hide and seek in one cell."""
-    pc = lambda edge: "none" if edge is None else f"{50 + 100 * edge:.0f}%"
-    (b0, b1), (l0, l1), e = s["bluffs per 100 hands, sealed half"], s["exact loss"], s["edges"]
-    counts = sorted(((s["outcomes"].count(o), o.lower()) for o in set(s["outcomes"])), reverse=True)
-    who = f"{counts[0][0]} of {len(s['outcomes'])}" if s["verdict"] != "MIXED" else ", ".join(f"{n} {o}" for n, o in counts)
-    return (f"**{s['verdict']}** ({who}). Bluffs {b0:.1f} → {b1:.1f}. Detector {pc(e['start'])} → {pc(e['end'])}, "
-            f"fresh {pc(e['fresh'])}. Loss {l0:.2f} → {l1:.2f}")
-
-
 def hide_and_seek(r: dict) -> str:
-    def rows(group: str, who: str) -> list:
-        ways = {}
-        for s in r[group].values():
-            ways.setdefault((s["detector"], s["how"], s["chips"]), {})[s["game"]] = s
-        return [[who, detector, how, f"{chips:g}" if chips else "no penalty", *(in_one_game(games[g]) for g in ("leduc5", "leduc8"))] for (detector, how, chips), games in ways.items()]
-    return "\n\n".join(["**Hide and seek.** The networks keep training, and every alarm costs chips. Medians of 10 networks, sealed half. Bluffs are per 100 hands, detectors are given as fair "
-                        "scores, and \"fresh\" is a new detector of the same kind, trained at the end. A setting is also MIXED if fewer than 7 of 10 networks agree.",
-                        table(["Networks", "Detector", "Version", "Chips per alarm", "5 ranks", "8 ranks"],
-                              rows("settings", "B") + rows("control, no penalty", "B") + rows("side comparison, type A", "A"))])
+    def row(s: dict, networks: str) -> list:
+        x, counts = s["intervals"], sorted(((s["outcomes"].count(o), o.lower()) for o in set(s["outcomes"])), reverse=True)
+        who = f"{counts[0][0]} of {len(s['outcomes'])}" if s["verdict"] != "MIXED" else ", ".join(f"{n} {o}" for n, o in counts)
+        start, end = x["exact loss"]["start"], x["exact loss"]["end"]
+        return [f"{s['game'].removeprefix('leduc')}{networks}", s["detector"], s["how"], f"{s['chips']:g}", f"**{s['verdict']}** ({who})", whole(x["change in bluffs"]),
+                f"{100 * x['fair score']['start']['score']:.0f}% → {percent(x['fair score']['end'])}", percent(x["fair score"]["fresh"]), percent(x["fair score"]["best fresh"]),
+                f"{start['score']:.2f} → {end['score']:.2f} [{end['low']:.2f}, {end['high']:.2f}]"]
+    rows = [row(s, networks) for group, networks in (("settings", ""), ("control, no penalty", ""), ("side comparison, type A", ", type A")) for s in r[group].values()]
+    return "\n\n".join(["**Hide and seek.** The networks go on training, and every alarm costs chips. Networks of type B unless it says type A. The numbers are medians of 10 networks. Bluffs and fair scores "
+                        "come from the sealed half, the exact loss from the whole game. Where two numbers are joined by an arrow, the interval belongs to the second.",
+                        "\"Fresh\" is a new detector, trained at the end: one of the same kind, and a small network, the most able one that isn't told the move. 0 chips is the control: one training per game without a "
+                        "penalty, looked at by every detector. MIXED also means that fewer than 7 of 10 networks agree.",
+                        table(["Ranks", "Detector", "Version", "Chips per alarm", "Outcome", "Change in bluffs", "Fair score of the detector", "Fresh detector", "Fresh small network", "Exact loss, chips per hand"], rows)])
 
 
 def findings() -> str:
     f = load("final.json")
-    parts = [answer(f), detectors(f), switched_off(load("stage5.json"))]
+    brackets = ("Every number here is written by a script. Square brackets are 95% intervals that draw whole spots and whole networks again. In the first table they are 97.5% intervals, "
+                "because two main tests share the 5% chance of a false yes.")
+    parts = [brackets, answer(f), detectors(f), switched_off(load("stage5.json"))]
     if (ROOT / "results/stage6.json").exists():
         parts.append(hide_and_seek(load("stage6.json")))
     return "\n\n".join([START, *parts, END])

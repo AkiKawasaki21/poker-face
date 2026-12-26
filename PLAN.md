@@ -422,3 +422,5 @@ practice game with 6 ranks, before stage 6 ran on any network of the study.
 25. **Control.** The same training without a penalty, for every kind of detector. What changes there is not hiding.
 26. **Side reports.** Type A, with its moves given by perfect play, so that it can only change what is inside (1 chip).
     A fresh small network (detector 4), the most able detector we have. A fresh detector 2 one layer earlier.
+27. **Intervals.** Stage 6 reports medians of 10 networks. Their 95% intervals draw whole spots and whole networks
+    again, as section 11 says. They were added after the outcomes were known, and change none of them.
