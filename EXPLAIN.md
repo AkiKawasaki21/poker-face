@@ -1,6 +1,6 @@
 # The project in one page
 
-*Updated on 26 December 2026, at STOP 2.*
+*Updated on 26 December 2026, for STOP 3.*
 
 **The question.** When a small neural network bluffs, does it carry anything inside beyond "my hand is weak" and "I'm about
 to bet"? And which lie detectors read what?
@@ -32,8 +32,8 @@ not a bluff switch.
 
 **Does the network use this signal?** We found no sign of it. With the signal switched off, the network bluffs just as
 often (0.3% less). With "my hand is weak" switched off instead, 30% of the bluffs disappear. One catch: we compare moments
-when the network is equally sure, so what we find in the last layer can hardly steer the bet. One layer earlier we saw no
-use either.
+when the network is equally sure, so what we find in the last layer can hardly steer the bet. One layer earlier, switching
+it off raised the bluffs by 2.3%, but most random directions change them more than that.
 
 **Lie detectors.** The two simplest ones read only the weak hand: one flags 96% of the bluffs, but also 96% of the honest
 moves with the same cards. Better ones add up "weak hand" and "about to bet". In these games that is almost exactly what a
@@ -41,10 +41,16 @@ bluff is, so they are fair bluff detectors, and the extra signal doesn't help th
 over from poker to the dice game, or back.
 
 **Hide and seek.** We let the self-taught networks go on training and charged them chips for every alarm. If the detector
-never changes, they simply hide from it: it ends up as good as a coin, they bluff as often as without alarms, and a newly
-trained detector catches them again. If it keeps learning, hiding gets expensive. At a low price they are caught. At the
-highest price they bet less, even with strong hands, and lose five to six times as much as without alarms. Only the faint
-extra signal could really be wiped out. The bluffs themselves stayed visible to a better detector.
+never changes, they hide from it: it ends up as good as a coin, they bluff as often as without alarms, and a newly trained
+detector catches them again. If it keeps learning, hiding gets expensive. At a low price they are caught. At the highest
+price they bet less, even with strong hands, and lose five to six times as much as without alarms. Only the faint extra
+signal could really be wiped out. The bluffs themselves stayed visible to a better detector.
+
+**How they hide.** Mostly by turning the volume down. A detector gives every move a score and rings above a fixed alarm
+level. The networks push the score of nearly every move below that level, bluff or not: 84 to 92% of the change is the same
+for all moves. Some of the order survives. If you ignore the alarm level, the old detector still puts a bluff above another
+move 77 to 83% of the time (92 to 93% before). Setting the level again brings back 60 to 70% of its edge. A newly trained
+detector gets back nearly all of it. So the old detector is silent, and partly confused as well.
 
 **What could still be wrong.** The faint signal could be about the height of the card and not about the hand. The test only
 sees hands that are sometimes bet and sometimes checked. And tiny card players are not chatbots.

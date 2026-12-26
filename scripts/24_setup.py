@@ -1,6 +1,6 @@
 """Write down the set-up of the study, read from the code itself, so that the paper and the page
 never state it from memory. Writes results/setup.json."""
-import importlib, json, sys
+import importlib, inspect, json, re, sys
 from pathlib import Path
 
 import numpy as np
@@ -10,9 +10,16 @@ from pokerface import bluffs, detectors, labels, measure, mismatch, moments, net
 from pokerface.family import build
 from pokerface.stage3 import situations
 from pokerface.tree import STAKES, STANDARD, leduc
+from stage7 import how_hidden
 
 ROOT = Path(__file__).resolve().parents[1]
 hide_and_seek = importlib.import_module("21_hide_and_seek")
+
+
+def written_in(function, before: str) -> float:
+    """A threshold that stands in the frozen code itself, right behind these words."""
+    return float(re.search(re.escape(before) + r"\s*(\d+(?:\.\d+)?)", inspect.getsource(function))[1])
+
 
 if __name__ == "__main__":
     sealed, games = json.loads((ROOT / "sealed.json").read_text()), {}
@@ -28,6 +35,9 @@ if __name__ == "__main__":
            "weak below": labels.WEAK_BELOW, "strong above": labels.STRONG_ABOVE, "bluff margin in chips": bluffs.FOLD_MARGIN, "level of the main tests": mismatch.LEVEL, "draws per interval": report.REPS,
            "detectors": len(detectors.NAMES), "private numbers per situation": moments.LOOKS, "random directions": switch_off.N_RANDOM, "share of random directions to beat": switch_report.ENOUGH,
            "self-play rounds": [selfplay.Recipe().rounds, selfplay.Recipe().settle], "hiding rounds": [hide_and_seek.ROUNDS, hide_and_seek.SETTLE], "prices of an alarm": list(hide_and_seek.CHIPS),
-           "networks that must agree": 7, "smallest edge to hide from": seek.MIN_EDGE, "rarest bet looked at": measure.REACHED}
+           "networks that must agree": round(written_in(seek.verdict, "outcomes.count(best) >=") * len(study.REAL.seeds)),
+           "level of all other intervals": 100 - 2 * written_in(seek.middle_with_interval, "draws[1:], ["), "smallest edge to hide from": seek.MIN_EDGE, "rarest bet looked at": measure.REACHED,
+           "a yes needs a score of": written_in(mismatch.passes, '["score"] >='), "a yes is faint below": written_in(mismatch.verdict, "new[0] >="),
+           "works again from": how_hidden.WORKS_AGAIN, "fair score without any alarm": float(0.5 + seek.FAIR @ [0, 0, 0]), "fair score of an alarm at every bet": float(0.5 + seek.FAIR @ [1, 1, 0])}
     (ROOT / "results/setup.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

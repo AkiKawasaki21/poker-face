@@ -601,3 +601,16 @@ try to start it was stopped by a permission check before anything ran.
 - **Against a detector that learns again every round it is different.** At 1 chip the activity inside grows several
   hundredfold along the detector, 43 to 48% of the units go silent for good, and even the order is nearly gone (58% and
   52%).
+- **Mistakes found while reading the literature.** EXPLAIN.md said that one layer earlier "we saw no use either". That was
+  too strong: switching the signal off there raises the bluffs by 2.3% [0.6, 4.0], and 70% of the random directions change
+  them more. Fixed. RELATED.md said that the poker range paper had no removal test. It had one, with a negative result. It
+  also said that patching reduced deception in the card game Bluff. It lowered the likelihood of the deceptive sentence.
+- **The way of hiding is not our discovery.** Libon et al. (2609.38645, appendix B.4) already show in language models that
+  a probe which never changes is evaded because both classes shift across its boundary. What we add is how much of the
+  change is such a shift, what is left of the order, and what a new alarm level brings back, with exact labels.
+- **A limit of our hide and seek.** The smoothed alarm is part of the loss for every practised move, not only for bluffs
+  (`practise_hiding`). A common shift is therefore the most direct way out. The paper has to say so.
+- **Two sources corrected.** The script that lists the set-up took the 95% level of the intervals from a constant that
+  only happens to have the same value, and "7 of 10" was typed. Both now come from the frozen code that uses them. Commit
+  070a15d contained code and went in without the full verification; it was done afterwards, with nothing found (160 tests
+  pass).

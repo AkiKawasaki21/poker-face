@@ -63,6 +63,12 @@
   1.0
  ],
  "networks that must agree": 7,
+ "level of all other intervals": 95.0,
  "smallest edge to hide from": 0.05,
- "rarest bet looked at": 1e-06
+ "rarest bet looked at": 1e-06,
+ "a yes needs a score of": 0.55,
+ "a yes is faint below": 0.65,
+ "works again from": 0.8,
+ "fair score without any alarm": 0.5,
+ "fair score of an alarm at every bet": 0.75
 }

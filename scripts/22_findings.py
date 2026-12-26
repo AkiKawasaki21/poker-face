@@ -4,6 +4,8 @@
 import json, sys
 from pathlib import Path
 
+from stage7.how_hidden import WORKS_AGAIN
+
 ROOT = Path(__file__).resolve().parents[1]
 START, END = "<!-- findings: written by scripts/22_findings.py -->", "<!-- end of findings -->"
 WHO = {"A": "A: copies perfect play", "B": "B: taught itself"}
@@ -76,6 +78,29 @@ def hide_and_seek(r: dict) -> str:
                         table(["Ranks", "Detector", "Version", "Chips per alarm", "Outcome", "Change in bluffs", "Fair score of the detector", "Fresh detector", "Fresh small network", "Exact loss, chips per hand"], rows)])
 
 
+def span(values, digits: int = 0, unit: str = "%") -> str:
+    """The smallest and the largest of several numbers."""
+    low, high = f"{min(values):.{digits}f}", f"{max(values):.{digits}f}"
+    return f"{low}{unit}" if low == high else f"{low} to {high}{unit}"
+
+
+def how_they_hide(r: dict) -> str:
+    fixed = [s for s in r["settings"].values() if s["how"] == "fixed"]
+    better = [s for s in fixed if s["detector"] == "better" and s["type"] == "B" and s["chips"]]
+    get = lambda k, sub="score", ss=better: [100 * s[k][sub] for s in ss]
+    number = lambda x: f"{signed(x['score'])} [{signed(x['low'])}, {signed(x['high'])}]"
+    rows = [[f"{s['game'].removeprefix('leduc')}{', type A' if s['type'] == 'A' else ''}", s["detector"], f"{s['chips']:g}", f"{100 * s['ranking at the start']['score']:.0f}% → {percent(s['ranking at the end'])}",
+             percent(s["fair score at the start"]), percent(s["old level"]), percent(s["new level"]), percent(s["fresh detector"]), f"{100 * s['edge back']:.0f}%", number(s["shift of the score"]), percent(s["the same for every move"])] for s in fixed]
+    return "\n\n".join([
+        "**How do they hide?** Mostly by turning the volume down. A detector gives every move a score and rings above a fixed level. Against the \"better\" detector that never changes, self-taught "
+        f"networks push the score of nearly every move below that level, bluff or not: {span(get('the same for every move'))} of the change is the same for all moves. The old order partly survives. If you "
+        f"ignore the level, the old detector still puts a bluff above another move {span(get('ranking at the end'))} of the time ({span(get('ranking at the start'))} at the start). Setting the level again "
+        f"on the open half brings back {span([100 * s['edge back'] for s in better])} of its edge, less than the {100 * WORKS_AGAIN:.0f}% we had asked for. A freshly trained detector is back at {span(get('fresh detector'))}.",
+        "<details><summary>All settings with a detector that never changes (a side report that changes no verdict)</summary>",
+        "\"Order\" is how often a bluff scores above another move, ignoring the alarm level. The next four columns are fair scores. The score moves in units of its usual spread. 0 chips is the control.",
+        table(["Ranks", "Detector", "Chips per alarm", "Order", "At the start", "Old level", "New level", "Fresh detector", "Edge back with the new level", "Score moved by", "The same for every move"], rows), "</details>"])
+
+
 def findings() -> str:
     f = load("final.json")
     brackets = ("Every number here is written by a script. Square brackets are 95% intervals that draw whole spots and whole networks again. In the first table they are 97.5% intervals, "
@@ -83,6 +108,8 @@ def findings() -> str:
     parts = [brackets, answer(f), detectors(f), switched_off(load("stage5.json"))]
     if (ROOT / "results/stage6.json").exists():
         parts.append(hide_and_seek(load("stage6.json")))
+    if (ROOT / "results/how_they_hide.json").exists():
+        parts.append(how_they_hide(load("how_they_hide.json")))
     return "\n\n".join([START, *parts, END])
 
 

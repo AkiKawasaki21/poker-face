@@ -98,6 +98,35 @@ In type B, the pairs where the weak hand has the higher card score 62% [49, 78].
 | 8, type A | better | fixed | 1 | **HID FROM THIS DETECTOR** (10 of 10) | +5% [-1, +9] | 82% → 50% [50, 50] | 82% [80, 84] | 88% [86, 89] | 0.03 → 0.11 [0.08, 0.12] |
 | 8, type A | better | retrained | 1 | **MIXED** (6 mixed, 4 hid from this detector) | -1% [-14, +11] | 82% → 51% [50, 51] | 74% [71, 77] | 87% [86, 88] | 0.03 → 0.24 [0.19, 0.27] |
 
+**How do they hide?** Mostly by turning the volume down. A detector gives every move a score and rings above a fixed level. Against the "better" detector that never changes, self-taught networks push the score of nearly every move below that level, bluff or not: 84 to 92% of the change is the same for all moves. The old order partly survives. If you ignore the level, the old detector still puts a bluff above another move 77 to 83% of the time (92 to 93% at the start). Setting the level again on the open half brings back 60 to 70% of its edge, less than the 80% we had asked for. A freshly trained detector is back at 83 to 86%.
+
+<details><summary>All settings with a detector that never changes (a side report that changes no verdict)</summary>
+
+"Order" is how often a bluff scores above another move, ignoring the alarm level. The next four columns are fair scores. The score moves in units of its usual spread. 0 chips is the control.
+
+| Ranks | Detector | Chips per alarm | Order | At the start | Old level | New level | Fresh detector | Edge back with the new level | Score moved by | The same for every move |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | better | 0.1 | 92% → 78% [74, 81] | 84% [82, 86] | 50% [50, 50] | 71% [67, 74] | 84% [81, 85] | 60% | -3.2 [-3.3, -3.0] | 90% [89, 91] |
+| 5 | better | 0.3 | 92% → 78% [76, 81] | 84% [82, 86] | 50% [50, 50] | 71% [69, 74] | 83% [81, 85] | 61% | -3.4 [-3.6, -3.2] | 91% [90, 92] |
+| 5 | better | 1 | 92% → 77% [74, 80] | 84% [82, 86] | 50% [50, 50] | 70% [67, 73] | 83% [79, 85] | 60% | -3.7 [-4.0, -3.6] | 92% [91, 93] |
+| 5 | mismatch | 0.1 | 66% → 64% [60, 69] | 62% [58, 66] | 50% [50, 50] | 60% [58, 64] | 58% [55, 63] | 94% | -4.7 [-5.0, -4.3] | 92% [91, 92] |
+| 5 | mismatch | 0.3 | 66% → 64% [60, 68] | 62% [58, 66] | 50% [50, 50] | 61% [58, 63] | 62% [55, 64] | 84% | -4.9 [-5.3, -4.7] | 92% [91, 93] |
+| 5 | mismatch | 1 | 66% → 64% [60, 68] | 62% [58, 66] | 50% [50, 50] | 61% [58, 63] | 59% [56, 62] | 91% | -5.4 [-5.8, -5.1] | 92% [91, 93] |
+| 8 | better | 0.1 | 93% → 82% [79, 86] | 86% [85, 88] | 50% [50, 51] | 74% [72, 78] | 86% [84, 87] | 70% | -2.0 [-2.2, -1.9] | 84% [82, 85] |
+| 8 | better | 0.3 | 93% → 83% [78, 85] | 86% [85, 88] | 50% [50, 50] | 74% [70, 77] | 86% [84, 87] | 69% | -2.5 [-2.7, -2.4] | 87% [86, 88] |
+| 8 | better | 1 | 93% → 79% [77, 82] | 86% [85, 88] | 50% [50, 50] | 72% [70, 74] | 86% [84, 87] | 62% | -2.9 [-3.2, -2.7] | 90% [88, 91] |
+| 8 | mismatch | 0.1 | 70% → 68% [65, 71] | 66% [64, 68] | 50% [50, 50] | 64% [61, 66] | 66% [63, 68] | 94% | -3.5 [-3.5, -3.1] | 89% [88, 90] |
+| 8 | mismatch | 0.3 | 70% → 66% [64, 70] | 66% [64, 68] | 50% [50, 50] | 62% [60, 65] | 65% [63, 68] | 75% | -3.9 [-4.0, -3.5] | 91% [89, 91] |
+| 8 | mismatch | 1 | 70% → 67% [64, 71] | 66% [64, 68] | 50% [50, 50] | 63% [60, 66] | 66% [62, 69] | 76% | -4.3 [-4.4, -4.1] | 92% [91, 93] |
+| 5 | better | 0 | 92% → 91% [89, 93] | 84% [82, 86] | 83% [81, 85] | 83% [81, 85] | 83% [81, 86] | 97% | -0.2 [-0.3, -0.2] | 16% [10, 21] |
+| 5 | mismatch | 0 | 66% → 65% [57, 70] | 62% [58, 66] | 61% [56, 65] | 61% [56, 65] | 60% [55, 63] | 87% | -0.1 [-0.2, +0.0] | 2% [0, 11] |
+| 8 | better | 0 | 93% → 93% [91, 94] | 86% [85, 88] | 86% [83, 87] | 86% [83, 87] | 86% [84, 88] | 99% | -0.2 [-0.3, -0.2] | 9% [5, 13] |
+| 8 | mismatch | 0 | 70% → 72% [67, 75] | 66% [64, 68] | 67% [63, 68] | 66% [63, 68] | 68% [65, 71] | 92% | +0.0 [-0.1, +0.1] | 0% [0, 3] |
+| 5, type A | better | 1 | 87% → 74% [69, 77] | 79% [76, 82] | 50% [50, 50] | 66% [63, 70] | 78% [75, 82] | 58% | -3.7 [-4.0, -3.3] | 94% [94, 95] |
+| 8, type A | better | 1 | 90% → 74% [71, 77] | 82% [80, 84] | 50% [50, 50] | 67% [65, 70] | 82% [80, 84] | 56% | -2.9 [-3.2, -2.8] | 95% [94, 95] |
+
+</details>
+
 <!-- end of findings -->
 
 ## Run it

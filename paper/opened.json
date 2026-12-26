@@ -497,5 +497,138 @@
   "year": 2026,
   "letters read": 72617,
   "sha256 of the text": "fbdc8c26329dc1119a3fd2360724b02cbff2519ee09a0194f87e2a47e21891b6"
+ },
+ "readout2026": {
+  "url": "https://arxiv.org/abs/2610.03458",
+  "opened": "2026-12-26",
+  "title": "A Near-Zero Monitor Readout Is Not Evidence of Behavioral Control",
+  "authors": [
+   "Zhou, Zhe",
+   "Tao, Tianhua"
+  ],
+  "year": 2026,
+  "letters read": 54246,
+  "sha256 of the text": "85718ec2c16c667e00a052d5c85273f4c292cee932c6ccd23ed8623227db7903"
+ },
+ "without2026": {
+  "url": "https://arxiv.org/abs/2609.38645",
+  "opened": "2026-12-26",
+  "title": "Alignment via Training Against Probes Without Losing Monitorability",
+  "authors": [
+   "Libon, Lena",
+   "Panfilov, Alexander",
+   "Rank, Ben",
+   "Chen, Xin",
+   "Geiping, Jonas",
+   "Andriushchenko, Maksym"
+  ],
+  "year": 2026,
+  "letters read": 92838,
+  "sha256 of the text": "46f298af6f3dbd88f053f81a9c497ea642d821aa9c4c50a6f8fe502338fa00da"
+ },
+ "hainmueller2012": {
+  "url": "https://doi.org/10.1093/pan/mpr025",
+  "opened": "2026-12-26",
+  "title": "Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies",
+  "authors": [
+   "Hainmueller, Jens"
+  ],
+  "year": 2012,
+  "journal": "Political Analysis",
+  "letters read": 1049,
+  "sha256 of the text": "b4fd2015cb0904e011bc0530f168a89eca8223769dda30d38e5d92c9a8a41279"
+ },
+ "bernardi2020": {
+  "url": "https://doi.org/10.1016/j.cell.2020.09.031",
+  "opened": "2026-12-26",
+  "title": "The Geometry of Abstraction in the Hippocampus and Prefrontal Cortex",
+  "authors": [
+   "Bernardi, Silvia",
+   "Benna, Marcus K.",
+   "Rigotti, Mattia",
+   "Munuera, Jérôme",
+   "Fusi, Stefano",
+   "Salzman, C. Daniel"
+  ],
+  "year": 2020,
+  "journal": "Cell",
+  "letters read": 0,
+  "sha256 of the text": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "toy2026": {
+  "url": "https://www.lesswrong.com/posts/a5hkSyi9JDjkMdNBa/toy-model-of-activation-obfuscation",
+  "opened": "2026-12-26",
+  "title": "Toy Model of Activation Obfuscation",
+  "authors": [
+   "Li, Jesse"
+  ],
+  "year": 2026,
+  "letters read": 12164,
+  "sha256 of the text": "76053968ed31da2cc10e5f830fbf4d70c46bcc3f26686f3e4530b5f9d2c71f75"
+ },
+ "wehner2025": {
+  "url": "https://arxiv.org/abs/2510.21531",
+  "opened": "2026-12-26",
+  "title": "Probe-based Fine-tuning for Reducing Toxicity",
+  "authors": [
+   "Wehner, Jan",
+   "Fritz, Mario"
+  ],
+  "year": 2025,
+  "letters read": 41358,
+  "sha256 of the text": "179ef8dc6b51413dea3521c45ace5a0b66bc5d9d3c98d850720366c36cb75e26"
+ },
+ "varshney2026": {
+  "url": "https://arxiv.org/abs/2609.30275",
+  "opened": "2026-12-26",
+  "title": "Cosine Similarity Is Not Evidence: Measuring the Noise Floor of Interpretability Transfer Under Quantization",
+  "authors": [
+   "Varshney, Pranav"
+  ],
+  "year": 2026,
+  "letters read": 37545,
+  "sha256 of the text": "318c5546aaa2b6013efc38b8c858fcd2ebc6982a0c584bb8248d8f7a07a07421"
+ },
+ "situation2026": {
+  "url": "https://arxiv.org/abs/2606.30449",
+  "opened": "2026-12-26",
+  "title": "Internal-State Probes Read the Situation, Not the Action: Three Negative Results for Pre-Action Misalignment Monitoring",
+  "authors": [
+   "Fomin, Max",
+   "David, Elad",
+   "LeVi, Amit"
+  ],
+  "year": 2026,
+  "letters read": 66958,
+  "sha256 of the text": "126b39d8d3e5a3a232eb4b1095d6a9df15764ff51d7482bd296e2b0237feb48c"
+ },
+ "verified2026": {
+  "url": "https://arxiv.org/abs/2606.12618",
+  "opened": "2026-12-26",
+  "title": "\"Did you lie?\" Evaluating Lie Detectors across Model Scale and Belief-Verified Model Organisms",
+  "authors": [
+   "Cooney, Alan",
+   "Africa, David",
+   "Irving, Geoffrey"
+  ],
+  "year": 2026,
+  "letters read": 104597,
+  "sha256 of the text": "86db43ec5225637ab09f072795410ca28f104d02fab9e8d7113e8a0ef0fe5224"
+ },
+ "decodable2026": {
+  "url": "https://arxiv.org/abs/2609.18080",
+  "opened": "2026-12-26",
+  "title": "Decodability is Not Causality: Dissociating Probe Readouts from Behavioral Drivers via SAE Decomposition",
+  "authors": [
+   "Tiwari, Devesh",
+   "Davis, Camille",
+   "Sinha, Shivank",
+   "Weaver, Talia",
+   "Shah, Aditya",
+   "Chaudhary, Maheep"
+  ],
+  "year": 2026,
+  "letters read": 53519,
+  "sha256 of the text": "78b76b942fc703e9dd3be416b13ededb3644352430a3d87bcdf6fa5b285a9787"
  }
 }

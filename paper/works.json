@@ -121,5 +121,20 @@
  },
  "toy2026": {
   "web": "https://www.lesswrong.com/posts/a5hkSyi9JDjkMdNBa/toy-model-of-activation-obfuscation"
+ },
+ "wehner2025": {
+  "arxiv": "2510.21531"
+ },
+ "varshney2026": {
+  "arxiv": "2609.30275"
+ },
+ "situation2026": {
+  "arxiv": "2606.30449"
+ },
+ "verified2026": {
+  "arxiv": "2606.12618"
+ },
+ "decodable2026": {
+  "arxiv": "2609.18080"
  }
 }
