@@ -299,8 +299,14 @@ def stage6():
     count = lambda s, o: s["outcomes"].count(o)
     check("a verdict needs 7 of 10 networks", all(s["verdict"] == next((o for o in allowed if count(s, o) >= 7), "MIXED") for s in r["settings"].values()))
     check("only the first networks were used", r["seeds"] == list(range(10)))
-    check("control: the same training without a penalty", len(r["control, no penalty"]) == 2, ", ".join(s["verdict"] for s in r["control, no penalty"].values()))
-    check("side comparison with type A", len(r["side comparison, type A"]) == 4, ", ".join(s["verdict"] for s in r["side comparison, type A"].values()))
+    control, side = r["control, no penalty"], r["side comparison, type A"]
+    kinds = {(s["game"], s["detector"], s["how"]) for s in control.values()}
+    check("control: the same training without a penalty, for every kind of detector", len(control) == 8 and kinds == {j[:3] for j in jobs}, ", ".join(s["verdict"] for s in control.values()))
+    check("side comparison with type A", len(side) == 4, ", ".join(s["verdict"] for s in side.values()))
+    everything = [*r["settings"].values(), *control.values(), *side.values()]
+    check("10 networks in every setting, none with a missing number", all(len(s["networks"]) == 10 and s["networks with a missing number"] == 0 for s in everything))
+    spread = [x for s in everything for k, v in s["intervals"].items() for x in (v.values() if k in ("exact loss", "fair score") else [v])]
+    check("95% intervals for every number of every setting", len(spread) == 12 * len(everything) and all(map(has_interval, spread)), f"{len(spread)} intervals")
 
 
 def tidy():

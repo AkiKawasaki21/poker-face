@@ -2,7 +2,8 @@
     21_hide_and_seek.py [jobs] [workers]              train and judge everything that isn't there yet
     21_hide_and_seek.py --practice [jobs] [workers]   the same on 6 ranks, outside the study
     21_hide_and_seek.py train GAME DETECTOR HOW CHIPS KIND   one job, 10 networks at once
-jobs: how many trainings share the graphics chip. workers: processes that judge finished networks.
+jobs: how many trainings share the graphics chip, 0.9 GB each. workers: processes that judge finished
+networks, 2 GB each.
 Writes results/stage6.json (or stage6_practice.json). The networks go to runs/hide_and_seek/ (not in
 git). An interrupted run goes on where it stopped. A finished training is only used again if the code
 it depends on, its recipe and the networks it started from are still the same."""
@@ -82,6 +83,11 @@ def at_the_start(kind, name, seed, stamp):
     return keep(RUNS / "hide_and_seek" / "start" / f"{kind}_{name}_{seed}.pkl", stamp + fingerprint(folder(kind, name) / f"seed{seed}.npz"), look)
 
 
+def get_ready(*args) -> None:
+    """Only saves the start. Sent back, all of them together would fill the main process."""
+    at_the_start(*args)
+
+
 def train(job) -> None:
     game, detector, how, chips, kind = job
     torch.set_num_threads(1)
@@ -141,11 +147,11 @@ if __name__ == "__main__":
         train((*sys.argv[2:5], float(sys.argv[5]), sys.argv[6]))
         sys.exit()
     practice, numbers = "--practice" in sys.argv, [int(a) for a in sys.argv[1:] if a.isdigit()]
-    jobs, workers = (numbers + [1, 3][len(numbers):])[:2]
+    jobs, workers = (numbers + [1, 2][len(numbers):])[:2]
     study, stamp, start = REHEARSAL if practice else REAL, version(), time.time()
     todo, names = settings(practice), sorted({(j[4], j[0]) for j in settings(practice)})
     with ProcessPoolExecutor(workers) as pool:  # the detectors at the start are shared by all settings
-        list(pool.map(at_the_start, *zip(*[(kind, game, seed, stamp) for kind, game in names for seed in study.seeds])))
+        list(pool.map(get_ready, *zip(*[(kind, game, seed, stamp) for kind, game in names for seed in study.seeds])))
 
     def go(job):
         if finished(job):
@@ -162,7 +168,7 @@ if __name__ == "__main__":
     for i, job in enumerate(todo):
         for group, name, entry in entries(job, judged[i * n : (i + 1) * n]):
             out[group][name] = entry
-    out |= {"seeds": list(study.seeds), "rounds": [ROUNDS, SETTLE], "minutes": (time.time() - start) / 60}
+    out |= {"seeds": list(study.seeds), "rounds": [ROUNDS, SETTLE], "minutes of the last run": (time.time() - start) / 60}
     (ROOT / f"results/stage6{'_practice' if practice else ''}.json").write_text(json.dumps(out, indent=1))
     for title in GROUPS:
         print(f"\n{title}")
