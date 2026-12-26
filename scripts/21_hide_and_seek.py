@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from pokerface.family import build
-from pokerface.hiding import START_ROUND, Alarms, as_alarms, hide
+from pokerface.hiding import START_ROUND, Alarms, hide, one_alarm, together
 from pokerface.moments import hide as hide_spots
 from pokerface.moments import leduc_moments
 from pokerface.nets import Ensemble
@@ -86,8 +86,12 @@ def train(job) -> None:
     game, detector, how, chips, kind = job
     torch.set_num_threads(1)
     study, s, f, t, stamp = study_of(game), situations(game), build(ranks_of(game)), time.time(), version()
-    shut, start = sealed_spots(study, f, game), [at_the_start(kind, game, seed, stamp) for seed in study.seeds]
-    alarms, curve = as_alarms([found.get(detector) for _, found, _ in start], [m for *_, m in start]), []
+    shut, curve = sealed_spots(study, f, game), []
+
+    def first_alarm(seed):
+        _, found, moments = at_the_start(kind, game, seed, stamp)
+        return one_alarm(found.get(detector), moments)
+    alarms = together([first_alarm(seed) for seed in study.seeds])
 
     def note(t, odds, fires, now):
         if t % 10 == 0:

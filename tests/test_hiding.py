@@ -9,12 +9,13 @@ from pokerface.detectors import Detector, Line, Moments, mismatch_reader
 from pokerface.encode import move_orders
 from pokerface.family import build
 from pokerface.final import MAIN
-from pokerface.hiding import Alarms, as_alarms, costs, fresh_alarms, hide, later_costs, look_with_alarms, quick_mismatch
+from pokerface.hiding import Alarms, costs, fresh_alarms, hide, later_costs, look_with_alarms, odds_now, one_alarm, quick_mismatch, together, wrong_moves
 from pokerface.imitate import grid, train_moves
 from pokerface.measure import look_inside, usable_hands
 from pokerface.mismatch import make_pairs
 from pokerface.nets import Ensemble
-from pokerface.selfplay import Recipe, own_odds, train_self_play
+from pokerface.practice import RightMoves
+from pokerface.selfplay import Recipe, mistakes, own_odds, train_self_play
 from pokerface.situations import leduc_situations
 
 
@@ -99,11 +100,25 @@ def test_a_silent_detector_never_fires_and_never_breaks_a_network():
     X = np.random.default_rng(0).normal(size=(60, 4))
     kinds = [np.arange(60) % 3 == k for k in range(3)]  # bluffs, strong raises, honest moves
     m = Moments(X, ~kinds[2], ~kinds[1], kinds[1], *kinds, np.arange(60), np.zeros(60, int), np.zeros(60, int))
-    a = as_alarms([None, Detector(Line(np.zeros(4)), 1.0), Detector(Line(np.array([1.0, 0, 0, 0])), 0.5)], [m] * 3)
+    a = together([one_alarm(d, m) for d in (None, Detector(Line(np.zeros(4)), 1.0), Detector(Line(np.array([1.0, 0, 0, 0])), 0.5))])
     assert all(np.isfinite(x).all() for x in vars(a).values()) and (a.size > 0).all()
     assert (a.b[:2] < 0).all() and not a.w[:2].any() and a.w[2].any() and a.b[2] == -0.5 and not a.edge[:2].any()
     told = Moments(np.c_[kinds[0] * 1.0, X[:, 1:]], *(getattr(m, k) for k in list(vars(m))[1:]))
-    assert as_alarms([Detector(Line(np.array([1.0, 0, 0, 0])), 0.5)], [told]).edge[0] == pytest.approx(0.5)  # it is always right
+    assert one_alarm(Detector(Line(np.array([1.0, 0, 0, 0])), 0.5), told)[-1] == pytest.approx(0.5)  # it is always right
+
+
+def test_looking_in_portions_sees_the_same(six_ranks):
+    net, f = six_ranks
+    s = leduc_situations(6)
+    alarms = fresh_alarms(net, [f], "better")
+    moves, fires = look_with_alarms(net, torch.from_numpy(s.base), torch.from_numpy(s.legal), grid(8), alarms)
+    assert len(s.base) > 3 * 2048 and np.array_equal(odds_now(net, s, grid(8)), own_odds(net, s.base, s.legal, grid(8)))
+    for j, u in enumerate(grid(8)):
+        out, acts = net(torch.from_numpy(np.c_[s.base, np.full(len(s.base), u)].astype(np.float32)), layers=True)
+        assert np.array_equal(moves[0, j].numpy(), np.where(s.legal, out[0].detach().numpy(), -np.inf).argmax(1))
+        assert (fires[0, j].numpy() == (acts[-1][0].detach().numpy() @ alarms.w[0] + alarms.b[0] > 0)).mean() > 0.9999
+    right = RightMoves(f.prob[None], move_orders(f.prob, 0, "shuffled")[None], "cpu")
+    assert np.array_equal(wrong_moves(moves, right, grid(8)), mistakes(moves, right, grid(8)))
 
 
 @pytest.fixture(scope="module")

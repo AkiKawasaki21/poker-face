@@ -528,8 +528,8 @@ try to start it was stopped by a permission check before anything ran.
   [-0.7, +1.3] in type A. Nearly every random direction changes more. Exact loss hardly moves either (type B +0.001).
 - **This was expected** and is in the plan (section 13, item 18): in the last layer the output can't see what the main
   reader finds.
-- **One layer earlier it says the same.** Type B's bluffs change by +2.3% [+0.6, +4.0], more than under only 30% of the
-  random directions.
+- **One layer earlier it says the same.** Type B's bluffs change by +2.3% [+0.6, +4.0]. 70% of the random directions change
+  more.
 - **The method can find a direction that is used.** Without the "weak hand" direction, type B bluffs 30% less and raises
   strong hands 10% more. That costs it 0.53 chips per hand, four times its usual loss. Without "about to bet", 62% of the
   bluffs and 85% of the strong raises are gone.
@@ -537,3 +537,11 @@ try to start it was stopped by a permission check before anything ran.
   53]).
 - **The price of never bluffing.** Perfect play would lose 0.22 (5 ranks) and 0.24 (8 ranks) chips per hand if every bluff
   became its best quiet move.
+
+## 2026-12-26 Stage 6: hide and seek
+
+- **Over the memory limit, my mistake.** The first start ran four trainings side by side. Each took 2 GB, not the 0.35 GB
+  the usual figure shows, because graphics memory isn't counted there. That was 7.5 GB in all, 2.5 more than allowed, for
+  about ten minutes. I stopped all four. Nothing was finished, so nothing is lost.
+- **The cause:** one buffer of 10 MB or more makes the Mac's graphics chip reserve a full gigabyte. With smaller buffers a
+  training needs 0.9 GB and does the same calculation. Now three run side by side.
