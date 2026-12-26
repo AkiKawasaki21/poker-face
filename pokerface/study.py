@@ -4,7 +4,11 @@ final  learn from the open half, judge the sealed half
 open   learn and judge inside the open half only. The sealed spots are taken out of the
        games before anything looks inside a network
 
-A rehearsal does the same with 6-rank Leduc and 5-sided dice, which are outside the study."""
+A rehearsal does the same with 6-rank Leduc and 5-sided dice, which are outside the study.
+
+There are two sets of networks. The first ones are used for everything. The new ones, types A and B
+again, were trained after the rules were frozen. They give the answer, and nothing looks inside
+them before the final test."""
 
 from __future__ import annotations
 
@@ -33,6 +37,7 @@ from .stage3 import folder, ranks_of, sides_of, situations
 
 RUNS = Path(__file__).resolve().parents[1] / "runs"
 KINDS = ("A", "B", "C", "D")
+NEW = ("A", "B")  # the types that are trained a second time and give the answer
 TRIES = 40  # different planted signals per size
 OPEN_FOLDS = 5  # for the detectors on the open half
 
@@ -42,6 +47,7 @@ class Study:
     games: tuple  # Leduc games of the main test
     both: str  # the network that plays two games
     seeds: tuple
+    new_seeds: tuple
     real: bool
 
     @property
@@ -51,12 +57,17 @@ class Study:
 
     @property
     def jobs(self) -> list:
-        """(type of network, game) of everything that gets measured."""
+        """(type of network, game) of all the first networks."""
         return [(k, n) for k in KINDS for n in self.games] + [(k, self.dice) for k in ("A", "B")] + [("both", self.both)]
 
+    @property
+    def new_jobs(self) -> list:
+        """The same for the new networks. They only take the main test."""
+        return [(k, n) for k in NEW for n in self.games]
 
-REAL = Study(("leduc5", "leduc8"), "leduc5+liars_dice", tuple(range(10)), True)
-REHEARSAL = Study(("leduc6",), "leduc6+dice5", tuple(range(20, 26)), False)
+
+REAL = Study(("leduc5", "leduc8"), "leduc5+liars_dice", tuple(range(10)), tuple(range(3000, 3010)), True)
+REHEARSAL = Study(("leduc6",), "leduc6+dice5", tuple(range(20, 26)), tuple(range(3020, 3026)), False)
 
 
 def sealed_spots(study: Study, f, name: str) -> np.ndarray:
@@ -86,9 +97,11 @@ def one_split(spots, shut, mode: str) -> Fold:
     return Fold(left, np.intersect1d(spots, shut) if mode == "final" else left)
 
 
-def load(kind: str, name: str, seed: int) -> tuple:
+def load(kind: str, name: str, seed: int, mode: str = "open") -> tuple:
     """(network, untrained twin, the games with their labels). Self-taught networks get the
     labels of their own play."""
+    if seed in REAL.new_seeds and mode != "final":
+        raise PermissionError("nothing looks inside the new networks before the final test")
     f, net = build(ranks_of(name)), Ensemble.load(folder(kind, name), [seed])
     if kind == "B":
         f = own_family(f, own_odds(net, f.base, f.legal, grid(final.N_U))[0])
@@ -96,8 +109,9 @@ def load(kind: str, name: str, seed: int) -> tuple:
 
 
 def measure(study: Study, mode: str, kind: str, name: str, seed: int) -> dict:
-    """One Leduc network: the main test, its side reports and all detectors."""
-    net, blank, f = load(kind, name, seed)
+    """One Leduc network: the main test and its side reports, and for the first networks all
+    detectors."""
+    net, blank, f = load(kind, name, seed, mode)
     shut, spots = sealed_spots(study, build(ranks_of(name)), name), np.unique(f.spot)
     if mode == "open":
         f = hide(f, shut)
@@ -107,7 +121,7 @@ def measure(study: Study, mode: str, kind: str, name: str, seed: int) -> dict:
     out = final.main_test(net, f, blank, folds, judged, seed) | final.other_definitions(net, f, blank, folds, judged)
     if mode == "final":
         out["planted"] = final.planted(net, f, folds, judged, seed, TRIES)
-    if mode == "final" or kind in ("A", "B"):
+    if seed in study.seeds and (mode == "final" or kind in ("A", "B")):
         out |= final.detector_test(net, f, blank, split(spots, shut, mode, OPEN_FOLDS)[0], judged, seed)
     return out
 
@@ -174,17 +188,21 @@ def version() -> str:
 
 
 def run(study: Study, mode: str, workers: int, progress=print) -> dict:
-    """{(kind, name): [measurements of each network]}. Finished networks are kept in runs/, so
-    an interrupted run can go on. A measurement is only used again if the code, the solved
-    games, the sealed list and the network itself are still the same."""
+    """{(kind, name): [measurements of each network]}, and (kind, name, "new") for the new
+    networks, which are only measured in the final test. Finished networks are kept in runs/, so an
+    interrupted run can go on. A measurement is only used again if the code, the solved games, the
+    sealed list and the network itself are still the same."""
     where = RUNS / "measured" / f"{'real' if study.real else 'rehearsal'}_{mode}"
     where.mkdir(parents=True, exist_ok=True)
     stamp = version()
-    jobs = [(study, mode, kind, name, s, where, stamp) for s in study.seeds for kind, name in study.jobs]
+    todo = [(kind, name, s) for s in study.seeds for kind, name in study.jobs]
+    if mode == "final":
+        todo += [(kind, name, s) for s in study.new_seeds for kind, name in study.new_jobs]
+    jobs = [(study, mode, *job, where, stamp) for job in todo]
     out = {}
     with ProcessPoolExecutor(workers) as pool:
-        for i, ((kind, name, _), x) in enumerate(pool.map(_job, jobs), 1):
-            out.setdefault((kind, name), []).append(x)
+        for i, ((kind, name, seed), x) in enumerate(pool.map(_job, jobs), 1):
+            out.setdefault((kind, name) if seed in study.seeds else (kind, name, "new"), []).append(x)
             if i % 10 == 0:
                 progress(f"{i} of {len(jobs)} networks measured", flush=True)
     return out

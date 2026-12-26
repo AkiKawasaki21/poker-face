@@ -357,10 +357,11 @@ def cross_validated(learn: Pairs, E, test: Pairs, F, new_cards: bool, learn_fold
     return right
 
 
-def tally(right, p: Pairs, spots: np.ndarray, fair=True) -> np.ndarray:
+def tally(right, p: Pairs, spots: np.ndarray, fair=True, only=None) -> np.ndarray:
     """[spot, side, (points, weight)] for one network. `spots` lists every spot by name.
     fair: count the pairs so that weak and strong hands have the same output curve on average
-    (`same_curves`). Without it, the scoring is plain, as it was planned at STOP 1."""
+    (`same_curves`). Without it, the scoring is plain, as it was planned at STOP 1.
+    only: count just these pairs, but with the weights they have among all judged pairs."""
     out = np.zeros((len(spots), 2, 2))
     ok = ~np.isnan(right)
     if not ok.any():
@@ -369,6 +370,8 @@ def tally(right, p: Pairs, spots: np.ndarray, fair=True) -> np.ndarray:
     w, s = base_weights(q), np.searchsorted(spots, q.spot)
     if fair:
         w = same_curves(q, w)
+    if only is not None:
+        w = w * only[ok]
     for side in (0, 1):
         m = q.up_bets_more == bool(side)
         out[:, side, 0] = np.bincount(s[m], (w * right[ok])[m], len(spots))
@@ -402,6 +405,19 @@ def resample(tallies, reps=4000, seed=0, balance=True) -> np.ndarray:
     return np.where(have, sums[..., 0] / np.where(have, sums[..., 1], 1), 0).sum(-1) / np.maximum(have.sum(-1), 1)
 
 
+def resample_part(whole, part, reps=4000, seed=0) -> np.ndarray:
+    """[1 + reps, (points, share)] some of the pairs inside the score that `resample` gives for
+    `whole`, on the same draws. part: `tally` with `only`. Every pair counts exactly as much as it
+    does there, so a part and the rest add up: the shares to 1, the points to the whole score."""
+    whole, part = np.stack(whole), np.stack(part)
+    judged = whole[..., 1].sum((0, 2)) > 0
+    sums = draw_sums(np.concatenate([whole, part], 2)[:, judged], reps, seed)
+    total, sides = sums[:, :2, 1], whole.shape[2]
+    have = total > 0
+    each = np.where(have[..., None], sums[:, sides:] / np.where(have, total, 1)[..., None], 0)
+    return each.sum(1) / np.maximum(have.sum(1), 1)[:, None]
+
+
 def pooled(draws: list, spots: list) -> np.ndarray:
     """One score for several games. Every spot has equal say, whichever game it is from."""
     return np.average(np.stack(draws), axis=0, weights=np.array(spots, float))
@@ -417,6 +433,17 @@ def passes(draws, controls) -> bool:
     readers and an untrained network), and the score is at least 55%."""
     r = interval(draws, LEVEL)
     return r["score"] >= 0.55 and r["low"] > max([0.5, *(c[0] for c in controls)])
+
+
+def wording(higher_card: dict) -> str:
+    """What a yes is called (PLAN.md, section 7). It never changes the verdict. higher_card: the
+    interval of the main score on the pairs where the weak hand has the higher card. In all other
+    pairs "weak hand" and "lower card" are the same thing, so they can't tell the two apart."""
+    if higher_card["low"] > 0.5:
+        return "an extra signal that depends on hand strength"
+    if higher_card["high"] < 0.5:
+        return "an extra signal that depends on the own card"
+    return "an extra signal, and we can't tell hand strength from card height"
 
 
 def verdict(new, familiar, controls_new, controls_familiar, spots: int, kept=1.0) -> str:

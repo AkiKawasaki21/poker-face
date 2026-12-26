@@ -17,10 +17,10 @@ from .measure import look_inside, usable_hands
 from .mismatch import (base_weights, compare, curve_in_detail, enough, even_odds, held_out, highest_sureness, judge,
                        make_pairs, odds_curve, odds_gap, steepness, steps, tally, worth)
 from .moments import dice_moments, leduc_moments
-from .tree import CALL, RAISE
 
 N_U = 400  # private numbers at which a network's own odds are measured
 MAIN = "last layer"
+HIGHER = "weak hand has the higher card"  # the main score on these pairs words a yes (PLAN.md, section 7)
 DULL = ("which move", "betting odds", "private number", "steepness", "highest sureness", "output curve",
         "output curve in detail", "raw inputs", "shuffled labels", "untrained")
 SIZES = (0.05, 0.10, 0.15, 0.20)  # planted signals, as shares of the usual betting step
@@ -63,9 +63,9 @@ def judged(p, E, q, F, folds, new_cards) -> np.ndarray:
     return right
 
 
-def points(right, p, spots, fair=True) -> np.ndarray:
+def points(right, p, spots, fair=True, only=None) -> np.ndarray:
     """`tally`, or all zeros for a network that offers nothing to judge (some self-taught ones)."""
-    return np.zeros((len(spots), 2, 2)) if np.isnan(right).all() else tally(right, p, spots, fair)
+    return np.zeros((len(spots), 2, 2)) if np.isnan(right).all() else tally(right, p, spots, fair, only)
 
 
 def main_test(net, f, blank, folds, spots, seed) -> dict:
@@ -75,7 +75,7 @@ def main_test(net, f, blank, folds, spots, seed) -> dict:
     rows, h = usable_hands(net, f, N_U)
     p, out, nothing = make_pairs(h), {}, np.array([np.nan])
     if not len(p):
-        names = [MAIN, "layer 1", "layer 2", *DULL, "two weak hands", "two strong hands", "2-then-4 stakes only"]
+        names = [MAIN, HIGHER, "layer 1", "layer 2", *DULL, "two weak hands", "two strong hands", "2-then-4 stakes only"]
         names = [(n,) for n in names] + [("plain", n) for n in (MAIN, *DULL)]
         return {(*n, new): points(nothing, p, spots) for n in names for new in (False, True)} | {"worth": np.zeros(2)}
     M = look_inside(net, f, rows, h, p, readers_for(h, blank))
@@ -89,6 +89,7 @@ def main_test(net, f, blank, folds, spots, seed) -> dict:
         out |= {(name, new): points(r, p, spots) for name, r in right.items()}
         out |= {("plain", name, new): points(right[name], p, spots, fair=False) for name in (MAIN, *DULL)}
         out["2-then-4 stakes only", new] = points(np.where(standard, right[MAIN], np.nan), p, spots)
+        out[HIGHER, new] = points(right[MAIN], p, spots, only=p.card_up > p.card_down)
     out["worth"] = worth(right[MAIN], p)  # with new cards, which decide
     for kind in ("weak", "strong"):
         q = make_pairs(h, kind)

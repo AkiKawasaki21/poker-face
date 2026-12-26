@@ -1,6 +1,8 @@
-"""Prove which stages are finished. Usage: check_stages.py 1   or   check_stages.py 2 3 4open
+"""Prove which stages are finished. Usage: check_stages.py 1   or   check_stages.py 2 3 3new 4open
 or   check_stages.py 2 3 4 5 6. "4open" is stage 4 without the sealed half: detectors on the
 open half and a full rehearsal of the final test on 6 ranks. It also proves the seal is shut.
+"3new" is about the 40 new networks that give the answer: trained after the rules were frozen,
+and nothing has looked inside them yet. Stage 4 checks that too.
 
 Recomputes what is cheap (solutions, network scores, sealed list) and checks that every
 result PLAN.md asks for exists, has enough seeds and carries intervals. The last line is
@@ -135,26 +137,77 @@ def detectors(r, kinds):
     check("all detectors tried on a game they never trained on", len(r["unseen game"]) >= 7 and all(map(has_interval, r["unseen game"].values())))
 
 
-def main_tests(r):
-    for kind in ("A", "B", "C", "D"):
-        v = r["main"][kind]
-        check(f"main test, type {kind}", has_interval(v) and v["verdict"] in VERDICTS,
+def stage3new():
+    """The new networks that give the answer to types A and B."""
+    from pokerface.frozen import birth, changed, git
+    from pokerface.stage3 import folder, rescore
+    from pokerface.study import REAL
+    r, f = load("new_networks.json"), load("final.json")
+    check("new_networks.json exists", r is not None)
+    if r is None:
+        return
+    ours = {folder(kind, name) / f"seed{s}.npz" for kind, name in REAL.new_jobs for s in REAL.new_seeds}
+    others = {int(p.stem.removeprefix("seed")) for p in (ROOT / "runs").rglob("seed*.npz") if p not in ours}
+    check("their seeds were never used for any other network", len(ours) == 40 and not others & set(REAL.new_seeds), f"seeds {min(REAL.new_seeds)} to {max(REAL.new_seeds)}")
+    until = f["commit"] if f else "HEAD"
+    for kind, name in REAL.new_jobs:
+        loss = r[f"{kind}, {name}"]["exact loss"]
+        k = int(np.random.default_rng().integers(len(loss)))
+        check(f"new networks, type {kind}, {name}: 10 seeds, one rescored", len(loss) == 10 and abs(rescore(kind, name, REAL.new_seeds[k]) - loss[k]) < 1e-4,
+              f"median exact loss {np.median(loss):.4f}")
+        births = [birth(folder(kind, name), s) for s in REAL.new_seeds]
+        frozen = all(b["commit"] and b["started"] > int(git("show", "-s", "--format=%ct", b["commit"])) and not changed(b["commit"], until) for b in births)
+        check(f"new networks, type {kind}, {name}: trained after the rules were pushed, which are unchanged", frozen)
+    seen = [p for p in (ROOT / "runs/measured").glob("*/*.pkl") if int(p.stem.split("_")[-1]) in REAL.new_seeds]
+    early = [p for p in seen if f is None or p.parent.name != "real_final" or p.stat().st_mtime < f["started"]]
+    check("nothing looked inside them before the final test", not early, f"{len(seen)} measured in the final test" if f else "")
+
+
+def main_tests(r, games, kinds, who=""):
+    for kind in kinds:
+        v, name = r["main"][kind], f"type {kind}{who}"
+        check(f"main test, {name}", has_interval(v) and v["verdict"] in VERDICTS,
               f"{v['verdict']}  {100 * v['score']:.0f}% [{100 * v['low']:.0f}, {100 * v['high']:.0f}] on {v['spots']} spots")
-        check(f"controls, type {kind}", set(v["controls"]) >= CONTROLS and all(map(has_interval, v["controls"].values())))
-        check(f"weighing the pairs, type {kind}", set(v["kept after weighing"]) == set(r["games"]),
+        check(f"controls, {name}", set(v["controls"]) >= CONTROLS and all(map(has_interval, v["controls"].values())))
+        check(f"weighing the pairs, {name}", set(v["kept after weighing"]) == set(games),
               ", ".join(f"{100 * x:.0f}% of their worth kept in {g}" for g, x in v["kept after weighing"].items()))
+        check(f"wording follows the rule, {name}", v["in words"] == words(v), v["in words"])
         old = v["plain scoring"]
-        check(f"main test, type {kind}, scored as planned at STOP 1", has_interval(old) and old["verdict"] in VERDICTS, old["verdict"])
-    check("types C and D don't decide", r["decides"] == ["A", "B"])
+        check(f"main test, {name}, scored as planned at STOP 1", has_interval(old) and old["verdict"] in VERDICTS, old["verdict"])
+    for kind, planted in r.get("planted", {}).items():
+        check(f"planted signals, type {kind}{who}", len(planted) >= 4 and all(has_interval(x) and "found" in x for x in planted.values()),
+              ", ".join(f"{size}: found {100 * x['found']:.0f}%" for size, x in planted.items()))
+
+
+def words(v):
+    """What the verdict is called by the rule in section 7 of PLAN.md, written down a second time on purpose."""
+    if not v["verdict"].startswith("YES"):
+        return {"NO": "no extra signal", "UNCLEAR": "the test can't tell", "CARD BY CARD": "a separate betting code for each card, but no shared extra signal"}[v["verdict"]]
+    x = v["weak hand has the higher card"]
+    what = "that depends on hand strength" if x["low"] > 0.5 else "that depends on the own card" if x["high"] < 0.5 else None
+    return f"an extra signal {what}" if what else "an extra signal, and we can't tell hand strength from card height"
+
+
+def the_answer(f):
+    """It comes from the new networks. The first lines say whether the first ones agree."""
+    check("the result starts by saying whether the two sets agree", next(iter(f)) == "in short" and "agree" in f["in short"][0], f["in short"][0])
+    check("only new networks of types A and B give the answer", set(f["answer"]) == set(f["new networks"]["main"]) == {"A", "B"}
+          and not set(f["new networks"]["seeds"]) & set(f["seeds"]))
+    same = lambda a, b: a.split(",")[0] == b.split(",")[0]
+    for kind, a in f["answer"].items():
+        new, first = f["new networks"]["main"][kind], f["main"][kind]
+        check(f"answer for type {kind} is the new networks' verdict", all(a[k] == new[k] for k in ("verdict", "in words", "score", "low", "high")), f"{a['verdict']}, {a['in words']}")
+        ways = {"new scoring": first["verdict"], "old scoring": first["plain scoring"]["verdict"]}
+        check(f"first networks next to it, type {kind}", all(a["first networks"][how]["verdict"] == v and a["first networks"][how]["agrees"] == same(a["verdict"], v) for how, v in ways.items()),
+              ", ".join(f"{v} with the {how}" for how, v in ways.items()))
 
 
 def final(f):
     """What the final test owes, in the rehearsal and for real."""
-    main_tests(f)
-    for kind, planted in f["planted"].items():
-        check(f"planted signals, type {kind}", len(planted) >= 4 and all(has_interval(x) and "found" in x for x in planted.values()),
-              ", ".join(f"{size}: found {100 * x['found']:.0f}%" for size, x in planted.items()))
-    check("signals were planted in all four types", set(f["planted"]) == {"A", "B", "C", "D"})
+    the_answer(f)
+    main_tests(f["new networks"], f["games"], ("A", "B"), ", new networks")
+    main_tests(f, f["games"], ("A", "B", "C", "D"))
+    check("signals were planted in all types of both sets", set(f["planted"]) == {"A", "B", "C", "D"} and set(f["new networks"]["planted"]) == {"A", "B"})
     detectors(f, ("A", "B", "C", "D"))
 
 
@@ -176,7 +229,7 @@ def stage4open():
         return
     print("  open half of the study")
     check("both games, 10 networks each", r["games"] == ["leduc5", "leduc8"] and r["networks per game"] >= 10 and r["mode"] == "open")
-    main_tests(r)
+    main_tests(r, r["games"], ("A", "B", "C", "D"))
     false_alarms()
     check("the reasons for controls off 50% were tested (script 19)", load("19_why_controls.json") is not None)
     for control, why in r["controls off 50%"].items():
@@ -193,6 +246,7 @@ def stage4():
     if f is None:
         return
     check("run on the sealed half of both games", f["games"] == ["leduc5", "leduc8"] and f["mode"] == "final" and f["networks per game"] >= 10)
+    stage3new()
     final(f)
     check("the rules in PLAN.md were committed before the final test and are unchanged", rules_unchanged_since(f["started"]))
 

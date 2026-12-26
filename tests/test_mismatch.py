@@ -7,19 +7,23 @@ import pytest
 from pokerface.imitate import grid
 from pokerface.mismatch import (SURE, Hands, base_weights, compare, cross_validated, crossing, curve_in_detail,
                                 equally_sure, even_odds, fit, held_out, highest_sureness, interval, make_pairs, odds_gap,
-                                pooled, random_folds, resample, same_curves, steepness, steps, tally, verdict, worth)
+                                pooled, random_folds, resample, resample_part, same_curves, steepness, steps, tally, verdict,
+                                wording, worth)
 
 
-def hands(seed, spots=70, stakes=4, cards=8, n_u=200, weak_keen=2.0):
+def hands(seed, spots=70, stakes=4, cards=8, n_u=200, weak_keen=2.0, paired=0.0):
     """Hands 0..7 at many tables. Which hands are weak depends on the table. Weak hands are
-    bet less often, and the network is `weak_keen` times as sure of its move with them."""
-    rng, rows = np.random.default_rng(seed), []
+    bet less often, and the network is `weak_keen` times as sure of its move with them.
+    paired: at this share of the spots one low card is strong, because it pairs with the public card."""
+    rng, luck, rows = np.random.default_rng(seed), np.random.default_rng([seed, 2]), []
     for s in range(spots):
         cut = rng.integers(2, 6)
+        pair = luck.integers(0, cut) if luck.random() < paired else -1
         for k in range(stakes):
             for c in range(cards):
                 if rng.random() < 0.7 and c != cut:
-                    rows.append((s * stakes + k, s, c, c < cut, rng.beta(2, 4) if c < cut else rng.beta(3, 3)))
+                    weak = c < cut and c != pair
+                    rows.append((s * stakes + k, s, c, weak, rng.beta(2, 4) if weak else rng.beta(3, 3)))
     table, spot, card, weak, odds = map(np.array, zip(*rows))
     weak = weak.astype(bool)
     keen = np.where(weak, weak_keen, 1.0) * rng.gamma(4, 0.25, len(odds))
@@ -66,6 +70,16 @@ def score(kind, new_cards, seed=0, fair=True, **kw):
     fold = random_folds(p.spot, np.unique(p.spot), 5, seed)
     right = cross_validated(p, E, p, E, new_cards, fold, fold)
     return interval(resample([tally(right, p, np.unique(p.spot), fair)], reps=300), 95)
+
+
+def on_higher_cards(kind, seed=0, **kw):
+    """(whole score, draws of the pairs where the weak hand has the higher card, their share)"""
+    p, E = world(kind, seed, paired=0.5, **kw)
+    fold, spots = random_folds(p.spot, np.unique(p.spot), 5, seed), np.unique(p.spot)
+    right = cross_validated(p, E, p, E, True, fold, fold)
+    whole, part = tally(right, p, spots), tally(right, p, spots, only=p.card_up > p.card_down)
+    x = resample_part([whole], [part], reps=300)
+    return resample([whole], reps=300), x[:, 0] / x[:, 1], x[0, 1]
 
 
 def average(kind, new_cards, seeds, **kw):
@@ -123,6 +137,36 @@ def test_the_weights_stay_sane_with_hardly_any_pairs():
         q = p.take(np.array(few))
         w = same_curves(q, base_weights(q))
         assert np.isfinite(w).all() and (w > 0).all() and w.sum() == pytest.approx(base_weights(q).sum())
+
+
+def test_a_part_and_the_rest_add_up_to_the_whole_score():
+    p, E = world("bluff", 0, paired=0.5)
+    fold, spots, higher = random_folds(p.spot, np.unique(p.spot), 5, 0), np.unique(p.spot), p.card_up > p.card_down
+    right = cross_validated(p, E, p, E, True, fold, fold)
+    networks = [tally(right, p, spots), tally(1 - right, p, spots)]
+    parts = [[tally(r, p, spots, only=m) for r in (right, 1 - right)] for m in (higher, ~higher)]
+    a, b = (resample_part(networks, x, reps=200) for x in parts)
+    assert 0.02 < a[0, 1] < 0.4 and np.allclose(a[:, 1] + b[:, 1], 1)
+    assert np.allclose(a[:, 0] + b[:, 0], resample(networks, reps=200))
+
+
+def test_a_code_for_weak_hands_and_a_code_for_low_cards_are_told_apart():
+    """Both get a yes. Only where the weak hand has the higher card do they differ."""
+    for seed in range(2):
+        whole, higher, share = on_higher_cards("bluff", seed, weak_keen=1.0)
+        assert whole[0] > 0.75 and share > 0.02
+        assert wording(interval(higher, 97.5)) == "an extra signal that depends on hand strength"
+        whole, higher, _ = on_higher_cards("dial", seed, weak_keen=1.0)
+        assert whole[0] > 0.75
+        assert wording(interval(higher, 97.5)) == "an extra signal that depends on the own card"
+
+
+def test_what_a_yes_is_called():
+    said = lambda low, high: wording({"low": low, "high": high})
+    assert said(0.501, 0.7) == "an extra signal that depends on hand strength"
+    assert said(0.3, 0.499) == "an extra signal that depends on the own card"
+    for unsure in ((0.5, 0.7), (0.3, 0.5), (0.4, 0.6), (0.0, 1.0)):
+        assert said(*unsure) == "an extra signal, and we can't tell hand strength from card height"
 
 
 def test_extreme_output_curves_never_turn_weights_into_nothing():

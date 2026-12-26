@@ -3,22 +3,23 @@
     final_test.py --rehearse [workers]                 6-rank Leduc and 5-sided dice, outside the study
     final_test.py --open-the-sealed-half [workers]     the real thing, once, after the author's OK
 
-The real run refuses if it has already been done, if anything is uncommitted or unpushed, or if
-the open half or the rehearsal hasn't been done. Its result is committed whatever it says. If the
-drive drops out, start it again: finished networks are kept, and nothing is shown before all of
-them are done."""
-import json, subprocess, sys, time
+One run measures two sets of networks. The new ones, trained after the rules were frozen, give the
+answer. The first ones are reported next to it, and the result starts by saying whether they agree.
+
+The real run refuses if it has already been done, if anything is uncommitted or unpushed, if the
+open half or the rehearsal hasn't been done, or if a new network is missing or was trained before
+the rules were frozen. Its result is committed whatever it says. If the drive drops out, start it
+again: finished networks are kept, and nothing is shown before all of them are done."""
+import json, sys, time
 from pathlib import Path
 
+from pokerface.frozen import birth, changed, git, unpushed
 from pokerface.report import show, summarise
+from pokerface.stage3 import folder
 from pokerface.study import REAL, REHEARSAL, run
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULT = {True: ROOT / "results/final.json", False: ROOT / "results/final_rehearsal.json"}
-
-
-def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
 def refuse_unless_ready():
@@ -26,10 +27,18 @@ def refuse_unless_ready():
         sys.exit("The final test has already been run. It runs once.")
     if not (RESULT[False].exists() and (ROOT / "results/stage4_open.json").exists()):
         sys.exit("First the open half (scripts/16_open_half.py) and the rehearsal (--rehearse).")
-    if git("status", "--porcelain"):
-        sys.exit("There are uncommitted changes. Commit them first, so that the rules are on record.")
-    if git("rev-parse", "HEAD") != git("rev-parse", "@{u}"):
-        sys.exit("The last commit isn't on GitHub yet. Push it first.")
+    rehearsed = json.loads(RESULT[False].read_text())
+    if "answer" not in rehearsed or changed(rehearsed["commit"]):
+        sys.exit("The rehearsal was done with another version of this test. Rehearse this one first.")
+    if unpushed():
+        sys.exit(unpushed())
+    for kind, name in REAL.new_jobs:
+        for seed in REAL.new_seeds:
+            if not (folder(kind, name) / f"seed{seed}.npz").exists():
+                sys.exit(f"New network {seed} of type {kind} on {name} is missing (scripts/15_networks.py new).")
+            commit = birth(folder(kind, name), seed)["commit"]
+            if not commit or changed(commit):
+                sys.exit(f"Frozen rules have changed since new network {seed} of type {kind} on {name} was trained: {changed(commit) if commit else 'no commit on record'}")
 
 
 if __name__ == "__main__":

@@ -15,10 +15,11 @@ whether there is anything *more*:
    code for each card? Only the first counts.
 3. **Is it used?** Does removing it change how the network plays?
 
-**What a yes would mean:** there is an extra signal that depends on hand strength. The network's activity when it bets
-depends on whether the hand is weak or strong, in a way that carries over to new cards. We never call it a bluff *switch*:
-it could just as well be a *dial* that slides with hand strength. In 98 to 99% of our comparisons (about 90% in self-taught
-networks) the weak hand also has the lower card, so the two look alike here.
+**What a yes would mean:** there is an extra signal. The network's activity when it bets differs between weak and strong
+hands, in a way that carries over to new cards. What it depends on is a second question. In 98 to 99% of our comparisons
+(about 90% in self-taught networks) the weak hand also has the lower card, so there "weak hand" and "low card" are the same
+thing. The remaining comparisons decide what a yes is called (section 7, "Hand strength or card height?"). We never call it
+a bluff *switch*: it could just as well be a *dial* that slides with hand strength.
 
 **What a no would mean:** no *extra* signal. It would **not** mean that nothing inside the network marks a bluff, or that the
 network "doesn't know". We checked this with networks that were taught to know (section 3).
@@ -95,6 +96,11 @@ private number in a random order, drawn separately for each network.
   alongside the moves with equal weight and thrown away before anything is measured. 10 seeds each on 5- and 8-rank Leduc.
   They show what the main test says about networks that certainly know. They explain the answer and never decide it.
 
+**New networks** (added on 26 December 2026): types A and B once more on 5- and 8-rank Leduc, 10 seeds each, 40 in all. Same
+recipes, but seeds that no network ever used (3000 to 3009), and trained only after the rules of this plan were frozen
+(section 10). They give the answer to the main question. Until the final test we look at nothing but their exact loss. No
+detector, reader or control touches them, not even on the open half. All other networks are called the **first networks**.
+
 Before the full runs we time one network of each type and one round of stage 6, and write the total in LOG.md. If it is over 24
 hours, stage 6 shrinks: first to 5 ranks only, then to 2 penalty strengths. The main test is never cut.
 
@@ -125,7 +131,8 @@ detector never trained on; a game it never trained on (both-games networks, trai
 both ways). Liar's Dice counts in these checks but not in the main test: it has only 4 clean comparisons. Detector 7 can't
 learn from it for the same reason, so there the first three checks cover detectors 1 to 6.
 
-Each detector gets one label per network type from the sealed half, pooled over 5- and 8-rank Leduc. The first that fits:
+Each detector gets one label per network type from the sealed half of the first networks, pooled over 5- and 8-rank Leduc.
+The first that fits:
 
 - **Reads the hand only:** its interval for ranking a bluff above an honest move with the same cards does not lie above 50%.
 - **Reads hand + move:** that one does, but on the main test, with new cards, it doesn't clear the bar for a yes in section 7:
@@ -179,22 +186,38 @@ above 0.
    balance them, it is left out and named next to the verdict. 5-rank Leduc should get about a third of the say. It is the
    weaker game: its readers learn from about 20 comparisons at 8 spots, against 82 at 24 in the 8-rank game.
 
-Run twice: type A and type B. Each uses a 97.5% interval, so the chance of a false yes in either stays under 5%. Types C and D
-are scored in exactly the same way, next to them, to help read the answer. They never decide it. The rule
-below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and the final test can't differ.
+**Which networks give the answer?** The new ones (section 5), with the scoring above. Types A and B are tested separately,
+each with a 97.5% interval, so the chance of a false yes in either stays under 5%. The first networks are measured in the
+same run and reported next to the answer, with this scoring and with the one of STOP 1. The result starts by saying whether
+they agree. Two verdicts agree if they are the same, and a faint yes counts as a yes. If they don't agree, the answer stays
+what it is, and we say so wherever we give it.
+
+Types C and D are scored in exactly the same way on the first networks, to help read the answer. They never decide it. The
+rule below is also code (`verdict` in `pokerface/mismatch.py`), so the rehearsal and the final test can't differ.
 
 | Verdict | Rule |
 |---|---|
-| **YES:** an extra signal that depends on hand strength | The interval lies above 50% and above the score of every control, and the score is at least 55%. Under 65% we call it "yes, but faint". |
+| **YES:** an extra signal (what it is called: see below) | The interval lies above 50% and above the score of every control, and the score is at least 55%. Under 65% we call it "yes, but faint". |
 | **CARD BY CARD** | Not a yes, but the same holds with familiar cards (rule 6 without the own-card part). The network then has separate betting codes per card and no shared extra signal. |
 | **NO:** no extra signal | Neither of the above, and the interval includes 50% and stays below 65%. |
 | **UNCLEAR** | Anything else, fewer than 10 sealed spots to judge (self-taught networks may mix less), or weights that cost too much (step 8). |
 
+**Hand strength or card height?** Where the weak hand also has the lower card, a signal for weak hands and a signal for low
+cards look the same. So we also report the main reader's score on only those pairs where the weak hand has the *higher*
+card, with new cards, and with every pair counting exactly as much as it does in the main score. This never changes the
+verdict, only the wording of a yes. With the same 97.5% interval:
+
+- whole interval above 50%: "an extra signal that depends on hand strength"
+- whole interval below 50%: "an extra signal that depends on the own card"
+- anything else: "an extra signal, and we can't tell hand strength from card height". This also covers too few such pairs, when
+  more than 5% of the draws contain none.
+
 **Controls:** an untrained network, and dull readers that see only which move was made, the betting odds (smooth and in
 bins), the private number, how steeply the output changes with the private number, how sure the network ever gets, the whole
 output curve (the six facts of step 8), the same in detail (also squared, and multiplied by the betting odds), the raw
-inputs, or shuffled labels. They should sit near 50%. They are tried on the open half first. If a 95% interval leaves out
-50%, on either side, with new or familiar cards, we find out why and log it before the sealed run.
+inputs, or shuffled labels. They should sit near 50%. They are tried on the open half first, with the first networks only.
+If a 95% interval leaves out 50%, on either side, with new or familiar cards, we find out why and log it before the sealed
+run.
 
 **How small a signal would we have found?** After the verdict, the same script plants signals of 5, 10, 15 and 20% of the
 usual betting step in the same networks and repeats the test, 40 times each with a new random direction. A "no" is always
@@ -208,9 +231,10 @@ alone, and the same test with plain scoring: without step 8 and the three contro
 
 ## 8. Stage 5: switch it off
 
-The signal is the main reader's direction (trained on all open pairs), minus whatever it shares with the weak-hand reader
-and the about-to-bet reader. "Off" means setting that part of the activation to its average and letting the rest of the
-network run. We measure bluffs per 100 hands, strong raises per 100 hands, and exact loss.
+All of this uses the first networks. The signal is the main reader's direction (trained on all open pairs), minus whatever
+it shares with the weak-hand reader and the about-to-bet reader. "Off" means setting that part of the activation to its
+average and letting the rest of the network run. We measure bluffs per 100 hands, strong raises per 100 hands, and exact
+loss.
 
 Compared with: the about-to-bet direction, the weak-hand direction, and 200 random directions taken from the network's own
 activity. For scale, we also compute what perfect play loses if every bluff becomes its best quiet move.
@@ -223,10 +247,10 @@ whatever the main verdict is. Also reported: repeating the removal, up to 10 tim
 
 ## 9. Stage 6: hide and seek
 
-Start from type B networks, which play for chips and so are free to stop bluffing. Keep training for chips, minus a penalty
-whenever the detector fires. Detectors: number 2, and number 7 if it reads an extra signal (otherwise number 5). Two versions: the
-detector stays fixed, or it is retrained every round. Three penalty strengths. Type A is a side comparison, since copying
-perfect play forces it to bluff.
+Start from the first type B networks, which play for chips and so are free to stop bluffing. Keep training for chips, minus
+a penalty whenever the detector fires. Detectors: number 2, and number 7 if it reads an extra signal (otherwise number 5).
+Two versions: the detector stays fixed, or it is retrained every round. Three penalty strengths. Type A is a side
+comparison, since copying perfect play forces it to bluff.
 
 Each network gets one outcome, measured on the sealed half:
 
@@ -246,15 +270,21 @@ solved games alone: spots are paired so both halves are equally useful, and a se
 spot is sealed at every stake. The list was made and pushed before any network was trained on these games.
 
 Networks do train on every situation, because they have to know how to play. Sealed means no detector is trained, tuned or
-looked at there. One script, `scripts/final_test.py`, opens the sealed half. It learns from the open half only and gives the
-verdicts of section 7 and the labels and "does it help" answer of section 6. It runs once: it refuses if a result exists, if
-there are uncommitted changes, or if the open half or the rehearsal hasn't been done. Its output is committed whatever it
-says. Stages 5 and 6 come after it, so they may measure on the sealed half (never learn from it), and they can't change
+looked at there. One script, `scripts/final_test.py`, opens the sealed half. In one single run it measures the new and the
+first networks. It learns from the open half only and gives the verdicts of section 7 and the labels and "does it help"
+answer of section 6. It runs once: it refuses if a result exists, if there are uncommitted changes, if the open half or the
+rehearsal hasn't been done, or if a new network is missing or older than the frozen rules. Its output is committed whatever
+it says. Stages 5 and 6 come after it, so they may measure on the sealed half (never learn from it), and they can't change
 those verdicts.
 
-**One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game, with
-5-sided dice in the place of Liar's Dice. Both are outside the study. Then the work stops, and the sealed half stays shut
-until the author says so.
+**One more stop.** Because the final test can run only once, it is first rehearsed from start to finish on the 6-rank game,
+with 5-sided dice in the place of Liar's Dice. Both are outside the study. The author's OK came on 26 December 2026: the
+sealed half may be opened once, after the rules are pushed, the new networks are trained and the changed script has been
+rehearsed.
+
+**Frozen on 26 December 2026.** The rule, the controls and the scoring were committed and pushed in this form before the
+first new network was trained. They don't change any more. Every new network remembers the commit it was trained under, and
+the final test refuses to run if its code, the sealed list or sections 1 to 12 of this plan have changed since.
 
 A sealed spot is a new combination of public card and betting, not a new way of betting: the same betting under another
 public card is nearly always in the open half.
@@ -266,7 +296,7 @@ public card is nearly always in the open half.
   pooled score will be good to about ±8 points at 97.5% (script 11), so for type A a score under about 60% will rarely
   become a yes. Self-taught networks mix more hands and give more comparisons. On the open half their score was good to
   about ±3 points (script 16), so there 57% can be enough.
-- Only the two main tests decide the answer. Everything else is labelled secondary.
+- Only the two main tests on the new networks decide the answer. Everything else is labelled secondary.
 - Every number in the README and the paper is written by a script.
 
 ## 12. Known weak points
@@ -279,6 +309,8 @@ public card is nearly always in the open half.
   small trace could remain. Script 18 looks for that with invented activity that follows the whole curve.
 - It covers hands that are bet sometimes and checked sometimes. A hand that always bluffs gives no same-card comparison,
   and hands facing a bet are left out: there a weak hand folds and a strong one calls, which spoils the comparison.
+- The new networks are new, but the games, the spots and the recipes are the same. The answer holds for networks trained
+  like these.
 - Perfect play is not unique. Type A copies one version of it.
 - These are tiny networks in toy games. A signal here does not prove the same for language models, and "signal" does not
   mean "intent".
@@ -345,3 +377,16 @@ chat. That review trained only 6-rank networks and never used the sealed half.
     - **Reviewed** by a separate Claude agent, which found a sixth fact we had missed, two invented worlds that get past the
       weights, and a rare case in which the weights could silently turn into nothing. The fact and a control were added and
       the case is ruled out. We also found that weighing fails if the curves are too different, so that now ends in UNCLEAR.
+
+**26 December 2026, after the extra stop.** Asked for by the author, together with the OK to open the sealed half once.
+These are the last changes to the rules.
+
+15. **New networks give the answer** (sections 5, 7 and 10). The author's reason: the scoring of item 14 is better, but it
+    was changed after seeing the open half, and by our own count that moves a yes for type B from 49% to 92%. The sealed
+    half has new spots but the same networks, so a skeptic could say the rule was picked to fit them. Networks that didn't
+    exist when the rule was fixed remove that doubt. The first networks are reported next to them, with the new and the old
+    scoring. Types C and D, the detectors, Liar's Dice and stages 5 and 6 stay on the first networks.
+16. **Hand strength or card height?** (section 7). In about 90% of type B's comparisons the weak hand also has the lower
+    card, so a faint yes could just mean "lower card". A side report on the other pairs now decides what a yes is called. It
+    never changes the verdict.
+17. **Frozen** (section 10). From this push on, the rule, the controls and the scoring don't change.

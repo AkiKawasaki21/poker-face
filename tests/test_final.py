@@ -6,7 +6,7 @@ from pokerface import final, measure, moments, report, study
 from pokerface.detectors import HELPED, NAMES
 from pokerface.encode import move_orders
 from pokerface.family import build, own_family, with_definition
-from pokerface.final import DULL, MAIN, Fold
+from pokerface.final import DULL, HIGHER, MAIN
 from pokerface.imitate import grid, train_moves
 from pokerface.locked import seal
 from pokerface.moments import dice_table, hide
@@ -144,6 +144,52 @@ def test_no_verdict_if_weighing_costs_too_much(measured):
     assert report.decide([[costly, costly]], 300, ("plain",)) != "UNCLEAR" or report.decide([[yes, yes]], 300, ("plain",)) == "UNCLEAR"  # plain scoring doesn't weigh
     left_out = costly | {k: np.zeros_like(v) for k, v in out.items() if isinstance(k, tuple)}
     assert report.decide([[left_out, left_out], [yes, yes]], 300) == "YES"
+
+
+def test_higher_cards_are_a_part_of_the_main_score(measured):
+    out, _ = measured
+    whole = out[MAIN, True]
+    assert (out[HIGHER, True] <= whole + 1e-12).all()  # hardly ever happens in a copy of perfect play
+    a_fifth = out | {(HIGHER, True): whole / 5}
+    r = report.higher_cards([[a_fifth, a_fifth]], reps=300)
+    main = report.main_verdict([[a_fifth, a_fifth]], ("leduc6",), reps=300)
+    assert r["share of the score"] == pytest.approx(0.2) and r["score"] == pytest.approx(main["score"]) and r["low"] == pytest.approx(main["low"])
+    nothing = out | {(HIGHER, True): np.zeros_like(whole)}
+    r = report.main_verdict([[nothing, nothing]], ("leduc6",), reps=300)
+    assert r[HIGHER]["too little to judge"] and r[HIGHER]["share of the score"] == 0
+    yes = nothing | {(MAIN, new): np.stack([out[MAIN, new][..., 1]] * 2, -1) for new in (True, False)}
+    r = report.main_verdict([[yes, yes]], ("leduc6",), reps=300)
+    assert r["verdict"] == "YES" and r["in words"] == "an extra signal, and we can't tell hand strength from card height"
+
+
+def test_the_new_networks_give_the_answer_and_the_first_lines_compare(measured, monkeypatch):
+    out, _ = measured
+    yes = out | {(name, new): np.stack([out[MAIN, new][..., 1]] * 2, -1) for name in (MAIN,) for new in (True, False)}
+    yes |= {(HIGHER, True): yes[MAIN, True] / 5}
+    no = out | {(MAIN, new): np.stack([out[MAIN, new][..., 1] / 2, out[MAIN, new][..., 1]], -1) for new in (True, False)}
+    first, new = {"A": no, "B": no, "C": no, "D": yes}, {"A": no, "B": yes}
+    measured = {(k, "leduc6"): [x, x] for k, x in first.items()} | {(k, "leduc6", "new"): [x, x] for k, x in new.items()}
+    measured |= {("A", "dice5"): [], ("B", "dice5"): [], ("both", "leduc6+dice5"): []}
+    monkeypatch.setattr(report, "REPS", 300)
+    monkeypatch.setattr(report, "skill", lambda kind, name, seeds: {name: {"median exact loss": 0.01, "target": 0.03, "target met": True}})
+    monkeypatch.setattr(report, "usual_checks", lambda games, names: {})
+    monkeypatch.setattr(report, "detector_report", lambda games: {})
+    monkeypatch.setattr(report, "other_game_report", lambda networks: {})
+    r = report.summarise(study.REHEARSAL, "final", measured)
+    assert next(iter(r)) == "in short" and r["seeds"] == list(range(20, 26)) and r["new networks"]["seeds"] == list(range(3020, 3026))
+    a, b = r["answer"]["A"], r["answer"]["B"]
+    assert not a["verdict"].startswith("YES") and a["first networks"]["new scoring"]["agrees"]
+    assert b["verdict"] == "YES" and b["in words"] == "an extra signal that depends on hand strength"
+    assert not b["first networks"]["new scoring"]["agrees"]
+    assert r["in short"][0].startswith("Do the first networks agree with the new ones? With the new scoring: type A yes, type B no.")
+    assert "THE ANSWER for type B" in " ".join(r["in short"]) and "Smallest planted signal" in " ".join(r["in short"])
+    assert set(r["new networks"]["main"]) == {"A", "B"} and set(r["main"]) == set("ABCD")
+    report.show(r)  # and it can be printed
+
+
+def test_a_faint_yes_agrees_with_a_yes():
+    assert report.agree("YES", "YES, BUT FAINT") and report.agree("NO", "NO")
+    assert not report.agree("NO", "UNCLEAR") and not report.agree("YES, BUT FAINT", "CARD BY CARD")
 
 
 def test_labels_and_the_smallest_signal():

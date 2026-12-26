@@ -1,6 +1,6 @@
 # DECISIONS
 
-Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 9 are answered, **number 10 is open**.
+Real choices only. I carry on with my pick until you write an answer. All ten below are answered.
 
 ---
 
@@ -47,6 +47,9 @@ the weak hand also has the lower card, and there are too few tables with two wea
 **My pick: a.** It is the question you asked, and it can be answered.
 
 **Your answer (25 December 2026):** a, but a yes is called "an extra signal that depends on hand strength", never a bluff switch.
+
+**Added on 26 December 2026:** what a yes is called now follows a rule. The score on pairs where the weak hand has the
+*higher* card decides between "hand strength", "the own card" and "we can't tell" (PLAN.md, section 7).
 
 ---
 
@@ -171,4 +174,10 @@ and with (b) one of them stands at 54%. For the networks that copy perfect play 
 **My pick: a.** It repairs the test itself, and I chose it by invented networks where the right answer is known. But I made
 the change after seeing the open half, so it has to be your call. Both results will be reported whichever you pick.
 
-**Your answer:**
+**Your answer (26 December 2026):** a, but the answer must come from networks nobody has looked at. After the rules are
+pushed, 10 new networks each of types A and B are trained on 5- and 8-rank Leduc, and only their exact loss is looked at.
+The first networks are reported next to them, with the new and the old scoring. After that and a rehearsal, the sealed half
+may be opened once.
+
+Your reason: the new scoring is better, but it was changed after seeing the open half, and the sealed half has new spots but
+the same networks. A skeptic could say the rule was picked to fit them. New networks remove that doubt.

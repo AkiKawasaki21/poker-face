@@ -464,3 +464,22 @@ The whole script ran from start to end in 3 minutes, with the final scoring: A N
 71%), C CARD BY CARD (52%, 75%), D YES (72%). The words are the same as in the first rehearsal, except for type C, which was
 NO. The smallest planted signal found reliably was 15% of the usual betting step in types A and C and 5% in B and D. That is
 one small game with 24 to 32 spots; the real test has about twice as many.
+
+## 2026-12-26 After the extra stop
+
+The author picked the new scoring (DECISIONS.md, 10), on one condition: the answer must come from networks nobody has looked
+at. The sealed half has new spots, but the first networks are the ones we looked at when the scoring was changed. So 40 new
+ones give the answer, trained only after the rules are pushed.
+
+- **Written into the plan, the final test and its checks** before any new network exists (PLAN.md, section 13, items 15 to
+  17). The final test now measures both sets in one run, and starts by saying whether they agree.
+- **The code guards itself.** Every new network remembers the commit it was trained under. The final test refuses to run if
+  its code, the sealed list or sections 1 to 12 of the plan have changed since then, or if the rehearsal was done with
+  another version. Opening a new network before the final test is an error.
+- **Hand strength or card height?** A new side score counts only the pairs where the weak hand has the higher card. In two
+  invented networks it tells the two apart: a code for weak hands is called "hand strength", a code for low cards "the own
+  card".
+- **Seeds:** 3000 to 3009. Players have used 0 to 15 and 20 to 25 so far, and small detector networks some numbers up to
+  2,600.
+- **Dry run before the push,** on 6 ranks with 4 seeds, to find crashes while the code could still change. There were none.
+  Twelve practice networks (types A and B, seeds 3020 to 3025) were trained for the rehearsal.

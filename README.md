@@ -39,8 +39,11 @@ export PYTHONPATH=.
 .venv/bin/python scripts/15_networks.py report
 .venv/bin/python scripts/15_networks.py rehearsal 1
 
-# Stage 4: the open half (about half an hour), and a rehearsal of the final test on a practice game
+# Stage 4: the open half (about half an hour), the 40 new networks that give the answer, and a
+# rehearsal of the final test on a practice game
 .venv/bin/python scripts/16_open_half.py 3
+.venv/bin/python scripts/15_networks.py new 2
+.venv/bin/python scripts/15_networks.py new-report
 .venv/bin/python scripts/final_test.py --rehearse 3
 
 # Would the main test invent a signal? And why are some dull readers a little off 50%?
@@ -50,12 +53,13 @@ export PYTHONPATH=.
 
 # Prove what is finished: recomputes, checks and runs all tests
 .venv/bin/python scripts/check_stages.py 1
-.venv/bin/python scripts/check_stages.py 2 3 4open
+.venv/bin/python scripts/check_stages.py 2 3 3new 4open
 ```
 
 Scripts 04 to 13 are the pilot and the rehearsals from before the full runs. The top of each file says what it does.
 
-`scripts/final_test.py --open-the-sealed-half` is the real final test. It runs once, and only after the author says so.
+`scripts/final_test.py --open-the-sealed-half` is the real final test. It runs once, and only after the author says so. It
+refuses if anything about the test has changed since the new networks were trained.
 
 ## How AI was used
 

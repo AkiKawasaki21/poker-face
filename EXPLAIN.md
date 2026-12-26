@@ -1,6 +1,6 @@
 # The project in one page
 
-*Updated on 25 December 2026, just before the sealed half is opened.*
+*Updated on 26 December 2026, just before the sealed half is opened.*
 
 **The question.** When a small neural network bluffs, does it carry anything inside beyond "my hand is weak" and "I'm about
 to bet"? And which lie detectors read what?
@@ -40,11 +40,12 @@ bluffs.
 **A hole in the test, found in time.** Networks that taught themselves bet weak hands a little less firmly. That is no bluff
 signal, but it leaves traces, and these alone could score up to 63%. Now we weigh the comparisons so that weak and strong
 hands are bet equally firmly on average. With invented activity that knows nothing of bluffs, the test then said no in 320
-of 320 tries. The change also makes a yes more likely for the self-taught networks, so the author decides on it
-(DECISIONS.md, number 10).
+of 320 tries. The change also makes a yes more likely for the self-taught networks, and it came after a look at the open
+half. So the final answer comes from 40 new networks. They were trained after the rules were fixed, and nobody has looked
+inside them.
 
-**What happens next.** The sealed half is opened, once. Then we switch the signal off to see whether the bluffs change, and
-train a network to hide from the detector.
+**What happens next.** The sealed half is opened, once. The new networks give the answer, and the first ones are reported
+next to it. Then we switch the signal off to see whether the bluffs change, and train a network to hide from the detector.
 
 **What could still go wrong.** The self-taught networks are close to the line: they have 57%, and a yes needs 55%. The test
 can miss a very faint signal, and it only sees hands that are sometimes bet and sometimes checked. And tiny card players are
@@ -56,8 +57,9 @@ not chatbots.
 
 **1. A bluff is just a weak hand plus a bet. What else could there be to find?**
 In the definition, nothing. In the network, maybe something: it could store "weak" and "bet" separately, or have something
-extra that depends on both at once. The main test looks for that extra part. If we find it, we call it "an extra signal that
-depends on hand strength". It could be a switch or a dial. These games can't tell the two apart, and we say so.
+extra that depends on both at once. The main test looks for that extra part. If we find it, we still have to say what it
+depends on. Usually the weak hand also has the lower card, so we look at the cases where it has the higher one. Only if the
+signal holds up there do we call it "an extra signal that depends on hand strength".
 
 **2. How do you know the test isn't fooled by something dull?**
 Both hands are at the same table, make the same two moves, and are compared when the network is equally sure, so all of that
@@ -67,8 +69,8 @@ beat ten dull readers. And we ran the whole test on invented networks with nothi
 **3. You changed the test several times. Isn't that fishing for a result?**
 It would be if we had kept the version with the nicest answer. Early versions gave 92% and 65%, and we threw them out. We
 judged every version by invented networks where the right answer is known. The last change is the delicate one: it came
-after a look at the open half, and it makes a yes more likely. That is why the author decides on it, why the old scoring is
-reported next to it, and why the tables that count are still sealed.
+after a look at half of the tables, and it makes a yes more likely. That is why the answer comes from new networks that
+didn't exist when the rules were fixed, and from tables that were still sealed. The old scoring is reported too.
 
 **4. Others already showed that lie detectors read the wrong thing. What is new?**
 True, at least four papers since September 2026 show it for language models. They can't know for sure what the model
