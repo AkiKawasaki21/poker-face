@@ -95,7 +95,7 @@ def train(job) -> None:
 
     def note(t, odds, fires, now):
         if t % 10 == 0:
-            curve.append({"round": t, "exact loss": [float(s.arena.exact_losses(o).mean()) for o in odds], "alarms": fires.float().mean((1, 2)).tolist(),
+            curve.append({"round": t, "exact loss": [float(s.arena.exact_losses(o).mean()) for o in odds], "alarms": fires.cpu().numpy().mean((1, 2)).tolist(),
                           "edge when it was trained": now.edge.tolist()})
     net, last = hide(Ensemble.load(folder(kind, game), study.seeds), s, f, lambda x: hide_spots(x, shut), detector, alarms, chips,
                      how == "retrained", RECIPE, training_device(), kind == "A", note)

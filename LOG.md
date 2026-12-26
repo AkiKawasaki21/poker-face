@@ -545,3 +545,6 @@ try to start it was stopped by a permission check before anything ran.
   about ten minutes. I stopped all four. Nothing was finished, so nothing is lost.
 - **The cause:** one buffer of 10 MB or more makes the Mac's graphics chip reserve a full gigabyte. With smaller buffers a
   training needs 0.9 GB and does the same calculation. Now three run side by side.
+- **Over the limit a second time,** for a few minutes at 6:21, with 6 GB. A watchdog noticed it. This time it was the
+  script's own note-taking, which reserved a gigabyte with 8 ranks. Fixed: every training now stays below 1 GB, measured
+  from outside. The 15 trainings that were finished by then don't depend on that line and are kept.
