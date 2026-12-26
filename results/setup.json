@@ -69,6 +69,16 @@
  "a yes needs a score of": 0.55,
  "a yes is faint below": 0.65,
  "works again from": 0.8,
+ "it helps from": 0.02,
+ "a usable hand is bet": [
+  0.02,
+  0.98
+ ],
+ "largest gap between the odds": 0.25,
+ "levels of sureness": 5,
+ "steepness of the smooth alarm": 4.0,
+ "units of the small network": 32,
+ "players": 2,
  "fair score without any alarm": 0.5,
  "fair score of an alarm at every bet": 0.75
 }

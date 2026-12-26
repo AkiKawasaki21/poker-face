@@ -614,3 +614,13 @@ try to start it was stopped by a permission check before anything ran.
   only happens to have the same value, and "7 of 10" was typed. Both now come from the frozen code that uses them. Commit
   070a15d contained code and went in without the full verification; it was done afterwards, with nothing found (160 tests
   pass).
+- **The literature, read again.** 44 works were opened at their source, 25 of them read in full (24 by four helpers, whose
+  key claims were checked against the texts). RELATED.md is rewritten. New next to us: a solved Chinese checkers as answer
+  key for probes (2612.35534, 20 December 2026), and the shift of a frozen probe's scores in language models (2609.38645).
+- **The paper has a first full version.** 7 pages with bullet points as introduction, also 7 with 400 words of filler.
+  Every number comes from results/ through scripts/25_paper.py, every work in the list from its source. My first draft had
+  an abstract of 178 words, a table that rounded the most important row to +0%, and references without arXiv numbers. All
+  fixed.
+- **One claim from memory was wrong.** I had described the neuroscience paper (Bernardi 2020) as being about "nonlinear
+  mixed selectivity". Its abstract is about codes that carry over to conditions a decoder was not trained on. It is now
+  cited for that, which is also what our rule with new cards tests.

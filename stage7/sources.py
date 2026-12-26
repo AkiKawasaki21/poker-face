@@ -70,12 +70,19 @@ def arxiv(ident: str, at: Path) -> tuple:
     return about, page, words
 
 
+def pubmed(ident: str) -> str:
+    """The abstract at PubMed, for works whose publisher doesn't register one."""
+    api = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    found = re.search(rb"<Id>(\d+)</Id>", fetch(f"{api}/esearch.fcgi?db=pubmed&term={ident}%5Bdoi%5D"))
+    return fetch(f"{api}/efetch.fcgi?db=pubmed&id={found[1].decode()}&rettype=abstract&retmode=text").decode() if found else ""
+
+
 def doi(ident: str, at: Path) -> tuple:
     """The publisher's own record, as registered at Crossref."""
     page = fetch(f"https://api.crossref.org/works/{ident}")
     m = json.loads(page)["message"]
     about = {"title": html.unescape(m["title"][0]), "authors": [f"{a['family']}, {a.get('given', '')}".strip(", ") for a in m["author"]], "year": m["issued"]["date-parts"][0][0], "journal": html.unescape((m.get("container-title") or [""])[0])}
-    return about, page, " ".join(re.sub(r"<[^>]+>", " ", m.get("abstract", "")).split())
+    return about, page, " ".join(re.sub(r"<[^>]+>", " ", m.get("abstract", "")).split()) or pubmed(ident)
 
 
 def web(url: str, at: Path) -> tuple:

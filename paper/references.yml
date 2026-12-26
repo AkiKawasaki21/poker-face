@@ -1,0 +1,318 @@
+# Written by scripts/25_paper.py from paper/opened.json
+actually2026:
+  type: Article
+  title: { value: "What Do Linear Deception Probes Actually Detect?", verbatim: true }
+  author: ["Ni, Bo", "Tran, Ngoc N.", "Rossi, Ryan A.", "Dernoncourt, Franck", "Derr, Tyler"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2612.36358"
+alain2016:
+  type: Article
+  title: { value: "Understanding intermediate layers using linear classifier probes", verbatim: true }
+  author: ["Alain, Guillaume", "Bengio, Yoshua"]
+  date: 2016
+  parent:
+    type: Periodical
+    title: "arXiv:1610.01644"
+aliasing2026:
+  type: Article
+  title: { value: "The Truth Was Never Gone: Perfect Aliasing in Compliant-Context Truth Probes", verbatim: true }
+  author: ["Jayabahu, Dylan"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2609.10739"
+azaria2023:
+  type: Article
+  title: { value: "The Internal State of an LLM Knows When It's Lying", verbatim: true }
+  author: ["Azaria, Amos", "Mitchell, Tom"]
+  date: 2023
+  parent:
+    type: Periodical
+    title: "arXiv:2304.13734"
+bailey2024:
+  type: Article
+  title: { value: "Obfuscated Activations Bypass LLM Latent-Space Defenses", verbatim: true }
+  author: ["Bailey, Luke", "Serrano, Alex", "Sheshadri, Abhay", "Seleznyov, Mikhail", "Taylor, Jordan", "Jenner, Erik", "Hilton, Jacob", "Casper, Stephen", "Guestrin, Carlos", "Emmons, Scott"]
+  date: 2024
+  parent:
+    type: Periodical
+    title: "arXiv:2412.09565"
+beliefs2025:
+  type: Article
+  title: { value: "Emergent World Beliefs: Exploring Transformers in Stochastic Games", verbatim: true }
+  author: ["Kamel, Adam", "Rastogi, Tanish", "Ma, Michael", "Ranganathan, Kailash", "Zhu, Kevin"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2512.23722"
+bernardi2020:
+  type: Article
+  title: { value: "The Geometry of Abstraction in the Hippocampus and Prefrontal Cortex", verbatim: true }
+  author: ["Bernardi, Silvia", "Benna, Marcus K.", "Rigotti, Mattia", "Munuera, Jérôme", "Fusi, Stefano", "Salzman, C. Daniel"]
+  date: 2020
+  serial-number:
+    doi: "10.1016/j.cell.2020.09.031"
+  parent:
+    type: Periodical
+    title: "Cell"
+bluffing2025:
+  type: Article
+  title: { value: "Analysis of Bluffing by DQN and CFR in Leduc Hold'em Poker", verbatim: true }
+  author: ["Zaciragic, Tarik", "Plaat, Aske", "Batenburg, K. Joost"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2509.04125"
+chameleons2025:
+  type: Article
+  title: { value: "Neural Chameleons: Language Models Can Learn to Hide Their Thoughts from Unseen Activation Monitors", verbatim: true }
+  author: ["McGuinness, Max", "Serrano, Alex", "Bailey, Luke", "Emmons, Scott"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2512.11949"
+collusion2026:
+  type: Article
+  title: { value: "What Do Collusion Probes Read? Three Pitfalls in Evaluating Multi-Agent Collusion Monitors", verbatim: true }
+  author: ["Mohsin, Mainul Hasan", "Rahman, Mohammad Shahidur"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2611.10620"
+dong2026:
+  type: Article
+  title: { value: "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion", verbatim: true }
+  author: ["Dong, Yiqi", "Yan, Tom", "Jaques, Natasha", "Du, Simon Shaolei"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2612.33942"
+elazar2020:
+  type: Article
+  title: { value: "Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals", verbatim: true }
+  author: ["Elazar, Yanai", "Ravfogel, Shauli", "Jacovi, Alon", "Goldberg, Yoav"]
+  date: 2020
+  parent:
+    type: Periodical
+    title: "arXiv:2006.00995"
+feedback2026:
+  type: Article
+  title: { value: "LLMs Learn to Evade Latent Monitors from Prior Feedback Alone", verbatim: true }
+  author: ["Keenan, Hugo Lyons", "Leckie, Christopher", "Erfani, Sarah"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2609.36490"
+goldowsky2025:
+  type: Article
+  title: { value: "Detecting Strategic Deception Using Linear Probes", verbatim: true }
+  author: ["Goldowsky-Dill, Nicholas", "Chughtai, Bilal", "Heimersheim, Stefan", "Hobbhahn, Marius"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2502.03407"
+gupta2025:
+  type: Article
+  title: { value: "RL-Obfuscation: Can Language Models Learn to Evade Latent-Space Monitors?", verbatim: true }
+  author: ["Gupta, Rohan", "Jenner, Erik"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2506.14261"
+hainmueller2012:
+  type: Article
+  title: { value: "Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies", verbatim: true }
+  author: ["Hainmueller, Jens"]
+  date: 2012
+  serial-number:
+    doi: "10.1093/pan/mpr025"
+  parent:
+    type: Periodical
+    title: "Political Analysis"
+hewitt2019:
+  type: Article
+  title: { value: "Designing and Interpreting Probes with Control Tasks", verbatim: true }
+  author: ["Hewitt, John", "Liang, Percy"]
+  date: 2019
+  parent:
+    type: Periodical
+    title: "arXiv:1909.03368"
+lanctot2019:
+  type: Article
+  title: { value: "OpenSpiel: A Framework for Reinforcement Learning in Games", verbatim: true }
+  author: ["Lanctot, Marc", "Lockhart, Edward", "Lespiau, Jean-Baptiste", "Zambaldi, Vinicius", "Upadhyay, Satyaki", "Pérolat, Julien", "Srinivasan, Sriram", "Timbers, Finbarr", "Tuyls, Karl", "Omidshafiei, Shayegan", "Hennes, Daniel", "Morrill, Dustin", "Muller, Paul", "Ewalds, Timo", "Faulkner, Ryan", "Kramár, János", "De Vylder, Bart", "Saeta, Brennan", "Bradbury, James", "Ding, David", "Borgeaud, Sebastian", "Lai, Matthew", "Schrittwieser, Julian", "Anthony, Thomas", "Hughes, Edward", "Danihelka, Ivo", "Ryan-Davis, Jonah"]
+  date: 2019
+  parent:
+    type: Periodical
+    title: "arXiv:1908.09453"
+levinstein2023:
+  type: Article
+  title: { value: "Still No Lie Detector for Language Models: Probing Empirical and Conceptual Roadblocks", verbatim: true }
+  author: ["Levinstein, B. A.", "Herrmann, Daniel A."]
+  date: 2023
+  parent:
+    type: Periodical
+    title: "arXiv:2307.00175"
+liarsbench2025:
+  type: Article
+  title: { value: "Liars' Bench: Evaluating Lie Detectors for Language Models", verbatim: true }
+  author: ["Kretschmar, Kieron", "Laurito, Walter", "Maiya, Sharan", "Marks, Samuel"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2511.16035"
+mechanisms2026:
+  type: Article
+  title: { value: "From Deceptive Outputs to Deceptive Mechanisms: A Causal Framework for Language-Model Deception Research", verbatim: true }
+  author: ["Shkolnikov, Yakov Pyotr"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2609.04166"
+noreturn2026:
+  type: Article
+  title: { value: "The Point of No Return: Counterfactual Localization of Deceptive Commitment in Language-Model Reasoning", verbatim: true }
+  author: ["Merrill, Scott", "Srivastava, Shashank"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2605.17113"
+operating2026:
+  type: Article
+  title: { value: "Operating-Point Failure of Frozen Guardrail Probes Under Backbone Updates", verbatim: true }
+  author: ["Shire, Yusuf Khalid", "Kim, Sang-Chul"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2611.19216"
+othello2022:
+  type: Article
+  title: { value: "Emergent World Representations: Exploring a Sequence Model Trained on a Synthetic Task", verbatim: true }
+  author: ["Li, Kenneth", "Hopkins, Aspen K.", "Bau, David", "Viégas, Fernanda", "Pfister, Hanspeter", "Wattenberg, Martin"]
+  date: 2022
+  parent:
+    type: Periodical
+    title: "arXiv:2210.13382"
+ranges2026:
+  type: Article
+  title: { value: "Beyond Tracking or Shortcut: Composition-Bounded Predictive States in Poker Autoregressive Models", verbatim: true }
+  author: ["Li, Quanhao", "Chen, Qianyu"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2607.19369"
+ravfogel2020:
+  type: Article
+  title: { value: "Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection", verbatim: true }
+  author: ["Ravfogel, Shauli", "Elazar, Yanai", "Gonen, Hila", "Twiton, Michael", "Goldberg, Yoav"]
+  date: 2020
+  parent:
+    type: Periodical
+    title: "arXiv:2004.07667"
+refit2026:
+  type: Article
+  title: { value: "Refit the Probe: Single-Direction Ablation Is Not a Necessity Test", verbatim: true }
+  author: ["Jiang, Yuhang"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2606.00926"
+situation2026:
+  type: Article
+  title: { value: "Internal-State Probes Read the Situation, Not the Action: Three Negative Results for Pre-Action Misalignment Monitoring", verbatim: true }
+  author: ["Fomin, Max", "David, Elad", "LeVi, Amit"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2606.30449"
+sokota2022:
+  type: Article
+  title: { value: "A Unified Approach to Reinforcement Learning, Quantal Response Equilibria, and Two-Player Zero-Sum Games", verbatim: true }
+  author: ["Sokota, Samuel", "D'Orazio, Ryan", "Kolter, J. Zico", "Loizou, Nicolas", "Lanctot, Marc", "Mitliagkas, Ioannis", "Brown, Noam", "Kroer, Christian"]
+  date: 2022
+  parent:
+    type: Periodical
+    title: "arXiv:2206.05825"
+southey2012:
+  type: Article
+  title: { value: "Bayes' Bluff: Opponent Modelling in Poker", verbatim: true }
+  author: ["Southey, Finnegan", "Bowling, Michael P.", "Larson, Bryce", "Piccione, Carmelo", "Burch, Neil", "Billings, Darse", "Rayner, Chris"]
+  date: 2012
+  parent:
+    type: Periodical
+    title: "arXiv:1207.1411"
+tammelin2014:
+  type: Article
+  title: { value: "Solving Large Imperfect Information Games Using CFR+", verbatim: true }
+  author: ["Tammelin, Oskari"]
+  date: 2014
+  parent:
+    type: Periodical
+    title: "arXiv:1407.5042"
+taufeeque2026:
+  type: Article
+  title: { value: "The Obfuscation Atlas: Mapping Where Honesty Emerges in RLVR with Deception Probes", verbatim: true }
+  author: ["Taufeeque, Mohammad", "Heimersheim, Stefan", "Gleave, Adam", "Cundy, Chris"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2602.15515"
+tiaoqi2026:
+  type: Article
+  title: { value: "TiaoQi: A Solved Game as Exact Ground Truth for Concept Discovery and Its Validators", verbatim: true }
+  author: ["Liu, David Y."]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2612.35534"
+token2026:
+  type: Article
+  title: { value: "Token or Truth? Testing Whether Linear Probes Track Falsity or Affirmation", verbatim: true }
+  author: ["Binkyte, Ruta", "Sheth, Ivaxi", "Baeumel, Tanja", "Ostermann, Simon", "Abdelnabi, Sahar", "Fritz, Mario"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2612.09097"
+toy2026:
+  type: Article
+  title: { value: "Toy Model of Activation Obfuscation", verbatim: true }
+  author: ["Li, Jesse"]
+  date: 2026
+  url: "https://www.lesswrong.com/posts/a5hkSyi9JDjkMdNBa/toy-model-of-activation-obfuscation"
+  parent:
+    type: Blog
+    title: "lesswrong.com"
+varshney2026:
+  type: Article
+  title: { value: "Cosine Similarity Is Not Evidence: Measuring the Noise Floor of Interpretability Transfer Under Quantization", verbatim: true }
+  author: ["Varshney, Pranav"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2609.30275"
+verified2026:
+  type: Article
+  title: { value: "\"Did you lie?\" Evaluating Lie Detectors across Model Scale and Belief-Verified Model Organisms", verbatim: true }
+  author: ["Cooney, Alan", "Africa, David", "Irving, Geoffrey"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2606.12618"
+wehner2025:
+  type: Article
+  title: { value: "Probe-based Fine-tuning for Reducing Toxicity", verbatim: true }
+  author: ["Wehner, Jan", "Fritz, Mario"]
+  date: 2025
+  parent:
+    type: Periodical
+    title: "arXiv:2510.21531"
+without2026:
+  type: Article
+  title: { value: "Alignment via Training Against Probes Without Losing Monitorability", verbatim: true }
+  author: ["Libon, Lena", "Panfilov, Alexander", "Rank, Ben", "Chen, Xin", "Geiping, Jonas", "Andriushchenko, Maksym"]
+  date: 2026
+  parent:
+    type: Periodical
+    title: "arXiv:2609.38645"

@@ -77,8 +77,8 @@ networks, and opened the other half of the tables once. The old scoring gives th
 **4. You found a signal that the network doesn't seem to use. Why should anyone care?**
 Because lie detectors read signals, not reasons. A detector can pick up something real that has no part in the decision.
 Then it may work today and fail as soon as the network changes. We can show that here because we can switch things off and
-count the bluffs. For chatbots, at least four papers since September 2026 show that detectors read the wrong thing, but
-nobody can check what the model really believed.
+count the bluffs. For chatbots, at least five papers since June 2026 show that detectors can read the wrong thing, but what
+the model really believed is hard to check.
 
 **5. Networks that copy perfect play have no extra signal. So they don't know they are bluffing?**
 That doesn't follow. A bluff is almost exactly a weak hand plus a bet, so a network that holds both facts holds the answer.

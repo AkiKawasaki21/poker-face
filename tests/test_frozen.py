@@ -13,7 +13,7 @@ def repo(tmp_path):
     here = tmp_path / "project"
     subprocess.run(["git", "init", "-q", "--bare", str(tmp_path / "remote")], check=True)
     subprocess.run(["git", "init", "-q", "-b", "main", str(here)], check=True)
-    for k, v in (("user.name", "test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false")):
+    for k, v in (("user.name", "test"), ("user.email", "test@users.noreply.github.com"), ("commit.gpgsign", "false")):
         git("config", k, v, root=here)
     for name, text in {"pokerface/rule.py": "a yes needs 55%", "scripts/final_test.py": "run", "sealed.json": "[]", "LOG.md": "log",
                        "PLAN.md": "## 1. Question\n\n## 12. Weak points\n\n## 13. Changes\n\nnone"}.items():

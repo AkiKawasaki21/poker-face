@@ -9,7 +9,10 @@
   ],
   "year": 2025,
   "letters read": 79391,
-  "sha256 of the text": "93ab8d0ad9374d09ea27e857b84f68cdaf62a29e3c0bd286c9ddedf806b38c8e"
+  "sha256 of the text": "93ab8d0ad9374d09ea27e857b84f68cdaf62a29e3c0bd286c9ddedf806b38c8e",
+  "read": "in full",
+  "says": "Language models trained by reinforcement learning to keep harmful answers while a frozen probe stays quiet evade mean- and median-pooled probes. Attention and max-pooled probes hold.",
+  "used for": "Evading a frozen probe while keeping the behavior is known."
  },
  "taufeeque2026": {
   "url": "https://arxiv.org/abs/2602.15515",
@@ -23,7 +26,10 @@
   ],
   "year": 2026,
   "letters read": 111661,
-  "sha256 of the text": "7a500f62f61c2c48bc6f41c86069502d52448c784b5742ae830aceb1a06480c2"
+  "sha256 of the text": "7a500f62f61c2c48bc6f41c86069502d52448c784b5742ae830aceb1a06480c2",
+  "read": "in full",
+  "says": "Coding models are trained with a frozen deception probe in the reward. Models end up honest, openly deceptive, or hiding in their text or activations. Only gradients through the probe push them to hide in activations.",
+  "used for": "Evading a frozen probe is known, and gradients through the probe matter."
  },
  "chameleons2025": {
   "url": "https://arxiv.org/abs/2512.11949",
@@ -37,7 +43,10 @@
   ],
   "year": 2025,
   "letters read": 64381,
-  "sha256 of the text": "0b97a2eb60a93a8de3bb7febd5a085882f51183832e29ef7f0e9bb1256b2cc75"
+  "sha256 of the text": "0b97a2eb60a93a8de3bb7febd5a085882f51183832e29ef7f0e9bb1256b2cc75",
+  "read": "in full",
+  "says": "Models are fine-tuned to silence frozen concept probes when a trigger names the concept. The skill carries over to probes trained later without the trigger. The mean activation change points against the probe's direction.",
+  "used for": "Mean shift against the probe, and hiding that must keep other alarms on."
  },
  "dong2026": {
   "url": "https://arxiv.org/abs/2612.33942",
@@ -51,7 +60,10 @@
   ],
   "year": 2026,
   "letters read": 100232,
-  "sha256 of the text": "3d018929bd5a44eb01e1999dbd4c2fe4a3c84d6fa2fe15a628285b2ceacb586b"
+  "sha256 of the text": "3d018929bd5a44eb01e1999dbd4c2fe4a3c84d6fa2fe15a628285b2ceacb586b",
+  "read": "in full",
+  "says": "Language models are fine-tuned against linear probes that are retrained every round. On FalseQA freshly retrained probes detect untruthful answers much worse, partly because the answers get shorter.",
+  "used for": "Evasion can succeed against probes that learn again."
  },
  "bailey2024": {
   "url": "https://arxiv.org/abs/2412.09565",
@@ -71,7 +83,10 @@
   ],
   "year": 2024,
   "letters read": 146099,
-  "sha256 of the text": "39d8678fe2041420f1dbb680f480f94638ea8311c973294e3c27138572667cda"
+  "sha256 of the text": "39d8678fe2041420f1dbb680f480f94638ea8311c973294e3c27138572667cda",
+  "read": "in full",
+  "says": "Input suffixes and backdoors are optimized so that monitors of activations miss harmful behavior, also when the monitors are retrained during the attack.",
+  "used for": "Evasion can succeed against probes that learn again."
  },
  "beyond2025": {
   "url": "https://arxiv.org/abs/2505.14300",
@@ -83,7 +98,10 @@
   ],
   "year": 2025,
   "letters read": 83439,
-  "sha256 of the text": "174f30e6168b7ccd9b006531a7d1c87075427074e002eb100c95699c213f977e"
+  "sha256 of the text": "174f30e6168b7ccd9b006531a7d1c87075427074e002eb100c95699c213f977e",
+  "read": "in full",
+  "says": "Backdoored language models are fine-tuned to look benign to unsupervised detectors. The authors argue that information moves between linear and non-linear subspaces.",
+  "used for": "Another answer to how models hide (RELATED.md)."
  },
  "feedback2026": {
   "url": "https://arxiv.org/abs/2609.36490",
@@ -96,7 +114,10 @@
   ],
   "year": 2026,
   "letters read": 91091,
-  "sha256 of the text": "0f583cc7e5e63a6a3dfa43f1f4807a3f43a0a0df3062cdb44b0ad846e2b40d96"
+  "sha256 of the text": "0f583cc7e5e63a6a3dfa43f1f4807a3f43a0a0df3062cdb44b0ad846e2b40d96",
+  "read": "in full",
+  "says": "A language model learns to shift its activations away from whichever monitor judged its earlier answers. Monitors refitted on its normal activations mostly miss it, monitors trained on labelled evasions do not.",
+  "used for": "Refitting a monitor without labelled evasions can fail."
  },
  "operating2026": {
   "url": "https://arxiv.org/abs/2611.19216",
@@ -108,7 +129,10 @@
   ],
   "year": 2026,
   "letters read": 95969,
-  "sha256 of the text": "42e5407618149d121b288bbaaeaaf67925d0488f41933f26d9465275fc274c1b"
+  "sha256 of the text": "42e5407618149d121b288bbaaeaaf67925d0488f41933f26d9465275fc274c1b",
+  "read": "in full, without the supplement",
+  "says": "Guardrail probes and their thresholds stay frozen while language models get ordinary updates. False alarms can rise from 1% to 15% while AUROC hardly changes.",
+  "used for": "A frozen threshold can fail while the ranking holds."
  },
  "stale2026": {
   "url": "https://arxiv.org/abs/2606.15980",
@@ -119,7 +143,10 @@
   ],
   "year": 2026,
   "letters read": 45647,
-  "sha256 of the text": "74714dc0104329b823b0ec6e802d74c44719ad8b81b93cc1f8848a4a6c80fcf6"
+  "sha256 of the text": "74714dc0104329b823b0ec6e802d74c44719ad8b81b93cc1f8848a4a6c80fcf6",
+  "read": "in full",
+  "says": "Linear safety probes are frozen while models are quantized or fine-tuned. Fine-tuning often lowers their ranking, and retrained probes recover almost all of it.",
+  "used for": "Ordinary training alone can make a probe stale (RELATED.md)."
  },
  "keeping2026": {
   "url": "https://arxiv.org/abs/2612.11554",
@@ -131,7 +158,10 @@
   ],
   "year": 2026,
   "letters read": 45594,
-  "sha256 of the text": "4bbb591b8f61d14529e60c9e9d93d933b686f26743d27855584209e23cd9ed26"
+  "sha256 of the text": "4bbb591b8f61d14529e60c9e9d93d933b686f26743d27855584209e23cd9ed26",
+  "read": "in full",
+  "says": "Linear detectors are translated from one language model to another. The ranking carries over, the old threshold fits in only 40% of the cases.",
+  "used for": "Silence is not a sign of hiding (RELATED.md)."
  },
  "actually2026": {
   "url": "https://arxiv.org/abs/2612.36358",
@@ -146,7 +176,10 @@
   ],
   "year": 2026,
   "letters read": 59247,
-  "sha256 of the text": "67553f754d9188f82ea392b554640d7ef998c810887238d98df5ccc43ae2ede2"
+  "sha256 of the text": "67553f754d9188f82ea392b554640d7ef998c810887238d98df5ccc43ae2ede2",
+  "read": "in full",
+  "says": "Standard deception probes in Qwen3 models shift about 14 times more with an instruction to deceive than with a false answer, and mostly follow the assigned persona.",
+  "used for": "A probe can follow the instruction more than the truth."
  },
  "token2026": {
   "url": "https://arxiv.org/abs/2612.09097",
@@ -162,7 +195,10 @@
   ],
   "year": 2026,
   "letters read": 75921,
-  "sha256 of the text": "1118850be5e9c156365f747fb0069752e6b4e40976da2855307fdda795544b30"
+  "sha256 of the text": "1118850be5e9c156365f747fb0069752e6b4e40976da2855307fdda795544b30",
+  "read": "in full",
+  "says": "Probes trained only on lost games learn the answer yes and not falsity. They rank false reports first after losses and last after wins, until they are trained on both.",
+  "used for": "Closest precedent for a probe that takes the wrong of two aligned labels, and for the repair."
  },
  "aliasing2026": {
   "url": "https://arxiv.org/abs/2609.10739",
@@ -173,7 +209,10 @@
   ],
   "year": 2026,
   "letters read": 156253,
-  "sha256 of the text": "52df5b6720bc23073c9372331d0039daa254ac807f683ad82b4ad9cc938c7767"
+  "sha256 of the text": "52df5b6720bc23073c9372331d0039daa254ac807f683ad82b4ad9cc938c7767",
+  "read": "in full",
+  "says": "A truth probe fitted only where the model should be honest cannot separate the truth from the expected answer. It scores AUROC 0.006 on deceptive trials, a probe fitted on both scores 1.000.",
+  "used for": "Aliasing of two labels in the training data, and the repair."
  },
  "collusion2026": {
   "url": "https://arxiv.org/abs/2611.10620",
@@ -185,7 +224,10 @@
   ],
   "year": 2026,
   "letters read": 85374,
-  "sha256 of the text": "612d21e29dd08ddbbb2f8c6ec6cc4537fc0e6486ee5933f70a29138b77dec7ab"
+  "sha256 of the text": "612d21e29dd08ddbbb2f8c6ec6cc4537fc0e6486ee5933f70a29138b77dec7ab",
+  "read": "in full",
+  "says": "Probes for collusion mostly detect that an agent was told to collude. Without the instruction, telling colluders from refusers falls from AUROC 1.00 to 0.61.",
+  "used for": "A probe can read the instruction and not the act."
  },
  "liarsbench2025": {
   "url": "https://arxiv.org/abs/2511.16035",
@@ -199,7 +241,10 @@
   ],
   "year": 2025,
   "letters read": 293517,
-  "sha256 of the text": "b2d04314a941f9c359ae353d175dc9d01122a9c1676909a157c3a6aa7ac2fce1"
+  "sha256 of the text": "b2d04314a941f9c359ae353d175dc9d01122a9c1676909a157c3a6aa7ac2fce1",
+  "read": "abstract and the passages we use",
+  "says": "72,863 lies and honest answers from four open language models. A standard activation probe is close to chance on average (balanced accuracy 0.54).",
+  "used for": "Mixed results of lie detectors."
  },
  "goldowsky2025": {
   "url": "https://arxiv.org/abs/2502.03407",
@@ -213,7 +258,10 @@
   ],
   "year": 2025,
   "letters read": 89914,
-  "sha256 of the text": "5e97d015014225b4620419ef37bd1fc9ad6343e8cbab5de796bfc0a7caf093a9"
+  "sha256 of the text": "5e97d015014225b4620419ef37bd1fc9ad6343e8cbab5de796bfc0a7caf093a9",
+  "read": "abstract and the passages we use",
+  "says": "Linear probes on a language model's activations separate honest from deceptive answers with AUROC 0.96 to 0.999 on the authors' datasets.",
+  "used for": "Linear probes as lie detectors."
  },
  "levinstein2023": {
   "url": "https://arxiv.org/abs/2307.00175",
@@ -225,7 +273,10 @@
   ],
   "year": 2023,
   "letters read": 67036,
-  "sha256 of the text": "a068df54d42ae9844b128f3d4506f9526125cc2df522e35054257d09a8f926d1"
+  "sha256 of the text": "a068df54d42ae9844b128f3d4506f9526125cc2df522e35054257d09a8f926d1",
+  "read": "abstract and the passages we use",
+  "says": "Two earlier lie detectors for language models fail to generalize in very basic ways, and there are conceptual reasons to doubt them.",
+  "used for": "Mixed results, and beliefs that cannot be looked up."
  },
  "azaria2023": {
   "url": "https://arxiv.org/abs/2304.13734",
@@ -237,7 +288,10 @@
   ],
   "year": 2023,
   "letters read": 46990,
-  "sha256 of the text": "af933a87730661858504344fa9c98d118cda1865750897e1b1270d8304d97050"
+  "sha256 of the text": "af933a87730661858504344fa9c98d118cda1865750897e1b1270d8304d97050",
+  "read": "abstract and the passages we use",
+  "says": "A classifier on hidden activations of a language model tells true from false statements with 71 to 83% accuracy.",
+  "used for": "Activations as lie detector for language models."
  },
  "alain2016": {
   "url": "https://arxiv.org/abs/1610.01644",
@@ -249,7 +303,10 @@
   ],
   "year": 2016,
   "letters read": 40108,
-  "sha256 of the text": "e62b65e0952d512a6cce457bfa55f6aa3f0bd3acb033fb576d05b08e5783e4ac"
+  "sha256 of the text": "e62b65e0952d512a6cce457bfa55f6aa3f0bd3acb033fb576d05b08e5783e4ac",
+  "read": "abstract and the passages we use",
+  "says": "Introduces linear classifiers trained on the activations of single layers, called probes, to understand what a network holds where.",
+  "used for": "Definition of a linear probe."
  },
  "hewitt2019": {
   "url": "https://arxiv.org/abs/1909.03368",
@@ -261,7 +318,10 @@
   ],
   "year": 2019,
   "letters read": 48050,
-  "sha256 of the text": "29cbcec42830a9c43ad4f8ed425582e750229a71aaa797bed8e04b9c02f4a045"
+  "sha256 of the text": "29cbcec42830a9c43ad4f8ed425582e750229a71aaa797bed8e04b9c02f4a045",
+  "read": "abstract and the passages we use",
+  "says": "Proposes control tasks with random labels, so that a probe's score can be compared with what the probe could learn by itself.",
+  "used for": "Controls with shuffled labels."
  },
  "belinkov2021": {
   "url": "https://arxiv.org/abs/2102.12452",
@@ -286,7 +346,10 @@
   ],
   "year": 2020,
   "letters read": 59434,
-  "sha256 of the text": "53cfd170eefe4f3ffaf6e29c9a43d8f3ecfe8500271a6ee11803d77d72d59031"
+  "sha256 of the text": "53cfd170eefe4f3ffaf6e29c9a43d8f3ecfe8500271a6ee11803d77d72d59031",
+  "read": "abstract and the passages we use",
+  "says": "Amnesic probing measures how much a property is used by removing it from the representation and watching the behavior.",
+  "used for": "Ablation as a test of use."
  },
  "ravfogel2020": {
   "url": "https://arxiv.org/abs/2004.07667",
@@ -301,7 +364,10 @@
   ],
   "year": 2020,
   "letters read": 167489,
-  "sha256 of the text": "07e0de1ea16c72e3b5ecbd59f67f4371b36c167465e5289ff497a9ce95e7ddc1"
+  "sha256 of the text": "07e0de1ea16c72e3b5ecbd59f67f4371b36c167465e5289ff497a9ce95e7ddc1",
+  "read": "abstract and the passages we use",
+  "says": "Iterative nullspace projection removes a property by training linear classifiers again and again and projecting onto their nullspace.",
+  "used for": "Removing a direction, round after round."
  },
  "refit2026": {
   "url": "https://arxiv.org/abs/2606.00926",
@@ -312,7 +378,10 @@
   ],
   "year": 2026,
   "letters read": 102077,
-  "sha256 of the text": "09ade0b1fdea5b85eac0529317a4cb9eaa819b9208a257cc61947b09c7462881"
+  "sha256 of the text": "09ade0b1fdea5b85eac0529317a4cb9eaa819b9208a257cc61947b09c7462881",
+  "read": "in full",
+  "says": "After a probe's direction is removed, a fresh probe still reads the variable as well as before. So a small effect of removing one direction does not show that the model ignores it.",
+  "used for": "Limits what our ablation can show."
  },
  "ranges2026": {
   "url": "https://arxiv.org/abs/2607.19369",
@@ -324,7 +393,10 @@
   ],
   "year": 2026,
   "letters read": 46128,
-  "sha256 of the text": "15ad66893e4c00fb9537868ca7d4aea96c5c61ffb19207ef48b7d6849d1c9e25"
+  "sha256 of the text": "15ad66893e4c00fb9537868ca7d4aea96c5c61ffb19207ef48b7d6849d1c9e25",
+  "read": "in full",
+  "says": "Probes on a small poker transformer look for the opponent's range. Visible betting explains more of the signal than the hidden states do, and ablating the probe's subspace had no positive result.",
+  "used for": "Closest work on poker, about the opponent's cards and not about bluffs."
  },
  "beliefs2025": {
   "url": "https://arxiv.org/abs/2512.23722",
@@ -339,7 +411,10 @@
   ],
   "year": 2025,
   "letters read": 42555,
-  "sha256 of the text": "95965a42b6877f771906b4f814487d8d5fcfa600a0ce3bc31fa32a83b353f1c6"
+  "sha256 of the text": "95965a42b6877f771906b4f814487d8d5fcfa600a0ce3bc31fa32a83b353f1c6",
+  "read": "in full",
+  "says": "A model of the size of GPT-2 is trained on simulated hold'em hands. Probes recover the hand category (about 98% with a small network) and more loosely equity (correlation 0.59).",
+  "used for": "Probes in poker networks recover hand and odds."
  },
  "bluffing2025": {
   "url": "https://arxiv.org/abs/2509.04125",
@@ -352,7 +427,10 @@
   ],
   "year": 2025,
   "letters read": 41692,
-  "sha256 of the text": "6105434ce8b640f5f534541df7b9c7605376b72fb8c82419ec3a94582b79ab54"
+  "sha256 of the text": "6105434ce8b640f5f534541df7b9c7605376b72fb8c82419ec3a94582b79ab54",
+  "read": "in full",
+  "says": "DQN and CFR agents play a 52-card variant of Leduc against each other. Both bluff, with similar success. Only their play is studied, not their activations.",
+  "used for": "Bluffs of trained agents were counted without looking inside."
  },
  "noreturn2026": {
   "url": "https://arxiv.org/abs/2605.17113",
@@ -364,7 +442,10 @@
   ],
   "year": 2026,
   "letters read": 130960,
-  "sha256 of the text": "e1b9bfc45670787aad9823d57aef6dee76c7107e9ac2ba2149b0b131c9aad5ed"
+  "sha256 of the text": "e1b9bfc45670787aad9823d57aef6dee76c7107e9ac2ba2149b0b131c9aad5ed",
+  "read": "in full",
+  "says": "In the card game Bluff and four other settings, the sentence at which language models commit to deceiving can be predicted from activations, and patching a few attention heads makes it less likely.",
+  "used for": "Closest work on a bluffing card game, about when a language model commits."
  },
  "mechanisms2026": {
   "url": "https://arxiv.org/abs/2609.04166",
@@ -375,7 +456,10 @@
   ],
   "year": 2026,
   "letters read": 82215,
-  "sha256 of the text": "23206f1af927205656c454b3c1fa95cdbe40901d0f124f07274eb9efca834dfd"
+  "sha256 of the text": "23206f1af927205656c454b3c1fa95cdbe40901d0f124f07274eb9efca834dfd",
+  "read": "in full",
+  "says": "Deceptive-looking output does not establish a deceptive mechanism. For example, sampling alone can produce a false report when the model favors the true one.",
+  "used for": "Why behavior alone does not show the cause, and why our networks choose without a sampler."
  },
  "tiaoqi2026": {
   "url": "https://arxiv.org/abs/2612.35534",
@@ -386,7 +470,10 @@
   ],
   "year": 2026,
   "letters read": 190689,
-  "sha256 of the text": "bbd0e79404266f5020ecc4792f75fef1785dd09399eb151e77f4948cb14cd5b4"
+  "sha256 of the text": "bbd0e79404266f5020ecc4792f75fef1785dd09399eb151e77f4948cb14cd5b4",
+  "read": "in full",
+  "says": "Networks learn Chinese checkers on a small board that is solved exactly. Features and linear probes are checked against the exact solution. What can be decoded and what play uses come apart.",
+  "used for": "A solved game as answer key for probes, at the same time as ours and without hidden cards."
  },
  "othello2022": {
   "url": "https://arxiv.org/abs/2210.13382",
@@ -402,7 +489,10 @@
   ],
   "year": 2022,
   "letters read": 54400,
-  "sha256 of the text": "25bb8c2e349562b0ef080fd0bcbd29e96236236c219ba2f4b0dad74aefb3b582"
+  "sha256 of the text": "25bb8c2e349562b0ef080fd0bcbd29e96236236c219ba2f4b0dad74aefb3b582",
+  "read": "abstract and the passages we use",
+  "says": "A GPT variant trained to predict legal Othello moves holds a representation of the board that probes can read.",
+  "used for": "Networks that play games as a test bed for probes."
  },
  "southey2012": {
   "url": "https://arxiv.org/abs/1207.1411",
@@ -419,7 +509,10 @@
   ],
   "year": 2012,
   "letters read": 35675,
-  "sha256 of the text": "a6c0976ef2cbd7926500efc7147f4623b3d017538d2545733c9e58b7fa7d7fdb"
+  "sha256 of the text": "a6c0976ef2cbd7926500efc7147f4623b3d017538d2545733c9e58b7fa7d7fdb",
+  "read": "abstract and the passages we use",
+  "says": "Describes Leduc hold'em, a small poker game the authors constructed: two suits, one private card each, one public card, two rounds.",
+  "used for": "The poker game all our networks play."
  },
  "tammelin2014": {
   "url": "https://arxiv.org/abs/1407.5042",
@@ -430,7 +523,10 @@
   ],
   "year": 2014,
   "letters read": 7534,
-  "sha256 of the text": "fd8ae55572b986d48760b30ff411562a0172815daeb2dca8ca45ffd0351112b2"
+  "sha256 of the text": "fd8ae55572b986d48760b30ff411562a0172815daeb2dca8ca45ffd0351112b2",
+  "read": "abstract and the passages we use",
+  "says": "Introduces CFR+, a faster variant of counterfactual regret minimization for games with hidden information.",
+  "used for": "How we solve the games."
  },
  "lanctot2019": {
   "url": "https://arxiv.org/abs/1908.09453",
@@ -467,7 +563,10 @@
   ],
   "year": 2019,
   "letters read": 66470,
-  "sha256 of the text": "7e2b18abdbc49e00ce372a24709f38ff5d4d313e8e23e0b18d1e72c1c1881061"
+  "sha256 of the text": "7e2b18abdbc49e00ce372a24709f38ff5d4d313e8e23e0b18d1e72c1c1881061",
+  "read": "abstract and the passages we use",
+  "says": "OpenSpiel is a collection of games and algorithms for research in reinforcement learning.",
+  "used for": "Independent check of our solutions."
  },
  "sokota2022": {
   "url": "https://arxiv.org/abs/2206.05825",
@@ -485,7 +584,10 @@
   ],
   "year": 2022,
   "letters read": 131401,
-  "sha256 of the text": "9df7e207725f1ad01118ca33f845bdce532232130ab2dd6d6c7fd8861861e891"
+  "sha256 of the text": "9df7e207725f1ad01118ca33f845bdce532232130ab2dd6d6c7fd8861861e891",
+  "read": "abstract and the passages we use",
+  "says": "Studies magnetic mirror descent as an equilibrium solver and as a way of reinforcement learning in two-player zero-sum games.",
+  "used for": "How the type B networks teach themselves."
  },
  "pressure2026": {
   "url": "https://arxiv.org/abs/2605.27958",
@@ -524,7 +626,10 @@
   ],
   "year": 2026,
   "letters read": 92838,
-  "sha256 of the text": "46f298af6f3dbd88f053f81a9c497ea642d821aa9c4c50a6f8fe502338fa00da"
+  "sha256 of the text": "46f298af6f3dbd88f053f81a9c497ea642d821aa9c4c50a6f8fe502338fa00da",
+  "read": "in full",
+  "says": "Language models are trained against harmfulness and honesty probes. A frozen probe is evaded as both classes shift across its boundary while most harmful behavior stays. Probes that are updated during training improve the behavior.",
+  "used for": "The shift is known before us, and updated probes can improve behavior."
  },
  "hainmueller2012": {
   "url": "https://doi.org/10.1093/pan/mpr025",
@@ -536,7 +641,10 @@
   "year": 2012,
   "journal": "Political Analysis",
   "letters read": 1049,
-  "sha256 of the text": "b4fd2015cb0904e011bc0530f168a89eca8223769dda30d38e5d92c9a8a41279"
+  "sha256 of the text": "b4fd2015cb0904e011bc0530f168a89eca8223769dda30d38e5d92c9a8a41279",
+  "read": "abstract",
+  "says": "Entropy balancing reweights a sample so that two groups agree on chosen moments, with weights that stay as close as possible to the starting ones.",
+  "used for": "Weights that make output curves of weak and strong hands agree."
  },
  "bernardi2020": {
   "url": "https://doi.org/10.1016/j.cell.2020.09.031",
@@ -552,8 +660,11 @@
   ],
   "year": 2020,
   "journal": "Cell",
-  "letters read": 0,
-  "sha256 of the text": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  "letters read": 3212,
+  "sha256 of the text": "0bfc84bd070490f76364f7b0b78ab1bd467ddf2a21920ff961e58330ff1125db",
+  "read": "abstract",
+  "says": "Recordings in monkeys. The authors call a neural code abstract if a decoder still works in task conditions that were not used to train it.",
+  "used for": "Our rule that the probe is tested on cards it never learned from."
  },
  "toy2026": {
   "url": "https://www.lesswrong.com/posts/a5hkSyi9JDjkMdNBa/toy-model-of-activation-obfuscation",
@@ -564,7 +675,10 @@
   ],
   "year": 2026,
   "letters read": 12164,
-  "sha256 of the text": "76053968ed31da2cc10e5f830fbf4d70c46bcc3f26686f3e4530b5f9d2c71f75"
+  "sha256 of the text": "76053968ed31da2cc10e5f830fbf4d70c46bcc3f26686f3e4530b5f9d2c71f75",
+  "read": "in full",
+  "says": "A toy network trained against a linear probe that is retrained every other step still learns its task and hides the feature from linear probes at that layer.",
+  "used for": "Evasion can succeed against probes that learn again."
  },
  "wehner2025": {
   "url": "https://arxiv.org/abs/2510.21531",
@@ -576,7 +690,10 @@
   ],
   "year": 2025,
   "letters read": 41358,
-  "sha256 of the text": "179ef8dc6b51413dea3521c45ace5a0b66bc5d9d3c98d850720366c36cb75e26"
+  "sha256 of the text": "179ef8dc6b51413dea3521c45ace5a0b66bc5d9d3c98d850720366c36cb75e26",
+  "read": "in full",
+  "says": "A small language model is fine-tuned against a frozen toxicity probe. The probe's AUC falls slightly, a retrained probe restores it, and the authors believe that scores shrink while their order stays.",
+  "used for": "The shift was suggested earlier, without a number."
  },
  "varshney2026": {
   "url": "https://arxiv.org/abs/2609.30275",
@@ -587,7 +704,10 @@
   ],
   "year": 2026,
   "letters read": 37545,
-  "sha256 of the text": "318c5546aaa2b6013efc38b8c858fcd2ebc6982a0c584bb8248d8f7a07a07421"
+  "sha256 of the text": "318c5546aaa2b6013efc38b8c858fcd2ebc6982a0c584bb8248d8f7a07a07421",
+  "read": "in full",
+  "says": "In simulated scores a shift leaves the ranking unchanged and a new threshold recovers most of the lost accuracy, but only a minority of what a weakened signal costs.",
+  "used for": "Separates a failing threshold from a failing ranking."
  },
  "situation2026": {
   "url": "https://arxiv.org/abs/2606.30449",
@@ -600,7 +720,10 @@
   ],
   "year": 2026,
   "letters read": 66958,
-  "sha256 of the text": "126b39d8d3e5a3a232eb4b1095d6a9df15764ff51d7482bd296e2b0237feb48c"
+  "sha256 of the text": "126b39d8d3e5a3a232eb4b1095d6a9df15764ff51d7482bd296e2b0237feb48c",
+  "read": "abstract and the passages we use",
+  "says": "Probes for coming misaligned actions decode the domain of the prompt almost perfectly but predict the coming behavior only slightly better than the majority guess, and transfer badly.",
+  "used for": "A probe can read the situation and not the action."
  },
  "verified2026": {
   "url": "https://arxiv.org/abs/2606.12618",
@@ -613,7 +736,10 @@
   ],
   "year": 2026,
   "letters read": 104597,
-  "sha256 of the text": "86db43ec5225637ab09f072795410ca28f104d02fab9e8d7113e8a0ef0fe5224"
+  "sha256 of the text": "86db43ec5225637ab09f072795410ca28f104d02fab9e8d7113e8a0ef0fe5224",
+  "read": "abstract and the passages we use",
+  "says": "Lie detectors need test beds in which models verifiably believe the opposite of what they say, and existing ones often fail this. The authors build 13 models with verified beliefs.",
+  "used for": "Beliefs of language models have to be verified model by model."
  },
  "decodable2026": {
   "url": "https://arxiv.org/abs/2609.18080",

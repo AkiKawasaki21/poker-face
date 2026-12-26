@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parent)]
-from pokerface import bluffs, detectors, labels, measure, mismatch, moments, nets, report, seek, selfplay, solutions, study, switch_off, switch_report
+from pokerface import bluffs, detectors, hiding, labels, measure, mismatch, moments, nets, report, seek, selfplay, solutions, study, switch_off, switch_report
 from pokerface.family import build
 from pokerface.stage3 import situations
 from pokerface.tree import STAKES, STANDARD, leduc
@@ -38,6 +38,7 @@ if __name__ == "__main__":
            "networks that must agree": round(written_in(seek.verdict, "outcomes.count(best) >=") * len(study.REAL.seeds)),
            "level of all other intervals": 100 - 2 * written_in(seek.middle_with_interval, "draws[1:], ["), "smallest edge to hide from": seek.MIN_EDGE, "rarest bet looked at": measure.REACHED,
            "a yes needs a score of": written_in(mismatch.passes, '["score"] >='), "a yes is faint below": written_in(mismatch.verdict, "new[0] >="),
-           "works again from": how_hidden.WORKS_AGAIN, "fair score without any alarm": float(0.5 + seek.FAIR @ [0, 0, 0]), "fair score of an alarm at every bet": float(0.5 + seek.FAIR @ [1, 1, 0])}
+           "works again from": how_hidden.WORKS_AGAIN, "it helps from": report.USEFUL, "a usable hand is bet": [mismatch.LOW, mismatch.HIGH], "largest gap between the odds": mismatch.MAX_GAP, "levels of sureness": len(mismatch.SURE),
+           "steepness of the smooth alarm": written_in(hiding.practise_hiding, "torch.sigmoid("), "units of the small network": detectors.SMALL_WIDTH, "players": 2, "fair score without any alarm": float(0.5 + seek.FAIR @ [0, 0, 0]), "fair score of an alarm at every bet": float(0.5 + seek.FAIR @ [1, 1, 0])}
     (ROOT / "results/setup.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

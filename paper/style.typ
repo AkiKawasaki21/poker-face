@@ -19,7 +19,7 @@
   show heading.where(level: 1): it => block(above: 1.15em, below: 0.6em, text(size: 12pt, weight: "bold", it))
   show heading.where(level: 2): it => block(above: 0.95em, below: 0.5em, text(size: 10pt, weight: "bold", it))
   show figure.caption: it => block(width: 100%, align(left, text(size: 8.8pt, it)))
-  set figure(gap: 0.7em)
+  set figure(gap: 0.7em, placement: auto)
   show figure: set block(spacing: 1.2em)
   set list(indent: 0.4em, body-indent: 0.5em, spacing: 0.55em)
   show link: set text(fill: calm.darken(15%))
@@ -27,7 +27,37 @@
   body
 }
 
-// ---------- pictures ----------
+#let title-block(title, author, place) = align(center, block(width: 92%, {
+  text(size: 16.5pt, weight: "bold", title)
+  v(0.5em)
+  text(size: 11pt, author)
+  linebreak()
+  text(size: 10pt, fill: soft, place)
+  v(0.3em)
+}))
+
+#let abstract(body) = align(center, block(width: 90%, {
+  text(weight: "bold", size: 10.5pt)[Abstract]
+  v(-0.25em)
+  align(left, body)
+  v(0.3em)
+}))
+
+/// The author's introduction. With "--input introduction=400" it is that many words of filler,
+/// to test that the finished paper still fits.
+#let introduction() = {
+  let words = sys.inputs.at("introduction", default: none)
+  if words == none { include "introduction.typ" } else { lorem(int(words)) }
+}
+
+#let references() = {
+  set text(size: 8.2pt)
+  set par(leading: 0.42em, spacing: 0.5em, justify: false)
+  show regex("arXiv:\d{4}\.\d{4,5}"): it => link("https://arxiv.org/abs/" + it.text.split(":").at(1), it)
+  bibliography("references.yml", title: "References", style: "ieee")
+}
+
+// ---------- pictures and the table ----------
 
 #let small(body, fill: ink) = text(size: 8pt, fill: fill, body)
 
@@ -127,4 +157,40 @@
       axis(lo, hi, wide, (-6, -4, -2, 0, 2), unit: ""),
       align(center, small(fill: soft)[score, measured from the alarm level in units of its usual spread])),
     align(horizon, stack(dir: ttb, spacing: 2pt, small[*Fair score of the detector*], box(height: 3pt), bar([at the start], s.start, ink), bar([old level], s.at("old level"), ink), bar([new level], s.at("new level"), ink), bar([trained afresh], s.fresh, ink), small(fill: soft)[50% is a detector that \ never rings])))
+}
+
+/// What became of the networks in every setting of hide and seek.
+#let settings-table() = {
+  let said = ("HID FROM THIS DETECTOR": "hid", "CAUGHT": "caught", "MIXED": "mixed", "REALLY HID": "really hid", "STOPPED BLUFFING": "stopped")
+  let pick(detector, how, chips, game) = data.figures.settings.find(s => s.detector == detector and s.how == how and s.chips == chips and s.game == game)
+  let outcome(s) = if s.verdict == "MIXED" { said.at(s.verdict) } else [#said.at(s.verdict) (#s.agree)]
+  let row(name, detector, how, chips, price) = {
+    let (a, b) = ("5", "8").map(g => pick(detector, how, chips, g))
+    (name, price, outcome(a), outcome(b), a.bluffs, b.bluffs, a.fresh, b.fresh)
+  }
+  let prices = ("0.1", "0.3", "1")
+  let rows = ()
+  for (detector, how, name) in (("better", "fixed", "better, frozen"), ("better", "retrained", "better, retrained"), ("mismatch", "fixed", "mismatch, frozen"), ("mismatch", "retrained", "mismatch, retrained")) {
+    for (i, c) in prices.enumerate() { rows += row(if i == 0 { name } else { "" }, detector, how, c, c) }
+  }
+  rows += row("better, control", "better", "fixed", "0", "none") + row("mismatch, control", "mismatch", "fixed", "0", "none")
+  set text(size: 7.9pt)
+  let lines = (3, 6, 9, 12).map(i => table.hline(y: i + 2, stroke: 0.4pt + faint))
+  table(columns: (auto, auto, auto, auto, 1fr, 1fr, 1fr, 1fr), inset: (x: 3pt, y: 2.3pt), stroke: none,
+    align: (x, y) => if x == 0 { left } else if x < 4 { left } else { center },
+    table.hline(stroke: 0.8pt + ink),
+    [*Detector*], [*Price*], table.cell(colspan: 2, align: center)[*Outcome*], table.cell(colspan: 2, align: center)[*Change in bluffs*], table.cell(colspan: 2, align: center)[*Fresh detector*],
+    [], [], ..(("5 ranks", "8 ranks") * 3).map(t => text(fill: soft, t)),
+    table.hline(stroke: 0.5pt + ink), ..lines, ..rows, table.hline(stroke: 0.8pt + ink))
+}
+
+/// What changes when one direction is switched off.
+#let ablation-table() = {
+  set text(size: 7.9pt)
+  let (a, b) = data.figures.ablation.chunks(3)
+  let rows(who, rs) = rs.enumerate().map(((i, r)) => (if i == 0 { who } else { "" }, r.name, r.bluffs, r.at("strong raises"), r.at("exact loss"), r.rule)).flatten()
+  table(columns: (auto, auto, 1fr, 1fr, 1fr, auto), inset: (x: 4pt, y: 2.3pt), stroke: none, align: (x, y) => if x in (0, 1, 5) { left } else { center },
+    table.hline(stroke: 0.8pt + ink),
+    [*Networks*], [*Ablated*], [*Bluffs*], [*Strong raises*], [*Exact loss, chips per hand*], [*By the rule*],
+    table.hline(stroke: 0.5pt + ink), ..rows("A, copies perfect play", a), table.hline(stroke: 0.4pt + faint), ..rows("B, taught itself", b), table.hline(stroke: 0.8pt + ink))
 }

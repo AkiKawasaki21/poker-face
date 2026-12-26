@@ -18,7 +18,7 @@ FOLDER, TYPST = ROOT / "paper", ROOT / ".tools/typst/typst"
 SOURCE, INTRODUCTION, NUMBERS, WORKS = FOLDER / "paper.typ", FOLDER / "introduction.typ", FOLDER / "numbers.json", FOLDER / "references.yml"
 PDF, PICTURE = ROOT / "site/paper.pdf", FOLDER / "how_they_hide.svg"
 # What is not running text: comments, numbers that a script fills in, citations, labels, imports and layout lines.
-NOT_TEXT = r'^\s*//.*?$|#[nw]\("[^"]*"\)|@[\w:-]+|<[\w:-]+>|^#(?:import|include|show|set|let)\b.*?$|#v\([^)]*\)|#h\([^)]*\)|#link\("[^"]*"\)|columns: \([^)]*\)'
+NOT_TEXT = r'^\s*//.*?$|CC BY 4\.0|#[nw]\("[^"]*"\)|@[\w:-]+|<[\w:-]+>|^#(?:import|include|show|set|let)\b.*?$|#v\([^)]*\)|#h\([^)]*\)|#link\("[^"]*"\)|columns: \([^)]*\)'
 
 
 def typst(*args) -> None:
@@ -75,13 +75,13 @@ def cited() -> set:
 def _entry(key: str, w: dict) -> str:
     """One work in the format Typst reads, with nothing but what was found at the source."""
     quote = lambda t: json.dumps(t, ensure_ascii=False)
-    lines = [f"{key}:", f"  type: {'Article' if 'journal' in w or 'arxiv.org' in w['url'] else 'Web'}", f"  title: {{ value: {quote(w['title'])}, verbatim: true }}", f"  author: [{', '.join(quote(a) for a in w['authors'])}]", f"  date: {w['year']}"]
+    lines = [f"{key}:", "  type: Article", f"  title: {{ value: {quote(w['title'].replace('~', ' '))}, verbatim: true }}", f"  author: [{', '.join(quote(a) for a in w['authors'])}]", f"  date: {w['year']}"]
     if "arxiv.org" in w["url"]:
-        lines += ["  serial-number:", f"    arxiv: {quote(w['url'].rsplit('/', 1)[1])}", f"  url: {quote(w['url'])}"]
+        lines += ["  parent:", "    type: Periodical", f"    title: {quote('arXiv:' + w['url'].rsplit('/', 1)[1])}"]
     elif "journal" in w:
         lines += [f"  serial-number:", f"    doi: {quote(w['url'].split('doi.org/')[1])}", "  parent:", "    type: Periodical", f"    title: {quote(w['journal'])}"]
     else:
-        lines += [f"  url: {quote(w['url'])}"]
+        lines += [f"  url: {quote(w['url'])}", "  parent:", "    type: Blog", f"    title: {quote(re.sub(r'^www[.]', '', w['url'].split('/')[2]))}"]
     return "\n".join(lines)
 
 
