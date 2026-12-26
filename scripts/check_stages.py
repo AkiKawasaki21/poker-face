@@ -308,6 +308,9 @@ def tidy():
     check("everything committed", run("git", "status", "--porcelain") == "")
     check("everything pushed", run("git", "rev-parse", "HEAD") == run("git", "rev-parse", "@{u}"))
     check("no co-author lines", "co-authored-by" not in run("git", "log", "--format=%B").lower())
+    if "<!-- findings" in (ROOT / "README.md").read_text():
+        told = subprocess.run([sys.executable, "scripts/22_findings.py", "--check"], cwd=ROOT, capture_output=True, text=True)
+        check("the findings in README.md come from the result files", told.returncode == 0, told.stderr.strip())
     tests = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
     check("all tests pass", tests.returncode == 0, tests.stdout.strip().splitlines()[-1])
 
