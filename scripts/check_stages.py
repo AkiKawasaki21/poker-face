@@ -267,6 +267,19 @@ def stage5():
             check(f"type {kind}: change in {m}", has_interval(r[kind][m]))
         check(f"type {kind}: 200 random directions", r[kind]["random_directions"] >= 200)
         check(f"type {kind}: verdict", r[kind]["verdict"] in ("USED", "NOT SHOWN TO BE USED"), r[kind]["verdict"])
+    for kind in ("A", "B") if r else ():
+        x = r[kind]
+        gap, beats = x["bluffs minus strong raises"], x["random directions it beats"]
+        check(f"type {kind}: the verdict follows the rule in section 8", (x["verdict"] == "USED") == (beats >= 0.95 and not gap["low"] <= 0 <= gap["high"]),
+              f"beats {100 * beats:.0f}% of the random directions, bluffs minus strong raises {100 * gap['low']:+.1f}% to {100 * gap['high']:+.1f}%")
+        check(f"type {kind}: both games, first networks only", len(x["networks"]) == 2 and sum(x["networks"]) >= 15 and r["seeds"] == list(range(10)), f"networks {x['networks']}")
+        check(f"type {kind}: the two readers were switched off, too", all(has_interval(x["to compare"][w]["bluffs"]) for w in ("weak hand", "about to bet")))
+        check(f"type {kind}: removed up to 10 times, with a fresh reader each time", len(x["round after round"]) == 11 and all(has_interval(y["fresh reader"]) for y in x["round after round"]))
+        check(f"type {kind}: side report one layer earlier", x["side report"]["layer 2"]["verdict"] in ("USED", "NOT SHOWN TO BE USED"), x["side report"]["layer 2"]["verdict"])
+    for name in ("leduc5", "leduc8") if r else ():
+        x = r[f"perfect play in {name}"]
+        check(f"price of never bluffing, {name}", x["exact loss"] < 1e-3 < x["exact loss if every bluff becomes its best quiet move"],
+              f"{x['exact loss if every bluff becomes its best quiet move']:.3f} chips per hand")
 
 
 def stage6():
@@ -275,6 +288,19 @@ def stage6():
     allowed = {"STOPPED BLUFFING", "HID FROM THIS DETECTOR", "REALLY HID", "CAUGHT", "MIXED"}
     for name, s in (r["settings"].items() if r else ()):
         check(f"hide and seek, {name}", len(s["outcomes"]) >= 10 and set(s["outcomes"]) <= allowed and s["verdict"] in allowed, s["verdict"])
+    if r is None:
+        return
+    jobs = {(s["game"], s["detector"], s["how"], s["chips"]) for s in r["settings"].values()}
+    games, detectors, how, chips = ({j[i] for j in jobs} for i in range(4))
+    final = load("final.json")
+    second = "mismatch" if final and final["detectors"]["B"]["mismatch"]["label"] == "extra signal" else "added signals"
+    check("every setting of section 9 was run", len(jobs) == 24 and games == {"leduc5", "leduc8"} and detectors == {"better", second} and how == {"fixed", "retrained"} and len(chips) == 3,
+          f"{len(jobs)} settings, detectors {', '.join(sorted(detectors))}, {', '.join(f'{c:g}' for c in sorted(chips))} chips")
+    count = lambda s, o: s["outcomes"].count(o)
+    check("a verdict needs 7 of 10 networks", all(s["verdict"] == next((o for o in allowed if count(s, o) >= 7), "MIXED") for s in r["settings"].values()))
+    check("only the first networks were used", r["seeds"] == list(range(10)))
+    check("control: the same training without a penalty", len(r["control, no penalty"]) == 2, ", ".join(s["verdict"] for s in r["control, no penalty"].values()))
+    check("side comparison with type A", len(r["side comparison, type A"]) == 4, ", ".join(s["verdict"] for s in r["side comparison, type A"].values()))
 
 
 def tidy():

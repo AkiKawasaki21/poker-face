@@ -160,30 +160,36 @@ def fingerprint(*paths) -> str:
     return hashlib.sha256(b"".join(p.name.encode() + p.read_bytes() for p in paths)).hexdigest()
 
 
-def _job(args) -> tuple:
-    study, mode, kind, name, seed, where, stamp = args
-    torch.set_num_threads(1)
-    stamp = stamp + fingerprint(folder(kind, name) / f"seed{seed}.npz")
-    path = where / f"{kind}_{name}_{seed}.pkl"
+def keep(path: Path, stamp: str, make):
+    """The result that was saved here, if its stamp still fits. Otherwise it is made and saved."""
     if path.exists():
         saved = pickle.loads(path.read_bytes())
         if saved["stamp"] == stamp:
-            return (kind, name, seed), saved["out"]
-    if kind == "both":
-        out = measure_both(study, mode, seed)
-    else:
-        out = measure_dice(study, mode, kind, seed) if name == study.dice else measure(study, mode, kind, name, seed)
+            return saved["out"]
+    out = make()
+    path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     part.write_bytes(pickle.dumps({"stamp": stamp, "out": out}))
     part.replace(path)
-    return (kind, name, seed), out
+    return out
 
 
-def version() -> str:
-    """Changes with any change to the solved games, the sealed list or the code, except for
-    report.py: that only adds up finished measurements."""
+def _job(args) -> tuple:
+    study, mode, kind, name, seed, where, stamp = args
+    torch.set_num_threads(1)
+
+    def look():
+        if kind == "both":
+            return measure_both(study, mode, seed)
+        return measure_dice(study, mode, kind, seed) if name == study.dice else measure(study, mode, kind, name, seed)
+    return (kind, name, seed), keep(where / f"{kind}_{name}_{seed}.pkl", stamp + fingerprint(folder(kind, name) / f"seed{seed}.npz"), look)
+
+
+def version(without: tuple = ()) -> str:
+    """Changes with any change to the solved games, the sealed list or the code, except for files
+    that only add up finished measurements, and those named in `without`."""
     root = Path(__file__).resolve().parents[1]
-    code = [p for p in sorted((root / "pokerface").glob("*.py")) if p.name != "report.py"]
+    code = [p for p in sorted((root / "pokerface").glob("*.py")) if p.name not in ("report.py", "switch_report.py", *without)]
     return fingerprint(*code, *sorted((root / "data").glob("*_sigma.npy")), root / "sealed.json")
 
 

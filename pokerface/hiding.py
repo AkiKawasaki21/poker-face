@@ -17,10 +17,12 @@ import torch
 import torch.nn.functional as F
 
 from . import cfr
-from .detectors import alarm_level, fit_readers
-from .encode import move_orders
+from .detectors import PARTS, Detector, Line, Moments, added_signals, alarm_level, fair_weights, fit_readers, mismatch_reader
+from .encode import move_orders, with_private
 from .family import own_family
 from .imitate import grid
+from .measure import usable_hands
+from .mismatch import enough, make_pairs, targets
 from .moments import leduc_moments
 from .nets import Ensemble, masked
 from .practice import RightMoves
@@ -31,6 +33,7 @@ from .tree import DECISION
 START_ROUND = 100  # it goes on from here, so that steps are small from the beginning
 RELABEL = 10  # a retrained detector gets fresh labels for weak hands and bluffs every so many rounds
 LOOKS = 4  # private numbers per situation when a detector is trained again
+QUICK = 100  # private numbers per situation to find clean comparisons for detector 7 again
 
 
 @dataclass(frozen=True)
@@ -39,17 +42,69 @@ class Alarms:
     w: np.ndarray  # [net, unit]
     b: np.ndarray  # [net]
     size: np.ndarray  # [net] how much the score usually varies, to make "how close" comparable
+    edge: np.ndarray  # [net] fair score above 50% on the moments it learned from, before the network can react
+
+    def of(self, k: int) -> tuple:
+        return self.w[k], self.b[k], self.size[k], self.edge[k]
+
+    def detector(self, k: int) -> Detector:
+        return Detector(Line(self.w[k], self.b[k]), 0.0)
 
 
-def fresh_alarms(net: Ensemble, families: list, name: str) -> Alarms:
+def NOTHING(width: int) -> tuple:
+    """A detector that never fires."""
+    return np.zeros(width), -1.0, 1.0, 0.0
+
+
+def one_alarm(d: Detector | None, m: Moments) -> tuple:
+    """A straight-line detector as (weights, constant, usual spread of its score, edge) on these
+    moments. Without a detector, or with one that learned nothing, the alarm never goes off."""
+    size = 0.0 if d is None else float(np.std(m.X @ d.score.w))
+    if size == 0:
+        return NOTHING(m.X.shape[1])
+    fires = d.score(m.X, m.raised) > d.level
+    return d.score.w, d.score.b - d.level, size, float(fair_weights(m) @ np.where(m.bluff, fires, ~fires)) - 0.5
+
+
+def as_alarms(detectors: list, moments: list) -> Alarms:
+    """One detector per network, with moments of that network."""
+    return Alarms(*(np.array(x, float) for x in zip(*map(one_alarm, detectors, moments))))
+
+
+def quick_mismatch(net: Ensemble, f) -> Line | None:
+    """Detector 7 in a cheap version, for training again every round: fewer private numbers, and
+    the moments of equal sureness only to the nearest grid point. None if there are too few clean
+    comparisons."""
+    rows, h = usable_hands(net, f, QUICK)
+    p = make_pairs(h)
+    if not enough(p):
+        return None
+    at = targets(h, p)[1]  # [pair, hand, move, moment]
+    who = np.broadcast_to(np.stack([p.up, p.down], 1)[:, :, None, None], at.shape)
+    rising, bet = h.margin[who, at + 1] > h.margin[who, at], np.array([True, False])[None, None, :, None]
+    u = at + (rising == bet)  # of the two grid points around the moment, the one where it makes that move more surely
+    with torch.no_grad():
+        acts = net(torch.from_numpy(with_private(f.base[rows[who.ravel()]], grid(QUICK)[u.ravel()])), layers=True)[1][-1][0]
+    return mismatch_reader(p, acts.numpy().reshape(*at.shape, -1))
+
+
+def fresh_alarms(net: Ensemble, families: list, name: str, last: Alarms | None = None) -> Alarms:
     """Detector `name`, trained on each network as it is now. families: per network its games
-    with the labels of its own play, open half only."""
+    with the labels of its own play, open half only. Where there is too little to learn from,
+    the network keeps its last detector."""
     found = []
     for k, f in enumerate(families):
         m, _ = leduc_moments(net.only(k), f, None, LOOKS)
-        line = fit_readers(m, None, None, (name,))[name]
-        s = line(m.X, m.raised)
-        found.append((line.w, line.b - alarm_level(s, m), np.std(s)))
+        if name == "mismatch":
+            line = quick_mismatch(net.only(k), f)
+        elif name == "added signals":
+            line = added_signals(m, fit_readers(m, None, None, PARTS), 0)
+        else:
+            line = fit_readers(m, None, None, (name,))[name]
+        if line is None or not line.w.any() or not (m.bluff.any() and m.strong_raise.any()):
+            found.append(last.of(k) if last else NOTHING(m.X.shape[1]))
+            continue
+        found.append(one_alarm(Detector(line, alarm_level(line(m.X, m.raised), m)), m))
     return Alarms(*(np.array(x, float) for x in zip(*found)))
 
 
@@ -69,10 +124,14 @@ def look_with_alarms(net: Ensemble, x0, ok, us, alarms: Alarms) -> tuple:
     return torch.stack(moves, 1), torch.stack(fires, 1)
 
 
-def costs(moves: torch.Tensor, fires: torch.Tensor, width: int) -> np.ndarray:
-    """[net, situation, move] how often the alarm goes off when the network makes that move."""
+def costs(moves: torch.Tensor, fires: torch.Tensor, width: int, last: np.ndarray | None = None) -> np.ndarray:
+    """[net, situation, move] how often the alarm goes off when the network makes that move. A
+    move it doesn't make at the moment costs what it did the last time, or nothing if it never
+    made it. Otherwise a move would look free as soon as the network gives it up."""
     made = torch.stack([moves == a for a in range(width)], -1)
-    return ((made & fires[..., None]).sum(1) / made.sum(1).clamp(min=1)).cpu().numpy().astype(float)
+    tries = made.sum(1).cpu().numpy()
+    now = (made & fires[..., None]).sum(1).cpu().numpy() / np.maximum(tries, 1)
+    return np.where(tries > 0, now, 0.0 if last is None else last)
 
 
 def later_costs(arena, odds: np.ndarray, cost: np.ndarray) -> np.ndarray:
@@ -122,28 +181,36 @@ def practise_hiding(net, opt, x0, ok, right_move, examples, alarms: Alarms, stre
 
 
 def hide(net: Ensemble, s: Situations, f, open_half, name: str, alarms: Alarms, strength: float, retrain: bool,
-         recipe: Recipe, device="cpu") -> Ensemble:
-    """Train networks (changed in place) to play well without setting off their detectors.
-    strength: chips per alarm. f: their games. open_half(f): the same without the sealed spots."""
+         recipe: Recipe, device="cpu", copy: bool = False, report=None) -> tuple:
+    """(networks, their last detectors) after training them to play well without setting off their
+    detectors. The networks are changed in place. strength: chips per alarm. f: their games.
+    open_half(f): the same without the sealed spots. copy: the moves are given by perfect play, so
+    a network can only escape by changing what is inside. report(round, odds, fires, detectors)
+    is called after every round, for curves only."""
     net, width = net.to(device), s.legal.shape[1]
     x0, ok = torch.from_numpy(s.base).to(device), torch.from_numpy(s.legal).to(device)
     orders = np.stack([move_orders(s.legal, sd, "shuffled") for sd in net.seeds])
     rngs = [np.random.default_rng([sd, 8]) for sd in net.seeds]
     goals = [PayingGoal(s.arena, recipe, o) for o in own_odds(net, s.base, s.legal, grid(200))]
-    opt = torch.optim.Adam(net.parameters(), lr=recipe.lr / 2)
+    opt, price = torch.optim.Adam(net.parameters(), lr=recipe.lr / 2), None
     for t in range(1, recipe.rounds + recipe.settle + 1):
         if retrain and t % RELABEL == 1:
-            mine = [open_half(own_family(f, o)) for o in own_odds(net, s.base, s.legal, grid(100))]
+            mine = [open_half(f if copy else own_family(f, o)) for o in own_odds(net, s.base, s.legal, grid(100))]
         if retrain:
-            alarms = fresh_alarms(net, mine, name)
+            alarms = fresh_alarms(net, mine, name, alarms)
         us = (np.arange(recipe.looks) + t * GOLDEN % 1) / recipe.looks
         moves, fires = look_with_alarms(net, x0, ok, us, alarms)
-        for goal, own, cost in zip(goals, count(moves, width), costs(moves, fires, width)):
-            if t <= recipe.rounds:
+        price = costs(moves, fires, width, price)
+        for goal, own, cost in zip(goals, count(moves, width), price):
+            if copy:
+                goal.aim = f.prob
+            elif t <= recipe.rounds:
                 goal.pay(own, START_ROUND + t, strength * cost)
             elif t == recipe.rounds + 1:
                 goal.settle()
         right_move = RightMoves(np.stack([g.aim for g in goals]), orders, device)
         examples = [draw(r, w, us, recipe.updates * recipe.batch, recipe.focus) for r, w in zip(rngs, mistakes(moves, right_move, us))]
         practise_hiding(net, opt, x0, ok, right_move, examples, alarms, strength, recipe)
-    return net.to("cpu")
+        if report:
+            report(t, count(moves, width), fires, alarms)
+    return net.to("cpu"), alarms

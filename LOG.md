@@ -502,3 +502,22 @@ ones give the answer, trained only after the rules are pushed.
   count, along with the very decrease they show. In stage 6, a network that hadn't changed could count as "hidden" if its
   detector was worthless from the start. Both are fixed and have a test. Also fixed: moves a network has given up no longer
   look free of alarms, and the control without a penalty now covers every kind of detector.
+
+## 2026-12-26 The sealed half, opened once
+
+The final test ran once, from 2:24 to 2:59, on commit 49ab9dd. Its output was committed unchanged (7e5c65c). It had been
+held back for half an hour because the laptop was nearly out of battery and the run shouldn't be cut in half. One earlier
+try to start it was stopped by a permission check before anything ran.
+
+- **Type A, new networks: NO.** 53% [47, 58]. Planted signals of the smallest size were found every time, so this is not for
+  lack of power.
+- **Type B, new networks: YES, BUT FAINT.** 59% [56, 61], and no dull reader above 52%. 19 of 20 networks lie above 50%.
+- **The first networks agree** in both types, with the new and the old scoring (type A no, type B yes, but faint). So the
+  change of scoring decided nothing here.
+- **Hand strength or card height? We can't tell.** Where the weak hand has the higher card, the new networks score 62% [49,
+  78]. These pairs carry only 4% of the score. The first networks would say hand strength (64% [54, 77]).
+- **Types C and D.** D got a clear yes (81%). C got YES, BUT FAINT (59% [53, 66]), while the open half had said CARD BY CARD
+  (54%) and the old scoring says UNCLEAR now. It sits near the line, and it only explains.
+- **Detectors.** In type B, "simple" and "average difference" read the hand only, "mismatch" reads an extra signal, and the
+  others read hand + move. Adding "mismatch" to "added signals" doesn't help (+0.3 points). So the second detector of stage
+  6 is number 7, as section 9 says.
