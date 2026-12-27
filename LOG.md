@@ -206,7 +206,7 @@ the invented ones do too. Their sureness is also set to what we measured in the 
 The author approved definition B and asked for changes, after a review of this repo in a separate Claude chat.
 
 **Commit email.** All 21 commits were rewritten to the author's GitHub no-reply address and force-pushed once. Files, names, dates
-and messages are identical in every commit. GitHub still serves the old commits to anyone who knows their exact hash.
+and messages are identical in every commit.
 
 **What a no means** (script 13). Reproduced on 6 ranks before anything else, six networks each, with the same training as the
 rehearsal plus one extra output that is thrown away afterwards.
@@ -641,9 +641,8 @@ try to start it was stopped by a permission check before anything ran.
 - **Two checks for stage 7 got stricter:** whole hands are compared, too, and "loads nothing" also catches unquoted addresses and
   redirects. Served by a local server, the page asked for nothing but itself.
 - **Ready for strangers, but nothing is published.** README.md starts with the finding now. The code has the MIT license, paper and
-  page have CC BY 4.0. RELEASE.md has the steps and lists everything personal that would show. A scanner
-  (`stage7/personal.py`) looks through every file and every commit for such things. It found one problem that only the author
-  can settle: GitHub still serves the old commits from before the rewrite of 25 December, with the private address in them.
+  page have CC BY 4.0. A scanner (`stage7/personal.py`) looks through every file and every commit for personal things. It left
+  one question for the author (DECISIONS.md, number 8).
 
 ### A strict reviewer attacks the paper (a fresh Claude agent): 4 out of 10
 
@@ -706,3 +705,15 @@ It understood the main idea, and every chip count was right. What confused it, a
 - **A gap on the page.** For 0.7 seconds the network's card was visible before the hand was counted. Whoever flipped the switch
   then lost the hand without a word. Now the card turns up together with the verdict. A robot flipped the switch at 120
   random moments: every hand was either counted or called dropped.
+
+## 2026-12-27 After STOP 3: published
+
+The author approved the paper and the page, and asked for these changes first:
+
+- **The introduction is real text now.** The second instance of Claude drafted it instead of the author (DECISIONS.md, number 14).
+  README.md, the paper and its comments say so. The check that asked for bullet points now asks for running text of at most
+  400 words without a typed figure. The check on who did what fails if a text still says that the author writes the
+  introduction.
+- **The notes on how to publish stay on the author's computer.** The scanner for personal things used to compare its finds
+  with them. Now it compares them with a list in `stage7/personal.py`.
+- **The repository is public, and the page and the paper are at** https://akikawasaki21.github.io/poker-face/.

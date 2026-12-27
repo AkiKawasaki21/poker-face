@@ -32,7 +32,7 @@ def typst_version() -> str:
 
 
 def build(out: Path, introduction: int | None = None) -> Path:
-    """The paper as a PDF. introduction: instead of the bullet points, this many words of filler."""
+    """The paper as a PDF. introduction: instead of the real one, this many words of filler."""
     typst("compile", SOURCE, out, "--creation-timestamp", "0", *(("--input", f"introduction={introduction}") if introduction else ()))
     return out
 

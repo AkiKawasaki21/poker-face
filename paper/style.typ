@@ -43,8 +43,8 @@
   v(0.3em)
 }))
 
-/// The author's introduction. With "--input introduction=400" it is that many words of filler,
-/// to test that the finished paper still fits.
+/// The introduction. With "--input introduction=400" it is that many words of filler,
+/// to test that the paper would still fit.
 #let introduction() = {
   let words = sys.inputs.at("introduction", default: none)
   if words == none { include "introduction.typ" } else { lorem(int(words)) }

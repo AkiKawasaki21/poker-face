@@ -19,11 +19,12 @@ UNTOUCHED = ("results/final.json", "results/final.txt", "results/stage5.json", "
 OUTCOMES = {"HID FROM THIS DETECTOR": 9, "CAUGHT": 2, "MIXED": 9, "REALLY HID": 4}  # of the 24 settings of hide and seek
 MAX_PAGES, MAX_ABSTRACT, NUMBERS_IN_ABSTRACT, INTRODUCTION = 8, 170, (6, 10), 400
 AUTHOR, PLACE = "Aleksa Vujosevic", "Long Island University, Brooklyn"
+ADDRESS = "https://akikawasaki21.github.io/poker-face/"
 EXPLAINED = ("linear probe", "activation", "ablation", "obfuscation")  # the field's words, each explained once
 SITUATIONS = 1000
 NUMBER_WORDS = r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|thousand)\b"
-SECOND_CLAUDE = ("second instance of Claude", "suggested", "brief", "rules", "reviewed", "drafted")
-AUTHOR_DID = ("picked", "approved", "introduction")
+SECOND_CLAUDE = ("second instance of Claude", "suggested", "brief", "rules", "reviewed", "drafted the introduction")
+AUTHOR_DID = ("picked", "approved")
 
 
 def git(*a) -> str:
@@ -93,6 +94,20 @@ def typed_numbers(text: str, allowed: str) -> list:
     return re.findall(r"\d[\d.,%]*", rest) + re.findall(NUMBER_WORDS, rest, flags=re.I)
 
 
+def running_text(source: str) -> tuple:
+    """(words, bullet points and typed figures) of a text in Typst's format. Comments and citations don't count as figures."""
+    lines = [l.strip() for l in source.splitlines() if l.strip() and not l.strip().startswith("//")]
+    points = [l for l in lines if re.match(r"(?:[-+*]|\d+\.)\s", l)]
+    text = " ".join(lines)
+    return len(text.split()), points + re.findall(r"\d[\d.,%]*", re.sub(r"@[\w:-]+", " ", text))
+
+
+def who_did_what(text: str) -> bool:
+    """Does the text say what the author and the second instance of Claude did, and nowhere that the author writes the introduction?"""
+    text = text.lower()
+    return all(w.lower() in text for w in (*SECOND_CLAUDE, *AUTHOR_DID)) and not re.search(r"writes? the (?:paper's )?introduction", text)
+
+
 def between(text: str, start: str, end: str) -> str:
     a = text.index(start) + len(start)
     return text[a : text.index(end, a)]
@@ -116,12 +131,12 @@ def paper(check) -> None:
     check("no number in the paper is typed by hand", not typed, ", ".join(typed[:8]))
     asked = set(re.findall(r'#[nw]\("([^"]+)"\)', source))
     check("every number the paper asks for exists", asked <= set(p.numbers()), f"{len(asked)} numbers. {', '.join(sorted(asked - set(p.numbers()))[:5])}")
-    lines = [l for l in p.INTRODUCTION.read_text().splitlines() if l.strip() and not l.strip().startswith("//")]
-    check("the introduction is only bullet points", len(lines) >= 4 and all(re.match(r"(- |  +\S)", l) for l in lines) and lines[0].startswith("- "), f"{sum(l.startswith('- ') for l in lines)} points")
+    words, wrong = running_text(p.INTRODUCTION.read_text())
+    check(f"the introduction is real text of at most {INTRODUCTION} words, without bullet points or typed figures", 200 <= words <= INTRODUCTION and not wrong, f"{words} words {', '.join(wrong[:5])}".strip())
     check("author and affiliation", AUTHOR in text and PLACE in text)
     flat = " ".join(text.replace("-\n", "").split()).lower()
     check("the field's own words are used", all(w in flat for w in EXPLAINED), ", ".join(EXPLAINED))
-    check("the paper says who did what", all(w.lower() in flat for w in (*SECOND_CLAUDE, *AUTHOR_DID)))
+    check("the paper says who did what", who_did_what(flat))
 
 
 def references(check) -> None:
@@ -171,19 +186,21 @@ def release(check) -> None:
     pictures, links = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", readme), [l for l in re.findall(r"(?<!!)\[[^\]]+\]\(([^)#]+)\)", readme) if not l.startswith("http")]
     check("one picture in README.md, and every link leads somewhere", len(pictures) == 1 and all((ROOT / l).exists() for l in pictures + links) and {"site/index.html", "site/paper.pdf"} <= set(links), f"{len(links)} links")
     flat = " ".join(readme.split())
-    check("README.md says who did what", all(w in flat for w in (AUTHOR, *SECOND_CLAUDE, *AUTHOR_DID)))
+    check("README.md says who did what", AUTHOR in flat and who_did_what(flat))
+    check("README.md gives the address of the page", ADDRESS in readme, ADDRESS)
     mit, cc = (ROOT / "LICENSE").read_text(), (ROOT / "LICENSE-paper-and-page").read_text()
     check("MIT license for the code", mit.startswith("MIT License") and AUTHOR in mit and "WITHOUT WARRANTY OF ANY KIND" in mit)
     check("CC BY 4.0 for the paper and the page", "Creative Commons Attribution 4.0 International" in cc and "creativecommons.org/licenses/by/4.0" in cc and all("CC BY 4.0" in t for t in (readme, (ROOT / "site/index.html").read_text())))
-    personal(check, (ROOT / "RELEASE.md").read_text())
+    personal(check)
 
 
-def personal(check, told: str) -> None:
-    """Whatever is personal in the files or the history has to be named in RELEASE.md."""
-    from stage7.personal import KINDS, addresses, found
+def personal(check) -> None:
+    """Whatever is personal in the files or the history has to be something the author knew about when they approved the release."""
+    from stage7.personal import KNOWN, addresses, found
     seen = found()
-    check("RELEASE.md names everything personal that would become visible", bool(seen) and all(KINDS[k] in told for k in seen), ", ".join(sorted(seen)))
-    check("RELEASE.md has the steps to publish", "## Steps" in told and len(re.findall(r"^\d+\. ", told, flags=re.M)) >= 5)
+    check("nothing personal is visible that the author did not know about", bool(seen) and seen <= set(KNOWN), ", ".join(sorted(seen)))
+    linked = [n for n in git("ls-files", "*.md").splitlines() if "](RELEASE.md)" in (ROOT / n).read_text()]
+    check("RELEASE.md stays on the author's computer, and nothing links to it", not git("ls-files", "RELEASE.md") and git("check-ignore", "RELEASE.md") == "RELEASE.md" and not linked, ", ".join(linked))
     strange = [a for a in addresses() if not a.endswith("@users.noreply.github.com")]
     check("no private e-mail address in any file or commit", not strange, f"{len(strange)} found" if strange else "")
 

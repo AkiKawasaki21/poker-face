@@ -12,3 +12,5 @@ __pycache__/
 # big regenerable outputs (scripts rebuild them)
 data/
 runs/
+# the author's own notes on publishing
+RELEASE.md

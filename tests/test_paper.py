@@ -4,7 +4,7 @@ import json
 import pytest
 
 from stage7 import numbers, paper
-from stage7.checks import plain, typed_numbers
+from stage7.checks import plain, running_text, typed_numbers, who_did_what
 
 
 def test_a_typed_number_is_found_and_a_number_from_the_script_is_not():
@@ -48,8 +48,23 @@ def test_the_list_of_works_keeps_title_and_year_of_the_source(tmp_path, monkeypa
 
 
 @pytest.mark.parametrize("words", [400])
-def test_the_paper_still_fits_with_the_authors_introduction(words, tmp_path):
+def test_the_paper_still_fits_with_a_longer_introduction(words, tmp_path):
     assert paper.pages(paper.build(tmp_path / "long.pdf", introduction=words)) <= 8
+
+
+def test_an_introduction_of_bullet_points_or_with_typed_figures_is_noticed():
+    assert running_text("// 12 notes\n\nWe ask two questions @liu2026.\n") == (5, [])
+    assert running_text("- a point\n  that goes on\n- another")[1] == ["- a point", "- another"]
+    assert running_text("The score was 59% there.")[1] == ["59%"]
+
+
+def test_who_did_what_has_to_be_told_as_it_was():
+    right = ("The author picked the question from suggestions and approved every stage. A second instance of Claude suggested this question, "
+             "wrote the brief and the rules, reviewed the work, and drafted the introduction.")
+    assert who_did_what(right)
+    assert not who_did_what(right + " The author writes the introduction.")
+    assert not who_did_what(right + " They write the paper's introduction.")
+    assert not who_did_what(right.replace("drafted the introduction", "drafted most answers"))
 
 
 def test_the_bar_for_a_new_alarm_level_is_the_one_of_the_side_report():

@@ -5,8 +5,8 @@ am about to bet", and we could not show that the network uses it. A simple lie d
 better one adds up hand and move, and networks that are punished by a detector that never changes learn to silence it and go
 on bluffing.
 
-- **Play against it:** [site/index.html](site/index.html) is one file. Download it and open it in a browser. It needs no
-  server, sends nothing and explains one hand first.
+- **Play against it:** https://akikawasaki21.github.io/poker-face/ explains one hand first, and then you play. It runs in your
+  browser and sends nothing. The same page as a file: [site/index.html](site/index.html)
 - **Read the paper:** [site/paper.pdf](site/paper.pdf)
 - **One page in simple English:** [EXPLAIN.md](EXPLAIN.md)
 
@@ -176,7 +176,6 @@ In Liar's Dice the "better" detector is hardly an improvement on the "simple" on
 | [pokerface/](pokerface/) | Games, solver, networks, detectors, tests. Frozen before the final test |
 | [scripts/](scripts/) | One script per step. Every number in [results/](results/) is written by them |
 | [stage7/](stage7/), [paper/](paper/), [demo/](demo/) | What the paper and the page are made of |
-| [RELEASE.md](RELEASE.md) | Steps to publish, and what personal things become visible |
 
 ## Run it
 
@@ -253,11 +252,11 @@ sealed half that is still closed.
 
 Most of this work was done by Claude, Anthropic's language model. In detail:
 
-- **Aleksa Vujosevic** (Long Island University, Brooklyn) picked the question from suggestions, approved every stage and writes
-  the paper's introduction.
+- **Aleksa Vujosevic** (Long Island University, Brooklyn) picked the question from suggestions and approved every stage.
 - **A second instance of Claude**, in a separate chat, suggested this question, wrote the brief and the rules, reviewed the work
-  between the stages and drafted most of the author's answers in DECISIONS.md. Its review before the full runs showed that a
-  "no" had been explained wrongly, and led to two more kinds of networks (PLAN.md, section 13).
+  between the stages, and drafted the introduction of the paper and most of the author's answers in DECISIONS.md. Its review
+  before the full runs showed that a "no" had been explained wrongly, and led to two more kinds of networks (PLAN.md,
+  section 13).
 - **Claude Code** (model Claude Opus 5.6), working as an agent, planned the tests in detail, wrote all the code, ran the
   experiments, searched and read the literature, made the page, and wrote these documents and the paper apart from its
   introduction.

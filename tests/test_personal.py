@@ -51,10 +51,9 @@ def test_passwords_and_keys_are_found_even_after_they_were_deleted(repo, line):
     assert "password or key" in personal.found(root)
 
 
-def test_what_should_not_be_there_is_not_excused_by_saying_it_was_not_found():
-    told = (personal.ROOT / "RELEASE.md").read_text()
-    for kind in ("folders on the computer", "phone number or street", "password or key"):
-        assert kind not in personal.found() and personal.KINDS[kind] not in told
+def test_what_should_never_be_there_is_not_there_and_can_not_count_as_known():
+    assert {"folders on the computer", "phone number or street", "password or key"} == set(personal.NEVER)
+    assert not set(personal.NEVER) & set(personal.KNOWN) and not set(personal.NEVER) & personal.found()
 
 
 def test_files_that_are_not_committed_yet_count(repo):

@@ -1,5 +1,5 @@
 // The paper. No number is typed here. They come from numbers.json, which scripts/25_paper.py writes from results/.
-// The introduction is in introduction.typ and is written by the author.
+// The introduction is in introduction.typ. The second instance of Claude drafted it, and the author approved it.
 #import "style.typ": *
 #show: page-setup
 
@@ -109,7 +109,7 @@ These are tiny networks in toy games, and nothing here shows the same for langua
 
 = Who did what <who>
 
-Aleksa Vujosevic picked the question from suggestions, approved every stage and writes the introduction. A second instance of Claude, Anthropic's language model, suggested this question, wrote the brief and the rules, reviewed the work and drafted most of the author's answers. Claude Code, a further instance that works as an agent, planned the tests in detail, wrote all the code, ran the experiments, read the literature, and wrote this text apart from the introduction. More instances reviewed the code, read papers and attacked this paper as reviewers.
+Aleksa Vujosevic picked the question from suggestions and approved every stage. A second instance of Claude, Anthropic's language model, suggested this question, wrote the brief and the rules, reviewed the work, and drafted the introduction and most of the author's answers. Claude Code, a further instance that works as an agent, planned the tests in detail, wrote all the code, ran the experiments, read the literature, and wrote this text apart from the introduction. More instances reviewed the code, read papers and attacked this paper as reviewers.
 
 *Material.* Code, results, the plan with its history, and a log of what failed: #link("https://github.com/AkiKawasaki21/poker-face"). The demo page next to this paper lets you play a network with its detectors switched on. Paper and page: CC BY 4.0. Code: MIT.
 

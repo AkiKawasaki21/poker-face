@@ -1,6 +1,6 @@
 # DECISIONS
 
-Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 13 are answered.
+Real choices only. I carry on with my pick until you write an answer. Numbers 1 to 14 are answered.
 
 ---
 
@@ -133,8 +133,9 @@ address becomes public, and changing it then means rewriting history.
 **My pick: a**, because it is your existing setting. If you plan to publish, choose (b) now while it is easy.
 
 **Your answer (25 December 2026):** b. Done on 25 December 2026: all commits so far now carry the GitHub no-reply address.
-Dates, messages and files are unchanged. **Before publishing:** GitHub still serves the old commits to anyone who knows
-their exact hash. Ask GitHub support to remove them first.
+Dates, messages and files are unchanged.
+
+**Added on 27 December 2026:** you publish with the old commits as they are.
 
 ---
 
@@ -221,3 +222,14 @@ layer in a straight line. So a signal found there has nothing to say about "bet 
 
 **Your answer (26 December 2026):** c. The second meter is detector 2 ("better"), the one the networks learned to dodge,
 and a button brings in a freshly trained meter.
+
+## 14. Who writes the introduction of the paper?
+
+The brief left it to you, so the paper had only bullet points there until STOP 3.
+
+- **a.** You write it.
+- **b.** The second instance of Claude drafts it, and you approve it.
+
+**My pick:** none. You decided this yourself.
+
+**Your answer (27 December 2026):** b. The paper and README.md say so.

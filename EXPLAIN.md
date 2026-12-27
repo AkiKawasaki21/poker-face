@@ -1,7 +1,5 @@
 # The project in one page
 
-*Updated on 26 December 2026, for STOP 3.*
-
 **The question.** When a small neural network bluffs, does it carry anything inside beyond "my hand is weak" and "I'm about
 to bet"? And which lie detectors read what?
 
