@@ -109,7 +109,9 @@ These are tiny networks in toy games, and nothing here shows the same for langua
 
 = Who did what <who>
 
-Aleksa Vujosevic picked the question from suggestions and approved every stage. A second instance of Claude, Anthropic's language model, suggested this question, wrote the brief and the rules, reviewed the work, and drafted the introduction and most of the author's answers. Claude Code, a further instance that works as an agent, planned the tests in detail, wrote all the code, ran the experiments, read the literature, and wrote this text apart from the introduction. More instances reviewed the code, read papers and attacked this paper as reviewers.
+Aleksa Vujosevic directed this project. He picked the question, decided at every stop whether the work was good enough to go on, and decided when the sealed half could be opened and when to publish. He ran separate instances of Claude, so that one reviewed the other's work. He is responsible for the result.
+
+Claude, an AI model by Anthropic, did the work under his direction. It suggested questions to choose from, wrote the plan, the code and the drafts of this paper, including the introduction, and ran the experiments. Further instances reviewed the code, read papers and attacked this paper as reviewers. No human expert has reviewed it yet.
 
 *Material.* Code, results, the plan with its history, and a log of what failed: #link("https://github.com/AkiKawasaki21/poker-face"). The demo page next to this paper lets you play a network with its detectors switched on. Paper and page: CC BY 4.0. Code: MIT.
 

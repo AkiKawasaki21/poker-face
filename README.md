@@ -16,6 +16,8 @@ on bluffing.
 after. The networks push nearly everything below the alarm level, bluff or not, and partly mix up the order. Right: a new
 alarm level helps in part, a freshly trained detector works again.*
 
+A research project by **Aleksa Vujosevic**, Long Island University, Brooklyn.
+
 ## The question
 
 Lie detectors for language models read a model's inner activity. But nobody can look up what the model held to be true, so it
@@ -250,18 +252,13 @@ sealed half that is still closed.
 
 ## Who did what, and how AI was used
 
-Most of this work was done by Claude, Anthropic's language model. In detail:
+**Aleksa Vujosevic directed this project.** He picked the question, decided at every stop whether the work was good enough to
+go on, and decided when the sealed half could be opened and when to publish. He ran two separate copies of Claude, so that
+one reviewed the other's work. He is responsible for the result.
 
-- **Aleksa Vujosevic** (Long Island University, Brooklyn) picked the question from suggestions and approved every stage.
-- **A second instance of Claude**, in a separate chat, suggested this question, wrote the brief and the rules, reviewed the work
-  between the stages, and drafted the introduction of the paper and most of the author's answers in DECISIONS.md. Its review
-  before the full runs showed that a "no" had been explained wrongly, and led to two more kinds of networks (PLAN.md,
-  section 13).
-- **Claude Code** (model Claude Opus 5.6), working as an agent, planned the tests in detail, wrote all the code, ran the
-  experiments, searched and read the literature, made the page, and wrote these documents and the paper apart from its
-  introduction.
-- **More instances of Claude** reviewed the main test and the code, read papers, attacked the paper like a strict reviewer and
-  tried the page as a newcomer. They found serious flaws, which are listed in LOG.md.
+**Claude, an AI model, did the work under his direction.** It suggested questions to choose from, wrote the plan, the code
+and the drafts of the paper, and ran the experiments. No human expert has reviewed the work yet. The details are in
+[DECISIONS.md](DECISIONS.md) and [LOG.md](LOG.md).
 
 ## Licenses
 

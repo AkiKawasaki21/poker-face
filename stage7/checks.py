@@ -23,8 +23,10 @@ ADDRESS = "https://akikawasaki21.github.io/poker-face/"
 EXPLAINED = ("linear probe", "activation", "ablation", "obfuscation")  # the field's words, each explained once
 SITUATIONS = 1000
 NUMBER_WORDS = r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|thousand)\b"
-SECOND_CLAUDE = ("second instance of Claude", "suggested", "brief", "rules", "reviewed", "drafted the introduction")
-AUTHOR_DID = ("picked", "approved")
+# Who did what, as the author wants it told: first who directed the work, then what the AI did.
+AUTHOR_DID = r"aleksa vujosevic directed this project\. he picked the question, decided at every stop"
+CLAUDE_DID = r"claude, an ai model[^.]{0,20}, did the work under his direction\. it suggested questions to choose from, wrote the plan, the code[^.]{0,20} and the drafts of (?:the|this) paper"
+TOO_MUCH = r"\b(?:the author|aleksa vujosevic|he|they)\b(?: also)? (?:writes?|wrote|drafted)\b|\b(?:the author|he) chose the question"
 
 
 def git(*a) -> str:
@@ -103,9 +105,9 @@ def running_text(source: str) -> tuple:
 
 
 def who_did_what(text: str) -> bool:
-    """Does the text say what the author and the second instance of Claude did, and nowhere that the author writes the introduction?"""
-    text = text.lower()
-    return all(w.lower() in text for w in (*SECOND_CLAUDE, *AUTHOR_DID)) and not re.search(r"writes? the (?:paper's )?introduction", text)
+    """Does the text say who directed the work and what Claude did, and nowhere that the author wrote what Claude wrote?"""
+    text = " ".join(re.sub(r"[*_]", "", text).split()).lower()
+    return bool(re.search(AUTHOR_DID, text) and re.search(CLAUDE_DID, text)) and not re.search(TOO_MUCH, text)
 
 
 def between(text: str, start: str, end: str) -> str:

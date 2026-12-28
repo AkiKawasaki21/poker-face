@@ -717,3 +717,8 @@ The author approved the paper and the page, and asked for these changes first:
 - **The notes on how to publish stay on the author's computer.** The scanner for personal things used to compare its finds
   with them. Now it compares them with a list in `stage7/personal.py`.
 - **The repository is public, and the page and the paper are at** https://akikawasaki21.github.io/poker-face/.
+
+- **Softer words about who did what.** The author asked for them, because the texts put the AI first and gave him one line.
+  README.md, the paper and the page begin with him now: he directed the project and made the decisions. Then they say that
+  Claude did the work, with the plan, the code and the drafts. The full detail is still in DECISIONS.md and in the entries
+  above.

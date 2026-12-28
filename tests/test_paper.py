@@ -59,12 +59,13 @@ def test_an_introduction_of_bullet_points_or_with_typed_figures_is_noticed():
 
 
 def test_who_did_what_has_to_be_told_as_it_was():
-    right = ("The author picked the question from suggestions and approved every stage. A second instance of Claude suggested this question, "
-             "wrote the brief and the rules, reviewed the work, and drafted the introduction.")
+    right = ("Aleksa Vujosevic directed this project. He picked the question, decided at every stop whether to go on, and decided when to publish. "
+             "Claude, an AI model, did the work under his direction. It suggested questions to choose from, wrote the plan, the code and the drafts of the paper.")
     assert who_did_what(right)
-    assert not who_did_what(right + " The author writes the introduction.")
-    assert not who_did_what(right + " They write the paper's introduction.")
-    assert not who_did_what(right.replace("drafted the introduction", "drafted most answers"))
+    for part in ("directed this project", "picked the question", "decided at every stop", "Claude, an AI model", "suggested questions", "the code", "the drafts of the paper"):
+        assert not who_did_what(right.replace(part, "x")), part
+    for more in ("The author writes the introduction.", "He wrote the paper's introduction.", "He also wrote the code.", "He chose the question himself and wrote the rules."):
+        assert not who_did_what(f"{right} {more}"), more
 
 
 def test_the_bar_for_a_new_alarm_level_is_the_one_of_the_side_report():
